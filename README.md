@@ -20,10 +20,16 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
   (`<config>/family_organizer/recipe_images/`, included in backups)
 - The ten most recently added recipes on the Meals page, plus a recipe book you
   can leaf through page by page, with a chapter per category
-- Multiple shopping lists with store and assignee routing, merging, and todo entities
+- Multiple shopping lists with merging and Home Assistant todo entities; add items by
+  name and quantity, check them off in place, and use the list's remove-checked
+  icon to permanently delete checked items (including those hidden by a person filter)
 - Separate To Do lists (packing, projects, errands) with due dates and assignees,
   also exposed as Home Assistant todo entities
 - Breakfast/lunch/dinner planning across a horizontally swipeable seven-day view
+- Recipe ingredients have separate quantity, unit and name fields. The recipe unit
+  preference converts known mass and volume units in recipes and when sending them
+  to shopping lists; unrecognised units are kept. Imperial volume uses US customary
+  measures (including US cups and fluid ounces), without guessing ingredient density.
 - Recipe serving scaling and selectable ingredients routed to any shopping list
 - Scheduled chores and week/month competitions with per-person avatars
 - Family journal with dated entries, tagged family members and photo URLs

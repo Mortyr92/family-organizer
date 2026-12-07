@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta
 
+from .recipe_units import convert_ingredient
+
 
 def chore_due(chore: dict, day: date, paused: bool = False) -> bool:
     schedule = chore.get("schedule", "once")
@@ -161,7 +163,8 @@ def merge_grocery_item(items: list[dict], candidate: dict, list_type: str = "gro
 
 
 def recipe_items(
-    recipe: dict, servings: float, selected: list[int] | None, list_id: str, creator_id: str | None
+    recipe: dict, servings: float, selected: list[int] | None, list_id: str, creator_id: str | None,
+    unit_system: str | None = None,
 ) -> list[dict]:
     """Convert selected, scaled recipe ingredients to grocery items."""
     base = float(recipe.get("servings") or 1)
@@ -170,6 +173,8 @@ def recipe_items(
     for index, ingredient in enumerate(recipe.get("ingredients", [])):
         if wanted is not None and index not in wanted:
             continue
+        if unit_system:
+            ingredient = convert_ingredient(ingredient, unit_system)
         output.append({
             "name": ingredient.get("name", ""),
             "quantity": round(float(ingredient.get("amount", 0)) * servings / base, 3),

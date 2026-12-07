@@ -185,6 +185,7 @@ def _validate_settings(values: dict) -> dict:
         "default_calendar_view": {"list", "week", "month"},
         "calendar_list_mode": {"planned", "all"},
         "competition_default": {"week", "month"},
+        "recipe_unit_system": {"metric", "imperial"},
     }
     for key, choices in enums.items():
         if key in result and result[key] not in choices:
@@ -536,6 +537,31 @@ async def ws_delete(hass, connection, msg):
 
 
 @websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/clear_checked_groceries",
+    vol.Required("list_id"): str,
+})
+@websocket_api.async_response
+async def ws_clear_checked_groceries(hass, connection, msg):
+    """Permanently remove checked items from one shopping list."""
+    manager = _manager(hass)
+    user, settings, people = _user(connection), _settings(manager), _people(manager)
+    check_capability(user, "groceries", "manage_groceries", settings, people=people)
+    grocery_list = next(
+        (value for value in manager["groceries"].data.get("lists", []) if value.get("id") == msg["list_id"]),
+        None,
+    )
+    if grocery_list is None or grocery_list.get("list_type", "groceries") == "todo":
+        raise vol.Invalid("Shopping list not found")
+    items = manager["groceries"].data.get("items", [])
+    manager["groceries"].data["items"] = [
+        item for item in items if not (item.get("list_id", "default") == msg["list_id"] and item.get("checked"))
+    ]
+    await manager["groceries"].async_save()
+    hass.bus.async_fire(EVENT_UPDATED, {"resource": "groceries", "collection": "items", "operation": "clear_checked"})
+    connection.send_result(msg["id"], {"removed": len(items) - len(manager["groceries"].data["items"])})
+
+
+@websocket_api.websocket_command({
     vol.Required("type"): f"{DOMAIN}/recipe_to_groceries",
     vol.Required("recipe_id"): str,
     vol.Required("servings"): vol.Coerce(float),
@@ -573,7 +599,7 @@ async def ws_recipe_to_groceries(hass, connection, msg):
     )
     for generated_index, item in enumerate(recipe_items(
         recipe, msg["servings"], msg.get("selected"), msg["list_id"],
-        (_person(manager, _user(connection)) or {}).get("id"),
+        (_person(manager, _user(connection)) or {}).get("id"), settings.get("recipe_unit_system", "metric"),
     )):
         original_index = original_indices[generated_index]
         routed_list = routes.get(
@@ -908,7 +934,7 @@ async def ws_ha_users(hass, connection, msg):
 
 def async_register(hass):
     for command in (
-        ws_list, ws_create, ws_update, ws_delete, ws_recipe_to_groceries,
+        ws_list, ws_create, ws_update, ws_delete, ws_clear_checked_groceries, ws_recipe_to_groceries,
         ws_complete_chore, ws_uncomplete_chore, ws_adjust_points, ws_buy_reward, ws_subscribe, ws_settings,
         ws_verify_pin, ws_import_recipe, ws_ha_users,
     ):

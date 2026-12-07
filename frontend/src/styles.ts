@@ -530,6 +530,11 @@ export const panelStyles = css`
   @keyframes book-slide-prev { from { opacity:0; transform:translateX(-18px); } to { opacity:1; transform:none; } }
   @media(max-width:700px) { .book-page { padding:26px 22px 14px; } .book-page h2 { font-size:24px; } .book-cover h2 { font-size:34px; } .book-chapter h2 { font-size:29px; } .book-photo { height:190px; } .book-nav button { font-size:12px; } .book-position { min-width:104px; } }
   .ingredient-panel>.muted { font-size:12px; }
+  .ingredient-editor { display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .ingredient-edit-row { display:grid; grid-template-columns:minmax(65px,1fr) minmax(75px,1fr) minmax(100px,2fr) auto; gap:8px; align-items:end; }
+  .ingredient-edit-row label, .ingredient-edit-row input { min-width:0; width:100%; }
+  .ingredient-parts { display:grid; grid-template-columns:minmax(38px,auto) minmax(42px,auto) minmax(0,1fr); gap:8px; align-items:baseline; }
+  .ingredient-parts span { overflow-wrap:anywhere; }
   .serving-control { display:flex; align-items:center; gap:4px; }
   .serving-control input { width:65px; text-align:center; padding:7px 4px; }
   .serving-control button { padding:5px 10px; }

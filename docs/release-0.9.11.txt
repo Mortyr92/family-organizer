@@ -1,0 +1,4 @@
+- Shopping lists: add items with only a name and quantity, directly to the chosen list. Adjust quantities with the plus and minus buttons.
+- Checked shopping items remain visible and crossed out until unchecked or permanently removed with the clear-checked icon on their list. Removal includes checked items hidden by the person filter.
+- Recipes: choose metric or imperial recipe units in settings. Recognized mass and volume units are converted when importing, displaying and sending ingredients to groceries. Volume conversions use US customary measurements; unknown units are preserved.
+- Recipe ingredients now have separate quantity, unit and name fields, making them easier to edit and scale with the number of servings. Existing ingredient details and original measurements are preserved when unchanged.

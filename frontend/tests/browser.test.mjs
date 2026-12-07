@@ -63,6 +63,25 @@ test("frontend browser interactions at desktop and mobile sizes", { timeout: 120
       let ready = false;
       for (let i = 0; i < 100; i++) { if (await evaluate("typeof window.runInteractionTests === 'function'")) { ready = true; break; } await pause(); }
       assert.ok(ready, `Test fixture did not load: ${errors.join("\n")}`);
+      if (process.env.RECIPE_UNITS_TEST_ONLY === "1") {
+        assert.equal(await evaluate("window.runRecipeUnitsTests()"), true);
+        assert.equal(await evaluate("document.documentElement.scrollWidth > innerWidth"), false, "Recipe workflow must fit the viewport");
+        continue;
+      }
+      if (process.env.GROCERY_TEST_ONLY === "1") {
+        assert.equal(await evaluate("window.runGroceryTests()"), true);
+        const point = await evaluate(`(() => { const input = document.querySelector('family-organizer-panel').shadowRoot.querySelector('[aria-label="Mark Oat milk bought"]'); input.scrollIntoView({block: 'center'}); const rect = input.getBoundingClientRect(); return {x: rect.x + rect.width / 2, y: rect.y + rect.height / 2}; })()`);
+        if (width < 700) {
+          await command("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+          await command("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        } else {
+          await command("Input.dispatchMouseEvent", { type: "mousePressed", ...point, button: "left", clickCount: 1 });
+          await command("Input.dispatchMouseEvent", { type: "mouseReleased", ...point, button: "left", clickCount: 1 });
+        }
+        for (let i = 0; i < 100; i++) { if (await evaluate("!!document.querySelector('family-organizer-panel').shadowRoot.querySelector('[aria-label=\"Mark Oat milk to buy\"]')")) break; await pause(); }
+        assert.equal(await evaluate("!!document.querySelector('family-organizer-panel').shadowRoot.querySelector('[aria-label=\"Mark Oat milk to buy\"]')"), true, "Real pointer click checks the intended item");
+        continue;
+      }
       const result = await evaluate("window.runInteractionTests()");
       console.log(`${width}px: ${JSON.stringify(result)}`);
       assert.equal(result.failed, 0, result.stack || result.error);

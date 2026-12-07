@@ -23,6 +23,14 @@ def test_defaults_cover_every_public_key():
     assert set(SETTING_KEYS) <= set(DEFAULT_SETTINGS)
     assert DEFAULT_SETTINGS["reminders_enabled"] is True
     assert DEFAULT_SETTINGS["default_reminder_minutes"] == 15
+    assert DEFAULT_SETTINGS["recipe_unit_system"] == "metric"
+
+
+def test_recipe_unit_setting_is_validated():
+    vol = pytest.importorskip("voluptuous")
+    assert validate()({"recipe_unit_system": "imperial"}) == {"recipe_unit_system": "imperial"}
+    with pytest.raises(vol.Invalid):
+        validate()({"recipe_unit_system": "invalid"})
 
 
 def test_reminder_settings_are_validated():

@@ -1,12 +1,12 @@
 {
   "name": "family-organizer-frontend",
   "private": true,
-  "version": "0.9.10",
+  "version": "0.9.11",
   "type": "module",
   "scripts": {
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/helpers.test.mjs tests/styles.test.mjs",
+    "test": "node --experimental-strip-types --test tests/helpers.test.mjs tests/styles.test.mjs tests/recipe-units.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs tests/playwright.test.mjs"
   },
   "dependencies": {

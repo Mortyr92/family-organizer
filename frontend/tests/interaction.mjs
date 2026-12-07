@@ -46,6 +46,9 @@ panel.hass = {
     if (message.type === "family_organizer/delete") {
       data[resource][collection] = data[resource][collection].filter(item => item.id !== message.item_id); return {};
     }
+    if (message.type === "family_organizer/clear_checked_groceries") {
+      data.groceries.items = data.groceries.items.filter(item => item.list_id !== message.list_id || !item.checked); return {};
+    }
     if (message.type === "family_organizer/complete_chore") {
       data.chores.completions.push({ id: `test-${requests.length}`, chore_id: message.chore_id, person_id: message.person_id || "alex", points: data.chores.items.find(c => c.id === message.chore_id).points, completed_at: new Date().toISOString() }); return {};
     }
@@ -53,6 +56,7 @@ panel.hass = {
       data.chores.completions.push({ id: `test-${requests.length}`, person_id: message.person_id, points: message.points, note: message.note, adjustment: true, completed_at: new Date().toISOString() }); return {};
     }
     if (message.type === "family_organizer/recipe_to_groceries") return [];
+    if (message.type === "family_organizer/import_recipe") return { title: "Imported cake", servings: 4, ingredient_lines: ["1 1/2 ounces flour", "250ml milk", "2 large eggs"], steps: ["Mix"] };
     throw new Error(`Unexpected command ${message.type}`);
   },
 };
@@ -104,6 +108,80 @@ async function submit() {
   form.requestSubmit(); await settled();
 }
 async function close() { const dialog = query("dialog"); if (dialog) await click(dialog.querySelector('[aria-label="Close dialog"]')); }
+
+window.runGroceryTests = async () => {
+  reset(); await panel.load(); await settled(); await close();
+  panel.navigate("lists"); await settled();
+  const card = name => [...root().querySelectorAll(".list-card")].find(element => element.querySelector("h3").textContent === name);
+  const defaultCard = () => card("Weekly groceries"), pantryCard = () => card("Pantry");
+  await click(button("+ Add", pantryCard()));
+  assert([...query("dialog form").querySelectorAll("input,select,textarea")].map(input => input.name).join(",") === "name,quantity", "Shopping editor must contain only name and quantity");
+  fill({ name: "Bread", quantity: 3 }); await submit();
+  assert(data.groceries.items.some(item => item.name === "Bread" && item.list_id === "pantry" && item.quantity === 3), "Item must be saved to the originating list");
+  await click(pantryCard().querySelector('[aria-label="Increase Bread"]'));
+  assert(data.groceries.items.find(item => item.name === "Bread").quantity === 4, "Quantity stepper must work");
+  await click(defaultCard().querySelector('[aria-label="Edit Oat milk"]'));
+  fill({ name: "Oat milk", quantity: 3 }); await submit();
+  assert(data.groceries.items.find(item => item.id === "milk").unit === "cartons" && data.groceries.items.find(item => item.id === "milk").assignee_id === "alex", "Editing must preserve existing metadata");
+  const initialOrder = [...defaultCard().querySelectorAll(".list-item-row label span")].map(element => element.textContent).join(",");
+  await click(defaultCard().querySelector('[aria-label="Mark Oat milk bought"]'));
+  assert(data.groceries.items.find(item => item.id === "milk").checked && data.groceries.items.find(item => item.id === "apples").checked, "Only clicked item should change");
+  assert(defaultCard().querySelector(".list-item-row.checked label span").textContent === "Oat milk", "Checked item stays struck through in place");
+  assert([...defaultCard().querySelectorAll(".list-item-row label span")].map(element => element.textContent).join(",") === initialOrder, "Checking must not reorder items");
+  await click(defaultCard().querySelector('[aria-label="Mark Oat milk to buy"]'));
+  assert(!data.groceries.items.find(item => item.id === "milk").checked, "Second click must uncheck item");
+  failNext = true; await click(defaultCard().querySelector('[aria-label="Mark Oat milk bought"]'));
+  assert(!defaultCard().querySelector('[aria-label="Mark Oat milk bought"]').checked && !data.groceries.items.find(item => item.id === "milk").checked, "Failed update must restore checkbox");
+  await click(pantryCard().querySelector('[aria-label="Mark Bread bought"]'));
+  const filter = query('.lists-toolbar select'); filter.value = "alex"; filter.dispatchEvent(new Event("change", { bubbles: true })); await settled();
+  failNext = true; await click(defaultCard().querySelector('[aria-label="Remove checked items: Weekly groceries"]'));
+  assert(data.groceries.items.some(item => item.id === "apples") && query('.error').textContent.includes('Test save rejected'), "Failed removal must report the error without deleting items");
+  await click(defaultCard().querySelector('[aria-label="Remove checked items: Weekly groceries"]'));
+  assert(!data.groceries.items.some(item => item.id === "apples") && data.groceries.items.some(item => item.id === "milk") && data.groceries.items.some(item => item.name === "Bread"), "Removal must delete even filtered checked items only from the chosen list");
+  await panel.load(); await settled();
+  assert(!data.groceries.items.some(item => item.id === "apples") && !defaultCard().querySelector(".list-card-done"), "Removed items must stay removed and shopping lists must not retain a completed section");
+  filter.value = ""; filter.dispatchEvent(new Event("change", { bubbles: true })); await settled();
+  return true;
+};
+
+window.runRecipeUnitsTests = async () => {
+  reset(); await panel.load(); await settled(); await close();
+  panel.openEditor("preferences", data.settings); await settled();
+  fill({ recipe_unit_system: "imperial" }); await submit();
+  assert(data.settings.recipe_unit_system === "imperial", "Settings must persist the unit system");
+  panel.navigate("recipes", "pasta"); await settled();
+  const parts = () => [...root().querySelectorAll(".ingredient-row .ingredient-parts")];
+  assert(parts()[0].children.length === 3 && parts()[0].children[1].textContent === "cups", "Ingredient fields must be distinct");
+  await click(query('[aria-label="Increase servings"]'));
+  assert(parts()[0].children[0].textContent === "2½", "Increasing servings must scale ingredient quantities");
+  await click(button("Edit recipe"));
+  assert(query(".ingredient-edit-row").querySelectorAll("input").length === 3, "Editor needs three separate fields");
+  await submit();
+  assert(data.recipes.items[0].ingredients[0].amount === 2 && data.recipes.items[0].ingredients[0].unit === "cups", "No-op edit preserves ingredient values");
+  panel.openEditor("recipe-import", {}); await settled(); fill({ url: "https://example.com/recipe" }); await submit();
+  let rows = [...root().querySelectorAll(".ingredient-edit-row")];
+  assert(query("dialog").scrollWidth <= query("dialog").clientWidth, "Ingredient editor must fit in the dialog");
+  assert(rows.length === 3 && rows[0].querySelectorAll("input")[1].value === "ounces", "Import must recognize ounces");
+  assert(rows[1].querySelectorAll("input")[1].value === "fl oz" && Math.abs(Number(rows[1].querySelectorAll("input")[0].value) - 8.4535) < .001, "Import must convert milliliters to fluid ounces");
+  assert(rows[2].querySelectorAll("input")[2].value === "large eggs" && rows[2].querySelectorAll("input")[1].value === "", "Unknown unit must remain part of the name");
+  await click(button("+ Add ingredient", query("dialog")));
+  rows = [...root().querySelectorAll(".ingredient-edit-row")];
+  const added = rows[3].querySelectorAll("input"); added[0].value = "2"; added[1].value = "g"; added[2].value = "salt"; added.forEach(input => input.dispatchEvent(new Event("input", { bubbles: true })));
+  await click(rows[2].querySelector("button")); await submit();
+  const recipe = data.recipes.items.find(item => item.title === "Imported cake");
+  assert(recipe.ingredients.length === 3 && recipe.ingredients[2].name === "salt" && recipe.ingredients[2].amount === 2, "Adding and removing ingredient rows must save the right data");
+  panel.openEditor("preferences", data.settings); await settled(); fill({ recipe_unit_system: "metric" }); await submit();
+  panel.navigate("recipes", recipe.id); await settled();
+  assert(parts()[0].children[1].textContent === "g" && Math.abs(parseFloat(parts()[0].children[0].textContent) - 42.524) < .01, "Changing settings must convert existing recipes");
+  await click(button("Edit recipe")); await submit();
+  assert(data.recipes.items.find(item => item.id === recipe.id).ingredients[0].unit === "ounces", "No-op edit must not rewrite source units");
+  await click(button("Edit recipe"));
+  const quantity = query(".ingredient-edit-row input"); quantity.value = "50"; quantity.dispatchEvent(new Event("input", { bubbles: true })); await submit();
+  assert(data.recipes.items.find(item => item.id === recipe.id).ingredients[0].amount === 50 && data.recipes.items.find(item => item.id === recipe.id).ingredients[0].unit === "g", "Edited quantity and unit must persist");
+  const servings = query(".serving-control input"); servings.value = "8"; servings.dispatchEvent(new Event("change", { bubbles: true })); await settled();
+  assert(parts()[0].children[0].textContent === "100", "Edited ingredients must scale with servings");
+  return true;
+};
 
 window.runInteractionTests = async () => {
   const passed = [];
@@ -218,9 +296,14 @@ window.runInteractionTests = async () => {
       const request = requests.findLast(r => r.type === "family_organizer/recipe_to_groceries");
       assert(request.servings === 2 && request.routes["0"] === "pantry", "Scaling and routing must reach existing API");
       await click(button("← All recipes"));
-      await open("recipe", { title: "Test pancakes", ingredients: "1 cup flour\n2 x eggs", steps: "Mix.\nCook." }); await submit();
+      await open("recipe", { title: "Test pancakes", steps: "Mix.\nCook." });
+      for (const values of [["1", "cup", "flour"], ["2", "x", "eggs"]]) {
+        await click(button("+ Add ingredient", query("dialog")));
+        [...root().querySelectorAll(".ingredient-edit-row")].at(-1).querySelectorAll("input").forEach((input, index) => { input.value = values[index]; input.dispatchEvent(new Event("input", { bubbles: true })); });
+      }
+      await submit();
       const recipe = data.recipes.items.find(r => r.title === "Test pancakes");
-      assert(recipe.ingredients.length === 2 && recipe.steps.length === 2, "Recipe lines must parse as real lines");
+      assert(recipe.ingredients.length === 2 && recipe.steps.length === 2, "Recipe ingredient rows and steps must persist");
 
       for (let i = 1; i <= 11; i++) data.recipes.items.push({ id: `extra-${i}`, title: `Extra recipe ${String(i).padStart(2, "0")}`, servings: 2, prep_time: 5, cook_time: 5, category_ids: i % 2 ? ["favorites"] : [], ingredients: [{ amount: 1, unit: "", name: "egg" }], steps: ["Cook it."] });
       await panel.load(); await settled(); await go("recipes");

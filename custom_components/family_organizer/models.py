@@ -264,6 +264,7 @@ class Settings(Model):
     meal_slots: list[str] = field(default_factory=lambda: ["breakfast", "lunch", "dinner"])
     competition_default: str = "week"
     language: str = "en"
+    recipe_unit_system: str = "metric"
     stores: list[str] = field(default_factory=list)
     sync_interval: int = 30
     chore_completion_sound_enabled: bool = True
