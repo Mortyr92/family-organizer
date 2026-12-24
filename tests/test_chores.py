@@ -93,3 +93,14 @@ def test_completion_history_includes_adjustments():
         {"person_id": "p1", "completed_at": "2026-10-01T10:00:00", "points": -2},
     ]
     assert points_by_person([], date(2026, 9, 30), 2, completions) == {"p1": 3}
+
+
+def test_leaderboard_uses_who_did_the_chore_and_ignores_purchases():
+    chores = [{"id": "c", "assignee_ids": ["a", "b"], "rotate": True, "rotation_index": 1, "points": 5, "completed": ["2026-09-30T10:00:00"]}]
+    completions = [
+        {"chore_id": "c", "person_id": "a", "completed_at": "2026-09-30T10:00:00", "points": 5},
+        {"person_id": "a", "completed_at": "2026-09-30T11:00:00", "points": -5, "adjustment": True, "reward_id": "r"},
+        {"person_id": "b", "completed_at": "2026-09-30T12:00:00", "points": 2, "adjustment": True},
+    ]
+    assert leaderboard(chores, "week", date(2026, 9, 30), completions) == {"a": 5, "b": 2}
+    assert leaderboard(chores, "week", date(2026, 9, 30), []) == {}

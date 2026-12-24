@@ -6,7 +6,7 @@ from typing import Any
 
 from icalendar import Calendar, Event
 
-from .models import parse_datetime
+from .timeutil import event_times, get_zone, parse_datetime
 
 
 def build_ics(items: list[dict[str, Any]], people: list[dict[str, Any]] | None = None, name: str = "Family Organizer") -> bytes:
@@ -18,7 +18,7 @@ def build_ics(items: list[dict[str, Any]], people: list[dict[str, Any]] | None =
     calendar.add("X-WR-CALNAME", name)
     for item in items:
         try:
-            start, end = parse_datetime(item["start"]), parse_datetime(item["end"])
+            start, end = event_times(item)
         except (KeyError, ValueError, TypeError):
             continue
         event = Event()
@@ -43,19 +43,33 @@ def build_ics(items: list[dict[str, Any]], people: list[dict[str, Any]] | None =
             event.add("RRULE", dict(part.split("=", 1) for part in rule.split(";") if "=" in part))
         for exdate in item.get("exdates") or []:
             try:
-                event.add("EXDATE", parse_datetime(exdate))
+                excluded = parse_datetime(exdate)
+                if len(exdate) == 10:
+                    # A whole day; name the occurrence on that day.
+                    excluded = datetime.combine(excluded.date(), start.time(), tzinfo=start.tzinfo)
+                event.add("EXDATE", excluded.date() if item.get("all_day") else excluded.astimezone(start.tzinfo))
             except ValueError:
                 continue
         calendar.add_component(event)
+    # Times are written with their zone; other apps need its definition.
+    calendar.add_missing_timezones()
     return calendar.to_ical()
 
 
 def _iso(value: date | datetime) -> tuple[str, bool]:
-    if isinstance(value, datetime):
-        if value.tzinfo is None:
-            value = value.replace(tzinfo=timezone.utc)
-        return value.isoformat(), False
-    return value.isoformat(), True
+    """Serialize a value; "floating" times stay without an offset and mean local time."""
+    return value.isoformat(), not isinstance(value, datetime)
+
+
+def _zone_name(component: Event) -> str | None:
+    """Return the IANA zone of DTSTART, needed to repeat an event across DST changes."""
+    prop = component.get("DTSTART")
+    if not isinstance(prop.dt, datetime) or prop.dt.tzinfo is None:
+        return None
+    for name in (getattr(prop.dt.tzinfo, "key", None), prop.params.get("TZID")):
+        if get_zone(name):
+            return str(name)
+    return None
 
 
 def parse_ics(text: str) -> list[dict[str, Any]]:
@@ -88,9 +102,13 @@ def parse_ics(text: str) -> list[dict[str, Any]]:
             "recurrence": recurrence,
             "shared": True,
         }
+        if zone := _zone_name(component):
+            event["timezone"] = zone
         if component.get("RECURRENCE-ID"):
             recurrence_id, _ = _iso(component.decoded("RECURRENCE-ID"))
             event["recurrence_id"] = recurrence_id
+            # The changed occurrence shares its UID with the series but is its own item.
+            event["id"] = f"{uid}_{recurrence_id}"
         if component.get("EXDATE"):
             values = component.get("EXDATE")
             values = values if isinstance(values, list) else [values]
@@ -105,3 +123,21 @@ def parse_ics(text: str) -> list[dict[str, Any]]:
         if recurrence_id and master is not None:
             master.setdefault("exdates", []).append(recurrence_id)
     return events
+
+
+# Family details that calendars do not know about; a sync must not erase them.
+LOCAL_FIELDS = ("person_ids", "category", "reminder_minutes", "reminder_time", "notify_to", "shared")
+
+
+def keep_local_details(events: list[dict[str, Any]], previous: list[dict[str, Any]]) -> None:
+    """Copy locally added details from the previously imported events to the new ones."""
+    known = {
+        (item.get("external_id"), item.get("recurrence_id")): item
+        for item in previous if item.get("external_id")
+    }
+    for event in events:
+        uid = event["external_id"]
+        # A newly moved occurrence starts with the details of its series.
+        source = known.get((uid, event.get("recurrence_id"))) or known.get((uid, None))
+        if source:
+            event.update({key: source[key] for key in LOCAL_FIELDS if key in source})

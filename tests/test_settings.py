@@ -37,15 +37,15 @@ def test_reminder_settings_are_validated():
     vol = pytest.importorskip("voluptuous")
     result = validate()({
         "reminders_enabled": False, "default_reminder_minutes": "30",
-        "notify_service": "mobile_app_phone", "daily_agenda_time": "07:30", "secret": "x",
+        "family_notify_services": ["notify.mobile_app_phone", "mobile_app_phone"], "daily_agenda_time": "07:30", "secret": "x",
     })
     assert result == {
         "reminders_enabled": False, "default_reminder_minutes": 30,
-        "notify_service": "mobile_app_phone", "daily_agenda_time": "07:30",
+        "family_notify_services": ["mobile_app_phone"], "daily_agenda_time": "07:30",
     }
     with pytest.raises(vol.Invalid):
         validate()({"default_reminder_minutes": 99999})
     with pytest.raises(vol.Invalid):
         validate()({"daily_agenda_time": "7am"})
     with pytest.raises(vol.Invalid):
-        validate()({"notify_service": "notify.bad name"})
+        validate()({"family_notify_services": ["notify.bad name"]})

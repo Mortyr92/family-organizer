@@ -54,6 +54,8 @@ def migrate_payload(name: str, version: int, data: Any) -> dict[str, Any]:
         for item in result["items"]:
             item.setdefault("list_id", "default")
             item.setdefault("deadline", None)
+        result.setdefault("staples", [])
+        result.setdefault("aisle_memory", {})
         result.setdefault("meal_plans", [])
         result.setdefault("meal_slots", result["meal_plans"])
     if name == "todos_legacy":
@@ -61,12 +63,6 @@ def migrate_payload(name: str, version: int, data: Any) -> dict[str, Any]:
         for todo in result["items"]:
             todo.setdefault("list_id", "default")
             todo.setdefault("done", False)
-    if name == "contacts":
-        for contact in result["items"]:
-            contact.setdefault("phones", [])
-            contact.setdefault("emails", [])
-            contact.setdefault("group", "")
-            contact.setdefault("shared", True)
     if name == "chores":
         result.setdefault("completions", [])
         result.setdefault("point_adjustments", [])
@@ -82,6 +78,10 @@ def migrate_payload(name: str, version: int, data: Any) -> dict[str, Any]:
             recipe.setdefault("tags", [])
             recipe.setdefault("steps", recipe.get("instructions", []))
     if name == "settings":
+        if "family_notify_services" not in result:
+            # Until 0.9.12 one service received every notification.
+            service = result.get("notify_service") if result.get("notification_mode") == "notify" else None
+            result["family_notify_services"] = [service] if service else []
         result = {**DEFAULT_SETTINGS, **result}
         result.setdefault("items", [])
     return result
@@ -117,6 +117,7 @@ class StoreManager:
     def __init__(self, hass) -> None:
         self.hass = hass
         self.stores = {name: FamilyStore(hass, name) for name in STORES}
+        self.ha_calendars = None
 
     async def async_load(self) -> None:
         for store in self.stores.values():
@@ -159,6 +160,12 @@ class StoreManager:
         groceries[migrated_marker] = True
         await self.stores["groceries"].async_save()
         await legacy_todos.async_remove()
+
+    @property
+    def events(self) -> list[dict]:
+        """Return the stored events and those of the chosen Home Assistant calendars."""
+        items = self.stores["calendar"].data.get("items", [])
+        return [*items, *self.ha_calendars.items] if self.ha_calendars else items
 
     def __getitem__(self, name: str) -> FamilyStore:
         return self.stores[name]

@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys
 import types
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).parents[1]
 package = types.ModuleType("custom_components.family_organizer")
@@ -30,7 +31,13 @@ core = types.ModuleType("homeassistant.core")
 core.HomeAssistant = object
 core.callback = lambda func: func
 event_helpers = types.ModuleType("homeassistant.helpers.event")
-event_helpers.async_track_time_interval = lambda *args, **kwargs: (lambda: None)
+event_helpers.async_track_time_change = lambda *args, **kwargs: (lambda: None)
+util = types.ModuleType("homeassistant.util")
+util.slugify = lambda value: value.lower().replace(" ", "_")
+util.dt = types.ModuleType("homeassistant.util.dt")
+util.dt.DEFAULT_TIME_ZONE = ZoneInfo("Europe/Amsterdam")
+sys.modules.setdefault("homeassistant.util", util)
+sys.modules.setdefault("homeassistant.util.dt", util.dt)
 sys.modules.setdefault("homeassistant", homeassistant)
 sys.modules.setdefault("homeassistant.helpers", helpers)
 sys.modules.setdefault("homeassistant.helpers.storage", storage)

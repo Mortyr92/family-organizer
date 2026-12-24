@@ -15,8 +15,12 @@ from homeassistant.components import websocket_api
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .chore_actions import ChoreError, complete_chore
+from .chore_triggers import known_tags
 from .const import DOMAIN, EVENT_UPDATED, SETTING_KEYS, STORES
+from .ha_calendars import CALENDAR_NOTIFICATIONS, CalendarError, details_from
 from .logic import merge_grocery_item, recipe_items
+from .recurrence import exclude_occurrence
 from .recipe_import import recipe_from_html
 from .recipe_images import (
     RecipeImageError,
@@ -27,6 +31,9 @@ from .recipe_images import (
     save_image,
     unused_images,
 )
+from .notifications import async_send, notify_devices, texts
+from .pin_guard import PinGuard
+from .timeutil import local_day, local_now
 from .permissions import (
     ROLE_CAPABILITIES,
     can_view,
@@ -40,12 +47,13 @@ _RESOURCE = vol.In(STORES)
 _COLLECTIONS = {
     "people": {"items"},
     "calendar": {"items", "sources", "categories"},
-    "groceries": {"items", "lists", "meal_slots", "meal_plans"},
+    "groceries": {"items", "lists", "meal_slots", "meal_plans", "staples"},
     "chores": {"items", "completions", "point_adjustments", "rewards"},
     "recipes": {"items", "categories"},
-    "contacts": {"items"},
     "settings": {"items"},
 }
+# Set by the server only; clients send a plain "pin" instead.
+_SERVER_ONLY = ("pin_hash", "has_pin")
 _LIST_TYPES = ("todo", "shopping", "groceries")
 
 
@@ -65,7 +73,7 @@ def _person(manager, user):
     return person_for(user, _settings(manager), _people(manager))
 
 
-# Verified PIN sessions per websocket connection; cleared when the connection closes.
+# Verified PIN sessions per websocket connection; cleared by lock_pin or when the connection closes.
 _PIN_SESSIONS: dict[int, str] = {}
 
 
@@ -195,21 +203,26 @@ def _validate_settings(values: dict) -> dict:
             result["sync_interval"]
         )
     if "default_reminder_minutes" in result:
-        result["default_reminder_minutes"] = vol.All(vol.Coerce(int), vol.Range(min=0, max=10080))(
+        result["default_reminder_minutes"] = vol.All(vol.Coerce(int), vol.Range(min=-1, max=10080))(
             result["default_reminder_minutes"]
         )
     if "reminders_enabled" in result:
         result["reminders_enabled"] = bool(result["reminders_enabled"])
-    if "notify_service" in result:
-        service = str(result["notify_service"] or "").strip()
-        if service and not vol.Match(r"^(notify\.)?[a-z0-9_]+$")(service):
-            raise vol.Invalid("Invalid notify service")
-        result["notify_service"] = service.removeprefix("notify.")
-    if "notification_mode" in result:
-        if result["notification_mode"] not in ("persistent", "notify"):
-            raise vol.Invalid("Invalid notification_mode")
-    if "notify_assigned_people" in result:
-        result["notify_assigned_people"] = bool(result["notify_assigned_people"])
+    if "ha_calendars" in result:
+        chosen = {}
+        for value in result["ha_calendars"] or []:
+            entity_id = vol.Match(r"^calendar\.[a-z0-9_]+$")(str(value.get("entity_id")))
+            chosen[entity_id] = {
+                "entity_id": entity_id, "person_id": value.get("person_id") or None,
+                "notify": vol.In(CALENDAR_NOTIFICATIONS)(str(value.get("notify") or "")),
+                "color": vol.Match(r"^#[0-9a-fA-F]{6}$")(str(value.get("color") or "#64748b")),
+            }
+        result["ha_calendars"] = list(chosen.values())
+    if "family_notify_services" in result:
+        result["family_notify_services"] = list(dict.fromkeys(
+            vol.Match(r"^(notify\.)?[a-z0-9_]+$")(str(value).strip()).removeprefix("notify.")
+            for value in result["family_notify_services"] or []
+        ))
     if "chore_overdue_notify_enabled" in result:
         result["chore_overdue_notify_enabled"] = bool(result["chore_overdue_notify_enabled"])
     if "chore_overdue_extra_service" in result:
@@ -303,9 +316,14 @@ async def ws_list(hass, connection, msg):
         raise vol.Invalid("User is not linked to a family person")
     if resource == "people" and _sync_pictures(hass, _people(manager).get("items", [])):
         await manager["people"].async_save()
+    data = manager[resource].data
+    if resource == "calendar":
+        data = {key: value for key, value in data.items() if key != "ha_details"}
+        data["items"] = manager.events
+        data["sources"] = [*data.get("sources", []), *manager.ha_calendars.sources()]
     connection.send_result(
         msg["id"],
-        _public_payload(resource, manager[resource].data, _user(connection), {
+        _public_payload(resource, data, _user(connection), {
             **_settings(manager), "people": _people(manager).get("items", [])
         }),
     )
@@ -337,7 +355,6 @@ async def _mutate(hass, connection, msg, operation):
         "groceries": "manage_meal_plan" if collection in {"meal_slots", "meal_plans"} else "manage_groceries",
         "chores": "manage_chores",
         "recipes": "manage_recipes",
-        "contacts": "manage_contacts",
     }[resource]
     is_recipe = resource == "recipes" and collection == "items"
     stale_images: list = []
@@ -351,7 +368,7 @@ async def _mutate(hass, connection, msg, operation):
                     raise vol.Invalid("Cannot assign an event to another person")
         else:
             check_capability(user, resource, capability, settings, people=people)
-        item = dict(msg["item"])
+        item = {key: value for key, value in msg["item"].items() if key not in _SERVER_ONLY}
         item["id"] = item.get("id") or uuid4().hex
         item["creator_id"] = person["id"] if person else user.id
         if is_recipe and is_remote(item.get("image")):
@@ -408,7 +425,7 @@ async def _mutate(hass, connection, msg, operation):
         else:
             check_capability(user, resource, capability, settings, item, people)
         if operation == "update":
-            patch = {key: value for key, value in msg["item"].items() if key not in {"id", "creator_id"}}
+            patch = {key: value for key, value in msg["item"].items() if key not in {"id", "creator_id", *_SERVER_ONLY}}
             if resource == "calendar" and collection == "items":
                 assigned = patch.get("person_ids", item.get("person_ids", []))
                 if not capabilities_for(user, settings, people)["manage_calendar_all"]:
@@ -445,6 +462,14 @@ async def _mutate(hass, connection, msg, operation):
                         picture = _ha_user_pictures(hass).get(user_id)
                         if picture:
                             patch["profile_picture"] = picture
+            if collection == "meal_slots" and any(
+                key in patch and patch[key] != item.get(key) for key in ("recipe_id", "servings")
+            ):
+                # Its ingredients changed, so they are not on the list yet.
+                patch["on_list"] = None
+            if resource == "groceries" and collection == "items" and patch.get("aisle"):
+                name = str(patch.get("name", item.get("name", ""))).strip().casefold()
+                manager["groceries"].data.setdefault("aisle_memory", {})[name] = str(patch["aisle"])[:40]
             if resource == "recipes" and collection == "categories" and "parent_id" in patch:
                 parent_id = patch["parent_id"]
                 seen = {item["id"]}
@@ -499,7 +524,8 @@ async def _mutate(hass, connection, msg, operation):
     if stale_images:
         await _async_remove_unused_images(hass, manager, stale_images)
     hass.bus.async_fire(EVENT_UPDATED, {
-        "resource": resource, "collection": collection, "operation": operation, "item": item
+        "resource": resource, "collection": collection, "operation": operation,
+        "item": _sanitize_item(resource, item),
     })
     connection.send_result(msg["id"], _sanitize_item(resource, item))
 
@@ -625,6 +651,84 @@ async def ws_recipe_to_groceries(hass, connection, msg):
     connection.send_result(msg["id"], added)
 
 
+def _shopping_list(manager, list_id: str) -> dict | None:
+    return next((
+        value for value in manager["groceries"].data.get("lists", [])
+        if value.get("id") == list_id and value.get("list_type", "groceries") != "todo"
+    ), None)
+
+
+async def _groceries_added(hass, manager) -> None:
+    await manager["groceries"].async_save()
+    hass.bus.async_fire(EVENT_UPDATED, {"resource": "groceries", "collection": "items", "operation": "recipe_add"})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/meals_to_groceries",
+    vol.Required("meal_ids"): [str],
+    vol.Required("list_id"): str,
+})
+@websocket_api.async_response
+async def ws_meals_to_groceries(hass, connection, msg):
+    """Put the ingredients of several planned meals on one list."""
+    manager = _manager(hass)
+    user, settings, people = _user(connection), _settings(manager), _people(manager)
+    check_capability(user, "groceries", "manage_groceries", settings, people=people)
+    groceries = manager["groceries"].data
+    if (destination := _shopping_list(manager, msg["list_id"])) is None:
+        connection.send_error(msg["id"], "not_found", "Grocery list not found")
+        return
+    recipes = {value.get("id"): value for value in manager["recipes"].data.get("items", [])}
+    meals = added = 0
+    for meal in groceries.get("meal_slots", []):
+        recipe = recipes.get(meal.get("recipe_id"))
+        if meal.get("id") not in msg["meal_ids"] or recipe is None or not _can_view(user, "recipes", settings, recipe, people):
+            continue
+        for item in recipe_items(
+            recipe, float(meal.get("servings") or recipe.get("servings") or 1), None, destination["id"],
+            (_person(manager, user) or {}).get("id"), settings.get("recipe_unit_system", "metric"),
+        ):
+            item.update(id=uuid4().hex, list_id=destination["id"], store=item.get("store") or destination.get("store", ""))
+            merge_grocery_item(groceries["items"], item)
+            added += 1
+        meal["on_list"] = local_now().date().isoformat()
+        meals += 1
+    await _groceries_added(hass, manager)
+    connection.send_result(msg["id"], {"meals": meals, "ingredients": added})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/staples_to_groceries",
+    vol.Required("staple_ids"): [str],
+    vol.Required("list_id"): str,
+})
+@websocket_api.async_response
+async def ws_staples_to_groceries(hass, connection, msg):
+    """Put the chosen regular groceries on a list, unless they are already on it."""
+    manager = _manager(hass)
+    user, settings, people = _user(connection), _settings(manager), _people(manager)
+    check_capability(user, "groceries", "manage_groceries", settings, people=people)
+    groceries = manager["groceries"].data
+    if (destination := _shopping_list(manager, msg["list_id"])) is None:
+        connection.send_error(msg["id"], "not_found", "Grocery list not found")
+        return
+    open_names = {
+        value.get("name", "").strip().casefold() for value in groceries["items"]
+        if value.get("list_id", "default") == destination["id"] and not value.get("checked")
+    }
+    added = 0
+    for staple in groceries.get("staples", []):
+        if staple.get("id") in msg["staple_ids"] and staple.get("name", "").strip().casefold() not in open_names:
+            groceries["items"].append({
+                "id": uuid4().hex, "name": staple.get("name", ""), "quantity": staple.get("quantity") or 1,
+                "unit": staple.get("unit", ""), "checked": False, "category": "Other", "list_id": destination["id"],
+                "store": destination.get("store", ""), "shared": True, "creator_id": (_person(manager, user) or {}).get("id"),
+            })
+            added += 1
+    await _groceries_added(hass, manager)
+    connection.send_result(msg["id"], {"added": added})
+
+
 @websocket_api.websocket_command({
     vol.Required("type"): f"{DOMAIN}/complete_chore",
     vol.Required("chore_id"): str,
@@ -641,34 +745,14 @@ async def ws_complete_chore(hass, connection, msg):
     if chore is None:
         connection.send_error(msg["id"], "not_found", "Chore not found")
         return
-    settings, people = _settings(manager), _people(manager)
-    person = _person(manager, _user(connection))
-    caps = capabilities_for(_user(connection), settings, people)
-    completion_person = msg.get("person_id") or (person or {}).get("id")
-    person_ids = {value.get("id") for value in people.get("items", []) if value.get("id")}
-    if completion_person not in person_ids:
-        raise vol.Invalid("Invalid person")
-    if not caps["complete_any_chore"]:
-        check_capability(
-            _user(connection), "chores", "complete_own_chores", settings, chore, people
+    try:
+        completion = complete_chore(
+            chore, manager["chores"].data, _settings(manager), _people(manager), _user(connection),
+            msg.get("person_id"), msg.get("target") or "savings", require_person=True,
         )
-        # For free chores/routines, allow selecting who completed it.
-        if not chore.get("is_free") and completion_person != person["id"]:
-            raise vol.Invalid("Cannot complete a chore for another person")
-    completion = {
-        "id": uuid4().hex,
-        "chore_id": chore["id"],
-        "person_id": completion_person,
-        "completed_at": datetime.now(timezone.utc).isoformat(),
-        "points": int(chore.get("points", 0)),
-        "adjustment": False,
-        "target": msg.get("target") or "savings",
-    }
-    manager["chores"].data.setdefault("completions", []).append(completion)
-    # Preserve the old shape for existing automations while history is canonical.
-    chore.setdefault("completed", []).append(completion["completed_at"])
-    if chore.get("rotate") and chore.get("assignee_ids"):
-        chore["rotation_index"] = (int(chore.get("rotation_index", 0)) + 1) % len(chore["assignee_ids"])
+    except ChoreError as err:
+        connection.send_error(msg["id"], err.code, str(err))
+        return
     await manager["chores"].async_save()
     hass.bus.async_fire(EVENT_UPDATED, {
         "resource": "chores", "collection": "completions",
@@ -693,19 +777,18 @@ async def ws_uncomplete_chore(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Chore not found")
         return
     settings, people = _settings(manager), _people(manager)
-    person = _person(manager, _user(connection))
     caps = capabilities_for(_user(connection), settings, people)
     if not caps["complete_any_chore"]:
         check_capability(
             _user(connection), "chores", "complete_own_chores", settings, chore, people
         )
-    day = msg.get("day") or datetime.now(timezone.utc).date().isoformat()
+    day = msg.get("day") or local_now().date().isoformat()
     completions = manager["chores"].data.setdefault("completions", [])
     matching = [
         value for value in completions
         if value.get("chore_id") == chore["id"]
         and not value.get("adjustment")
-        and value.get("completed_at", "")[:10] == day
+        and local_day(value.get("completed_at", "")) == day
     ]
     if not matching:
         connection.send_error(msg["id"], "not_found", "No completion found for that day")
@@ -775,6 +858,11 @@ async def ws_buy_reward(hass, connection, msg):
     if person is None:
         connection.send_error(msg["id"], "not_found", "Person not found")
         return
+    user = _user(connection)
+    own = _person(manager, user)
+    if not capabilities_for(user, settings, people)["manage_chores"] and (own or {}).get("id") != person["id"]:
+        connection.send_error(msg["id"], "not_own_coins", "You can only spend your own coins")
+        return
     cost_coins = max(0, int(reward.get("coins", 0)))
     cost_points = cost_coins * 5
     total_points = sum(
@@ -809,7 +897,11 @@ def ws_subscribe(hass, connection, msg):
 
     @callback
     def forward(event):
-        connection.send_event(msg["id"], event.data)
+        # Only announce what changed. Clients reload through the list command, which
+        # applies permissions; the changed item may be private to someone else.
+        connection.send_event(msg["id"], {
+            key: event.data[key] for key in ("resource", "collection", "operation") if key in event.data
+        })
 
     connection.subscriptions[msg["id"]] = hass.bus.async_listen(EVENT_UPDATED, forward)
     connection.send_result(msg["id"])
@@ -825,8 +917,11 @@ async def ws_settings(hass, connection, msg):
         _user(connection), "settings", "manage_settings", _settings(manager),
         people=_people(manager),
     )
-    manager["settings"].data.update(_validate_settings(msg["settings"]))
+    settings = _validate_settings(msg["settings"])
+    manager["settings"].data.update(settings)
     await manager["settings"].async_save()
+    if "ha_calendars" in settings:
+        await manager.ha_calendars.async_configure()
     hass.bus.async_fire(EVENT_UPDATED, {"resource": "settings", "operation": "update"})
     connection.send_result(
         msg["id"], _public_payload("settings", manager["settings"].data, _user(connection), {
@@ -855,9 +950,18 @@ async def ws_verify_pin(hass, connection, msg):
     if not pin_hash:
         connection.send_error(msg["id"], "pin_not_set", "This family member has no PIN yet")
         return
-    if not _verify_pin(pin_hash, msg["pin"]):
+    guard = hass.data[DOMAIN].setdefault("pin_guard", PinGuard())
+    attempt = (connection.user.id, person["id"])
+    if wait := guard.wait_seconds(attempt):
+        connection.send_error(
+            msg["id"], "pin_locked", f"Too many incorrect PIN attempts. Minutes to wait: {-(-wait // 60)}"
+        )
+        return
+    guard.start_attempt(attempt)
+    if not await hass.async_add_executor_job(_verify_pin, pin_hash, msg["pin"]):
         connection.send_error(msg["id"], "invalid_pin", "Incorrect PIN")
         return
+    guard.succeeded(attempt)
     key = id(connection)
     _PIN_SESSIONS[key] = person["id"]
 
@@ -872,6 +976,14 @@ async def ws_verify_pin(hass, connection, msg):
         "role": person.get("role", "child"),
         "capabilities": _person_capabilities(person),
     })
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/lock_pin"})
+@callback
+def ws_lock_pin(hass, connection, msg):
+    """End the PIN session, so this connection has its own user's rights again."""
+    _PIN_SESSIONS.pop(id(connection), None)
+    connection.send_result(msg["id"])
 
 
 @websocket_api.websocket_command({
@@ -902,6 +1014,142 @@ async def ws_import_recipe(hass, connection, msg):
         )
         return
     connection.send_result(msg["id"], recipe)
+
+
+def _check_event_people(user, settings, people, assigned, item=None) -> str | None:
+    """Require calendar rights for these people and return the acting person's ID."""
+    person = person_for(user, settings, people)
+    if not capabilities_for(user, settings, people)["manage_calendar_all"]:
+        check_capability(user, "calendar", "manage_calendar_own", settings, item, people)
+        if any(value != (person or {}).get("id") for value in assigned):
+            raise vol.Invalid("Cannot assign an event to another person")
+    return (person or {}).get("id") or user.id
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/change_occurrence",
+    vol.Required("event_id"): str,
+    vol.Required("start"): str,
+    # The changed event, or nothing to only remove this occurrence.
+    vol.Optional("item"): dict,
+})
+@websocket_api.async_response
+async def ws_change_occurrence(hass, connection, msg):
+    """Change or remove one occurrence of a repeating event; the rest of the series stays."""
+    manager = _manager(hass)
+    user, settings, people = _user(connection), _settings(manager), _people(manager)
+    items = manager["calendar"].data.setdefault("items", [])
+    series = next((value for value in items if value.get("id") == msg["event_id"]), None)
+    if series is None or series.get("external_id") or not _can_view(user, "calendar", settings, series, people):
+        connection.send_error(msg["id"], "not_found", "Event not found")
+        return
+    patch = {key: value for key, value in (msg.get("item") or {}).items() if key not in {"id", "creator_id"}}
+    creator_id = _check_event_people(
+        user, settings, people, patch.get("person_ids", series.get("person_ids") or []), series
+    )
+    try:
+        exclude_occurrence(series, msg["start"])
+    except ValueError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    result = None
+    if patch:
+        result = {
+            **{key: value for key, value in series.items() if key not in {"exdates", "recurrence"}}, **patch,
+            "id": uuid4().hex, "recurrence": None, "creator_id": series.get("creator_id") or creator_id,
+            "series_id": series["id"],
+        }
+        items.append(result)
+    await manager["calendar"].async_save()
+    hass.bus.async_fire(EVENT_UPDATED, {"resource": "calendar", "collection": "items", "operation": "update"})
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tags"})
+@callback
+def ws_tags(hass, connection, msg):
+    """List the NFC tags that can be linked to a chore."""
+    manager = _manager(hass)
+    check_capability(
+        _user(connection), "chores", "manage_chores", _settings(manager), people=_people(manager),
+    )
+    connection.send_result(msg["id"], known_tags(hass))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ha_calendars"})
+@callback
+def ws_ha_calendars(hass, connection, msg):
+    """List the Home Assistant calendars that can be shown."""
+    manager = _manager(hass)
+    check_capability(
+        _user(connection), "settings", "manage_settings", _settings(manager), people=_people(manager),
+    )
+    connection.send_result(msg["id"], manager.ha_calendars.available())
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/ha_event",
+    vol.Required("action"): vol.In(["create", "update", "delete"]),
+    vol.Optional("entity_id"): str,
+    vol.Optional("event_id"): str,
+    vol.Optional("item"): dict,
+    vol.Optional("scope", default="one"): vol.In(["one", "all"]),
+})
+@websocket_api.async_response
+async def ws_ha_event(hass, connection, msg):
+    """Create, change or delete an event in a Home Assistant calendar."""
+    manager = _manager(hass)
+    calendars = manager.ha_calendars
+    user, settings, people = _user(connection), _settings(manager), _people(manager)
+    item = msg.get("item") or {}
+    try:
+        if msg["action"] == "create":
+            source = next((value for value in calendars.sources() if value["id"] == msg.get("entity_id")), {})
+            assigned = item.get("person_ids") or []
+            # Without rights for everyone, only the person's own calendar can be used.
+            creator_id = _check_event_people(user, settings, people, [*assigned, source.get("person_id")] if source else assigned)
+            await calendars.async_create(msg.get("entity_id", ""), item, details_from(item, creator_id))
+        else:
+            current = calendars.get(msg.get("event_id", ""))
+            if not _can_view(user, "calendar", settings, current, people):
+                raise CalendarError("not_found", "Event not found")
+            assigned = item.get("person_ids", current["person_ids"])
+            creator_id = _check_event_people(user, settings, people, assigned, current)
+            if msg["action"] == "delete":
+                await calendars.async_delete(current["id"], msg["scope"])
+            else:
+                await calendars.async_update(current["id"], {**current, **item}, details_from({**current, **item}, creator_id), msg["scope"])
+    except CalendarError as err:
+        connection.send_error(msg["id"], err.code, str(err))
+        return
+    connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/notify_devices"})
+@callback
+def ws_notify_devices(hass, connection, msg):
+    """List the devices that can be chosen for notifications."""
+    manager = _manager(hass)
+    check_capability(
+        _user(connection), "settings", "manage_settings", _settings(manager), people=_people(manager),
+    )
+    connection.send_result(msg["id"], notify_devices(hass))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/test_notification", vol.Required("service"): str,
+})
+@websocket_api.async_response
+async def ws_test_notification(hass, connection, msg):
+    manager = _manager(hass)
+    settings = _settings(manager)
+    check_capability(
+        _user(connection), "settings", "manage_settings", settings, people=_people(manager),
+    )
+    if await async_send(hass, msg["service"], "Family Organizer", texts(settings)["test"], f"{DOMAIN}_test"):
+        connection.send_result(msg["id"])
+    else:
+        connection.send_error(msg["id"], "not_sent", "The notification could not be sent to this device")
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ha_users"})
@@ -936,6 +1184,8 @@ def async_register(hass):
     for command in (
         ws_list, ws_create, ws_update, ws_delete, ws_clear_checked_groceries, ws_recipe_to_groceries,
         ws_complete_chore, ws_uncomplete_chore, ws_adjust_points, ws_buy_reward, ws_subscribe, ws_settings,
-        ws_verify_pin, ws_import_recipe, ws_ha_users,
+        ws_verify_pin, ws_lock_pin, ws_import_recipe, ws_ha_users,
+        ws_notify_devices, ws_test_notification, ws_change_occurrence, ws_ha_calendars, ws_ha_event, ws_tags,
+        ws_meals_to_groceries, ws_staples_to_groceries,
     ):
         websocket_api.async_register_command(hass, command)

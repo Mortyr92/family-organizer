@@ -2,7 +2,7 @@ from pathlib import Path
 
 from custom_components.family_organizer.ics import parse_ics
 from custom_components.family_organizer.recurrence import expand_occurrences
-from custom_components.family_organizer.models import parse_datetime
+from custom_components.family_organizer.timeutil import parse_datetime
 
 
 def test_parses_ics_fixture_and_recurrence():

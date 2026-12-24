@@ -9,12 +9,16 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
 - Today dashboard: agenda, upcoming events, meals, shopping, to-dos, chores,
   latest journal moment and upcoming birthday callouts in one view
 - Month/week/day calendar, RFC 5545 recurrence, and timezone-aware ICS/CalDAV sync
-- Event reminders with per-event lead times, delivered through any `notify`
-  service (companion app) or persistent notifications, plus an optional daily
-  agenda digest and a `family_organizer_reminder` event for automations
+- Push notifications per event and chore, sent to the device of the people involved
+  and/or a family device, plus an optional daily agenda and a
+  `family_organizer_reminder` event for automations
 - Calendar export as `.ics` from the toolbar or the authenticated
   `/api/family_organizer/calendar.ics` subscription endpoint
-- Shared family contacts with groups, tap-to-call numbers, mail links and notes
+- Calendars of other Home Assistant integrations (Google, CalDAV, Local Calendar, waste
+  collection) in the family calendar, editable as far as they allow it
+- Notification buttons to check off a chore or be reminded later
+- Chores from automations (`add_chore`) and NFC tags that check off a chore
+- Dashboard cards for the calendar, meals and chores of everyone or one person
 - Recipe import from any web page that publishes schema.org recipe data
 - Recipe images downloaded once and stored locally in Home Assistant
   (`<config>/family_organizer/recipe_images/`, included in backups)
@@ -102,9 +106,7 @@ Home Assistant configuration directory, restart, and add the integration.
 **No uninstall, reconfiguration, or data reset is required.** The integration
 domain, config entries, entities, storage keys and storage version remain
 unchanged. Existing people, lists, events, recipes, chores, permissions and
-auto/light/dark settings are retained. The new Contacts store is created empty
-on first start; reminders default to a 15-minute lead using persistent
-notifications until you pick a notify service in Settings.
+auto/light/dark settings are retained. An earlier notify service becomes the family device.
 
 1. Create a Home Assistant backup including configuration and `.storage`.
 2. Once the owner publishes **v0.6.3**, open
@@ -147,13 +149,28 @@ the Home Assistant config entry and are never returned over websocket.
 Dashboard settings cover day-overview side/collapse, week start, 12/24-hour
 time, default calendar view and grocery list, meal-slot names, managed stores,
 week/month competition default, language, people, exact roles, and all granular
-capability overrides. Reminder preferences set whether reminders are sent, the
-default lead time, the `notify` service to use (for example `mobile_app_phone`;
-empty means persistent notifications) and an optional daily agenda time.
+capability overrides.
+
+### Home Assistant calendars
+
+Choose calendars in **Settings > Choose calendars**. Events from 62 days back to 400 days
+ahead are read every 15 minutes and when the calendar changes. What you can edit depends
+on the integration: Local Calendar allows everything, Google adding and deleting, CalDAV
+only adding. The text and time of a whole series are changed in the calendar itself.
 
 ### Reminders, export and sensors
 
-- Each event's **Reminder** picker overrides the family default or disables it.
+- Install the Home Assistant app on each phone or tablet, sign in and allow
+  notifications. Then choose a device per person and the family device in
+  **Settings > Notifications** and press **Test**.
+- Tick **Send a notification** in an event or chore, and choose when and to whom.
+  All-day events use a day and a time; chores use a time on the days they are planned.
+- Without a person or device, a notification goes to the family device. If no device
+  can be reached, it is shown in Home Assistant. Private items are not sent to the
+  family device unless you choose it.
+- Buttons work only while the phone can reach Home Assistant. They stop working at midnight
+  or when the chore is done. If a chore belongs to several people, the button on a family
+  device opens the organizer, so you can choose who did it.
 - Reminders fire `family_organizer_reminder` on the event bus with the event
   title, start, location and people, so automations can announce them.
 - **Export .ics** on the calendar downloads the shared calendar; calendar apps
@@ -188,16 +205,51 @@ assigned-chore operations enforce the linked person ID.
 - `family_organizer.add_grocery_item`: name, quantity/unit, notes, list, store, and assignee
 - `family_organizer.add_grocery`: legacy alias
 - `family_organizer.add_event`: title, start/end, all-day flag, people, and details
-- `family_organizer.complete_chore`: chore ID
+- `family_organizer.complete_chore`: title or ID of the chore, and optionally the name or ID
+  of the person that gets the points
+- `family_organizer.add_chore`: adds a one-time chore and notifies the person; while the
+  same chore is still open, no second one is added
 - `family_organizer.sync_calendar`: request an immediate sync
 
-Service calls enforce the same user permissions as panel mutations.
+Service calls made by a user enforce the same permissions as the panel. Automations
+that run without a user (a time or state trigger) are allowed to use every service.
+Times without an offset are read in Home Assistant's own time zone.
+
+Example: a chore when the washing machine is done.
+
+```yaml
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.washing_machine_power
+    below: 5
+    for: "00:03:00"
+actions:
+  - action: family_organizer.add_chore
+    data:
+      title: Hang up the laundry
+      person: Alex
+      description: The washing machine is done
+```
+
+## Dashboard cards
+
+Add them from the card picker, or in YAML. `person` (ID) and `days` are optional; the
+visual editor lists the family members.
+
+```yaml
+type: custom:family-organizer-chores   # or family-organizer-today, family-organizer-meals
+person: 1a2b3c
+```
 
 ## Development
 
 ```bash
 python -m pip install caldav==3.3.0a1 icalendar==6.3.1 pytest==9.1.1
 pytest -q
+# Tests inside a real Home Assistant, in a separate environment (Python 3.13):
+python -m venv .venv
+.venv/bin/pip install caldav==3.3.0a1 icalendar==6.3.1 ical==13.2.0 pytest-homeassistant-custom-component==0.13.316
+.venv/bin/python -m pytest -q -c tests_ha/pytest.ini tests_ha
 cd frontend
 npm ci
 npm run typecheck

@@ -76,11 +76,11 @@ export function presetCapability(role: string, capability: string) {
     || (role === "child" && ["manage_calendar_own", "manage_groceries", "manage_todos", "manage_meal_plan", "complete_own_chores", "manage_recipes", "manage_journal"].includes(capability));
 }
 export function calendarPayload(item: Item) {
-  const fields = ["title", "start", "end", "all_day", "person_ids", "description", "location", "recurrence", "exdates", "source_id", "external_id", "shared", "reminder_minutes"];
+  const fields = ["title", "start", "end", "all_day", "person_ids", "description", "location", "recurrence", "exdates", "source_id", "external_id", "shared", "reminder_minutes", "reminder_time", "notify_to", "category"];
   return Object.fromEntries(fields.filter(field => item[field] !== undefined).map(field => [field, item[field]]));
 }
 export function duplicateEvent(event: Item) {
-  const fields = ["all_day", "person_ids", "description", "location", "recurrence", "shared"];
+  const fields = ["all_day", "person_ids", "description", "location", "recurrence", "shared", "category", "reminder_minutes", "reminder_time", "notify_to"];
   return {
     ...Object.fromEntries(fields.filter(field => event[field] !== undefined).map(field => [field, event[field]])),
     title: `${event.title} (copy)`,
@@ -103,10 +103,12 @@ export function nextBirthday(birthday: string | undefined | null, today: string)
   return { date: next, days, age: year ? Number(next.slice(0, 4)) - Number(year) : undefined };
 }
 export function organizerRoute(hash: string) {
-  const match = hash.match(/^#fo\/(today|calendar|groceries|todos|chores|recipes|journal|birthdays|settings)(?:\/(.+))?$/);
+  const match = hash.match(/^#fo\/(today|calendar|lists|chores|recipes|treasury|birthdays|settings|groceries|todos)(?:\/(.+))?$/);
   if (!match) return undefined;
-  try { return { page: match[1], recipeId: match[1] === "recipes" ? decodeURIComponent(match[2] || "") : "", malformed: false }; }
-  catch { return { page: match[1], recipeId: "", malformed: true }; }
+  // Links from before the lists were combined.
+  const page = ["groceries", "todos"].includes(match[1]) ? "lists" : match[1];
+  try { return { page, recipeId: match[1] === "recipes" ? decodeURIComponent(match[2] || "") : "", malformed: false }; }
+  catch { return { page, recipeId: "", malformed: true }; }
 }
 /** Reserved recipe route (`#fo/recipes/book`) that opens the recipe book instead of a recipe. */
 export const RECIPE_BOOK_ROUTE = "book";
@@ -163,6 +165,24 @@ export function choreDue(chore: Item, day: string, paused = false) {
   return elapsed % interval === 0;
 }
 
+export function assigneeIds(chore: Item): string[] { return chore.assignee_ids || (chore.assignee_id ? [chore.assignee_id] : []); }
+/** Whose turn it is, or "" when that is not one person. */
+export function activeAssignee(chore: Item): string {
+  const ids = assigneeIds(chore);
+  if (chore.is_free || !ids.length) return "";
+  if (chore.rotate) return ids[(Number(chore.rotation_index) || 0) % ids.length];
+  return ids.length === 1 ? ids[0] : "";
+}
+export function choreForPerson(chore: Item, personId: string) {
+  if (chore.is_free) return false;
+  return chore.rotate ? activeAssignee(chore) === personId : assigneeIds(chore).includes(personId);
+}
+/** The completion of this day; a continuous chore is available again after 20 seconds. */
+export function choreCompletion(chore: Item, day: string, completions: Item[]) {
+  const done = completions.filter(value => value.chore_id === chore.id && !value.adjustment && iso(new Date(value.completed_at)) === day);
+  return chore.continuous ? done.find(value => Date.now() - new Date(value.completed_at).getTime() < 20000) : done[0];
+}
+
 export const DEFAULT_DAYPARTS: Item = {
   morning: { start: "07:00", end: "11:59" },
   afternoon: { start: "12:00", end: "17:59" },
@@ -215,6 +235,21 @@ export function unsupportedRecurrence(value?: string | null) {
   })) return true;
   // Year-wide BYDAY/BYMONTHDAY expansion is deliberately not approximated as the start month.
   return rule.FREQ === "YEARLY" && !!(rule.BYDAY || rule.BYMONTHDAY) && !rule.BYMONTH;
+}
+/** Lead time of an event's notification in minutes (whole days for all-day events), or undefined when it is off. */
+export function reminderLead(event: Item, defaultMinutes = 15): number | undefined {
+  const own = event.reminder_minutes;
+  const minutes = own === null || own === undefined || own === "" ? (event.all_day ? -1 : defaultMinutes) : Number(own);
+  return minutes >= 0 ? minutes : undefined;
+}
+/** Time of day (HH:MM) of a chore's notification. Older chores stored minutes before the deadline. */
+export function choreNotifyTime(chore: Item, dayparts: Item = DEFAULT_DAYPARTS) {
+  if (chore.alarm_time) return String(chore.alarm_time);
+  const deadline = chore.due_time || dayparts[chore.daypart]?.end;
+  if (!chore.alarm_enabled || !deadline) return "09:00";
+  const [hours, minutes] = String(deadline).split(":").map(Number);
+  const total = Math.max(0, hours * 60 + minutes - Math.max(1, Number(chore.alarm_minutes) || 30));
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 /** Expand common RFC 5545 day-based rules; original IDs remain the series CRUD target. */
 export function occurrences(events: Item[], from: string, to: string): Item[] {

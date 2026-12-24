@@ -1,0 +1,11 @@
+This release also contains everything from 0.9.12.
+
+- New: show calendars that Home Assistant already has, such as Google, iCloud (CalDAV), Local Calendar or a waste calendar. Choose them in Settings > Choose calendars, with a person, a color and a notification per calendar. You can add, change and delete events as far as that calendar allows it. People, category and notification are kept in the organizer.
+- New: buttons in notifications in the Home Assistant app. Chores have Done and In an hour; events have a reminder for later and a route or link. A notification disappears from every device once the chore is done.
+- New: the add_chore service lets an automation add a chore, for example when the washing machine is done. complete_chore also accepts the title of a chore and the name of a person.
+- New: link an NFC tag to a chore and scan it to check the chore off.
+- New: put the ingredients of a whole week on the shopping list at once, keep a list of regular groceries, and see shopping lists sorted by aisle. A changed aisle is remembered for that product.
+- New: change or delete one occurrence of a repeating event.
+- New: dashboard cards for the calendar, meals and chores, for everyone or one person.
+- New: a tablet on the wall can go back to Today by itself (Settings > Appearance, per device).
+- Fix: links to the lists and the Treasure Room open the right page.

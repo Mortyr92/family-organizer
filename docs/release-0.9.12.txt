@@ -1,0 +1,14 @@
+- New: push notifications. Choose a device per person and a family device in Settings > Notifications, with a test button. Turn on a notification in an event or chore, and choose the time and whether it goes to the people, the family device or both. All-day events can have a notification too.
+- Change: new events have no notification until you turn it on. Existing and imported events keep the default (15 minutes before, or your own setting); you can turn that off under More options. The earlier notify service becomes the family device.
+- Change: notifications follow the chosen language (Dutch or English) and open the organizer when tapped. If a person has a device, a notification no longer also appears in Home Assistant itself.
+- Fix: event and list times are read in Home Assistant's own time zone. Reminders, the daily agenda, the calendar entity and the .ics export were one hour late in winter and two hours in summer. Existing events are corrected automatically.
+- Fix: repeating events from a synced calendar keep their time when daylight saving time starts or ends, after the next sync.
+- Fix: all-day events no longer show up in the agenda of the day after.
+- Fix: the category of an event is saved. Events in the category "Other" now show the color of the family member or calendar.
+- Fix: people, category, reminder and visibility that you add to a synced event are kept on the next sync.
+- Fix: automations without a user can call the Family Organizer services. The complete_chore service accepts an optional person_id.
+- Security: PIN hashes are no longer sent to open panels, and repeated wrong PINs cause a waiting time (one minute after five attempts, up to an hour).
+- Security: a chore gives points once a day, unless it is a continuous chore. Without permission to complete any chore, only chores planned for today can be completed. Without permission to manage chores, you can only spend your own coins.
+- Security: after entering a parent PIN, the parent's rights end as soon as you leave Settings or close the management part of chores or the Treasure Room. Before, the device kept them until the connection closed.
+- Fix: the chore points sensor gives points to the person who did the chore, also for rotating chores. It includes manual adjustments; buying a reward does not lower the earned points.
+- Removed: contacts. Contacts saved earlier are no longer loaded; their file (.storage/family_organizer.contacts) is left in place and can be deleted.

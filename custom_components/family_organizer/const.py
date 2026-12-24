@@ -3,7 +3,7 @@ PANEL_URL = "/family-organizer"
 PANEL_TITLE = "Family Organizer"
 PANEL_ICON = "mdi:home-heart"
 STORE_VERSION = 5
-STORES = ("people", "calendar", "groceries", "chores", "recipes", "contacts", "settings")
+STORES = ("people", "calendar", "groceries", "chores", "recipes", "settings")
 DEFAULT_SETTINGS = {
     "theme": "auto",
     "permissions": {},
@@ -21,11 +21,10 @@ DEFAULT_SETTINGS = {
     "language": "en",
     "recipe_unit_system": "metric",
     "stores": [],
+    "ha_calendars": [],
     "reminders_enabled": True,
     "default_reminder_minutes": 15,
-    "notify_service": "",
-    "notification_mode": "persistent",
-    "notify_assigned_people": True,
+    "family_notify_services": [],
     "chore_overdue_notify_enabled": False,
     "chore_overdue_extra_service": "",
     "daily_agenda_time": "",
@@ -46,9 +45,8 @@ SETTING_KEYS = (
     "theme", "sync_interval", "overview_position", "overview_collapsed",
     "week_start", "time_format", "default_calendar_view", "calendar_list_mode",
     "default_grocery_list_id", "meal_slots", "competition_default",
-    "language", "recipe_unit_system", "stores", "reminders_enabled", "default_reminder_minutes",
-    "notify_service", "daily_agenda_time", "floating_navigation",
-    "notification_mode", "notify_assigned_people",
+    "language", "recipe_unit_system", "stores", "ha_calendars", "reminders_enabled", "default_reminder_minutes",
+    "family_notify_services", "daily_agenda_time", "floating_navigation",
     "chore_overdue_notify_enabled", "chore_overdue_extra_service",
     "chores_paused", "chore_completion_sound_enabled", "chore_completion_sound_data", "chore_dayparts",
 )

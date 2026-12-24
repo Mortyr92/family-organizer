@@ -181,6 +181,7 @@ def _mutations(hass, recipes, fail=()):
     manager = {"recipes": Store({"items": recipes, "categories": []})}
     namespace = _load(
         "websocket_api.py", "_mutate", "_collection", "_sanitize_item", "_async_remove_unused_images",
+        _SERVER_ONLY=("pin_hash", "has_pin"),
         _COLLECTIONS={"recipes": {"items", "categories"}}, _manager=lambda _hass: manager,
         _user=lambda connection: connection.user, _settings=lambda _manager: {},
         _people=lambda _manager: {"items": []}, _person=lambda _manager, user: None,
