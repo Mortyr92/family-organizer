@@ -62,13 +62,63 @@ add_event:
     location:
       selector:
         text:
-complete_chore:
+add_chore:
+  name: Add chore
   fields:
-    chore_id:
+    title:
       required: true
+      example: Hang up the laundry
+      selector:
+        text:
+    person:
+      selector:
+        text:
+    points:
+      default: 5
+      selector:
+        number:
+          min: 0
+          max: 100
+          mode: box
+    due_date:
+      selector:
+        date:
+    due_time:
+      selector:
+        time:
+    description:
+      selector:
+        text:
+    icon:
+      selector:
+        icon:
+    notify:
+      default: true
+      selector:
+        boolean:
+    notify_to:
+      default: people
+      selector:
+        select:
+          translation_key: notify_to
+          options:
+            - people
+            - family
+            - both
+complete_chore:
+  name: Complete chore
+  fields:
+    chore:
+      selector:
+        text:
+    person:
+      selector:
+        text:
+    chore_id:
       selector:
         text:
     person_id:
       selector:
         text:
 sync_calendar:
+  name: Sync calendars

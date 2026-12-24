@@ -13,7 +13,9 @@
         }
       }
     },
-    "abort": { "already_configured": "Gezinsplanner is al ingesteld." }
+    "abort": {
+      "already_configured": "Gezinsplanner is al ingesteld."
+    }
   },
   "options": {
     "step": {
@@ -26,6 +28,167 @@
           "password": "Wachtwoord",
           "sync_interval": "Synchronisatie-interval (minuten)"
         }
+      }
+    }
+  },
+  "services": {
+    "add_grocery_item": {
+      "name": "Boodschap toevoegen",
+      "description": "Zet een product op een boodschappenlijst.",
+      "fields": {
+        "name": {
+          "name": "Naam",
+          "description": "Het product."
+        },
+        "quantity": {
+          "name": "Aantal",
+          "description": "Hoeveel er nodig is."
+        },
+        "unit": {
+          "name": "Eenheid",
+          "description": "Bijvoorbeeld kg of pak."
+        },
+        "category": {
+          "name": "Categorie",
+          "description": "Vrij te kiezen."
+        },
+        "notes": {
+          "name": "Notities",
+          "description": "Extra uitleg."
+        },
+        "list_id": {
+          "name": "Lijst-ID",
+          "description": "De lijst; leeg is de standaardlijst."
+        },
+        "store": {
+          "name": "Winkel",
+          "description": "Waar je het koopt."
+        },
+        "assignee_id": {
+          "name": "Persoon-ID",
+          "description": "Wie het haalt."
+        }
+      }
+    },
+    "add_grocery": {
+      "name": "Boodschap toevoegen (oud)",
+      "description": "Oude naam van Boodschap toevoegen.",
+      "fields": {
+        "name": {
+          "name": "Naam",
+          "description": "Het product."
+        }
+      }
+    },
+    "add_event": {
+      "name": "Afspraak toevoegen",
+      "description": "Zet een afspraak in de gezinsagenda.",
+      "fields": {
+        "title": {
+          "name": "Titel",
+          "description": "Naam van de afspraak."
+        },
+        "start": {
+          "name": "Begin",
+          "description": "Begindatum en -tijd."
+        },
+        "end": {
+          "name": "Einde",
+          "description": "Einddatum en -tijd."
+        },
+        "all_day": {
+          "name": "Hele dag",
+          "description": "Geen tijden."
+        },
+        "person_ids": {
+          "name": "Persoon-ID's",
+          "description": "Voor wie de afspraak is."
+        },
+        "description": {
+          "name": "Notities",
+          "description": "Extra uitleg."
+        },
+        "location": {
+          "name": "Locatie",
+          "description": "Waar het is."
+        }
+      }
+    },
+    "add_chore": {
+      "name": "Taakje toevoegen",
+      "description": "Maakt een eenmalig taakje, bijvoorbeeld als de wasmachine klaar is. Staat hetzelfde taakje al open, dan komt er geen tweede bij.",
+      "fields": {
+        "title": {
+          "name": "Titel",
+          "description": "Wat er moet gebeuren."
+        },
+        "person": {
+          "name": "Persoon",
+          "description": "Naam van het familielid. Leeg: iedereen mag het oppakken."
+        },
+        "points": {
+          "name": "Punten",
+          "description": "Punten voor wie het doet."
+        },
+        "due_date": {
+          "name": "Datum",
+          "description": "Leeg is vandaag."
+        },
+        "due_time": {
+          "name": "Uiterlijk om",
+          "description": "Tijd waarop het klaar moet zijn."
+        },
+        "description": {
+          "name": "Tekst van de melding",
+          "description": "Uitleg bij het taakje."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "Pictogram van het taakje."
+        },
+        "notify": {
+          "name": "Melding sturen",
+          "description": "Stuur meteen een melding."
+        },
+        "notify_to": {
+          "name": "Melding naar",
+          "description": "Wie de melding krijgt."
+        }
+      }
+    },
+    "complete_chore": {
+      "name": "Taakje afvinken",
+      "description": "Vinkt een taakje van vandaag af.",
+      "fields": {
+        "chore": {
+          "name": "Taakje",
+          "description": "Titel van het taakje."
+        },
+        "person": {
+          "name": "Persoon",
+          "description": "Naam van wie de punten krijgt. Leeg: wie aan de beurt is."
+        },
+        "chore_id": {
+          "name": "Taakje-ID",
+          "description": "In plaats van de titel."
+        },
+        "person_id": {
+          "name": "Persoon-ID",
+          "description": "In plaats van de naam."
+        }
+      }
+    },
+    "sync_calendar": {
+      "name": "Agenda's synchroniseren",
+      "description": "Haalt gekoppelde agenda's meteen opnieuw op."
+    }
+  },
+  "selector": {
+    "notify_to": {
+      "options": {
+        "people": "De persoon",
+        "family": "Het gezinsapparaat",
+        "both": "Allebei"
       }
     }
   }

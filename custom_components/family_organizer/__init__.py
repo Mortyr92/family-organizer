@@ -9,12 +9,14 @@ from uuid import uuid4
 import voluptuous as vol
 from homeassistant.components import frontend, panel_custom
 from homeassistant.const import Platform
-from homeassistant.core import ServiceCall
+from homeassistant.core import ServiceCall, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers import config_validation as cv
 
 from .chore_actions import ChoreError, complete_chore
+from .chore_triggers import TagListener, add_chore, find_chore, find_people
 from .const import DOMAIN, EVENT_UPDATED, PANEL_ICON, PANEL_TITLE, PANEL_URL
+from .notification_actions import NotificationActions
 from .permissions import capabilities_for, check_capability, person_for
 from .logic import merge_grocery_item
 from .storage import StoreManager
@@ -52,12 +54,17 @@ async def async_setup_entry(hass, entry):
         hass.http.register_view(RecipeImageView(hass))
         domain_data["reminders"] = ReminderScheduler(hass, stores)
         stores.ha_calendars = HaCalendars(hass, stores)
+        actions = domain_data["reminders"].actions = NotificationActions(hass, stores)
+        await actions.async_load()
+        domain_data["listeners"] = [actions, TagListener(hass, stores)]
         hass.async_create_background_task(
             _async_localize_recipe_images(hass, stores), f"{DOMAIN}_recipe_images"
         )
     await _async_register_panel(hass)
     domain_data["reminders"].async_start()
     domain_data["stores"].ha_calendars.async_start()
+    for listener in domain_data["listeners"]:
+        listener.async_start()
     coordinator = CalendarSyncCoordinator(hass, entry, domain_data["stores"])
     domain_data.setdefault("coordinators", {})[entry.entry_id] = coordinator
     entry.async_on_unload(coordinator.async_add_listener(lambda: None))
@@ -113,6 +120,8 @@ async def async_unload_entry(hass, entry):
     if not coordinators and (reminders := domain_data.get("reminders")):
         reminders.async_stop()
         domain_data["stores"].ha_calendars.async_stop()
+        for listener in domain_data["listeners"]:
+            listener.async_stop()
     return result
 
 
@@ -199,18 +208,40 @@ def _register_services(hass, stores):
         await stores["groceries"].async_save()
         hass.bus.async_fire(EVENT_UPDATED, {"resource": "groceries", "operation": "create", "item": item})
 
+    async def add_chore_service(call: ServiceCall):
+        user, person = await service_user(call, "chores", "manage_chores")
+        try:
+            chore, added = add_chore(stores["chores"].data, stores["people"].data.get("items", []), call.data)
+        except ValueError as err:
+            raise ServiceValidationError(str(err)) from err
+        if added:
+            chore["creator_id"] = creator_id(user, person)
+            await stores["chores"].async_save()
+            hass.bus.async_fire(EVENT_UPDATED, {
+                "resource": "chores", "collection": "items", "operation": "create", "item": chore
+            })
+            if call.data["notify"]:
+                await hass.data[DOMAIN]["reminders"].async_chore_added(chore)
+        return {"chore_id": chore["id"], "added": added}
+
     async def complete_chore_service(call: ServiceCall):
-        chore = next(
-            (item for item in stores["chores"].data["items"] if item["id"] == call.data["chore_id"]),
-            None,
-        )
+        chores = stores["chores"].data
+        if call.data.get("chore_id"):
+            chore = next((item for item in chores["items"] if item["id"] == call.data["chore_id"]), None)
+        else:
+            chore = find_chore(chores, call.data.get("chore", ""), bool(stores["settings"].data.get("chores_paused")))
         if chore is None:
             raise ServiceValidationError("Unknown chore")
+        try:
+            people = find_people(stores["people"].data.get("items", []), call.data.get("person"))
+        except ValueError as err:
+            raise ServiceValidationError(str(err)) from err
+        person_id = call.data.get("person_id") or (people[0]["id"] if people else None)
         user = await calling_user(call)
         try:
             complete_chore(
                 chore, stores["chores"].data, stores["settings"].data, stores["people"].data, user,
-                call.data.get("person_id"), system=user is None,
+                person_id, system=user is None,
             )
         except ChoreError as err:
             raise ServiceValidationError(str(err)) from err
@@ -267,7 +298,27 @@ def _register_services(hass, stores):
         vol.Optional("location", default=""): str,
         vol.Optional("shared", default=True): bool,
     })
-    chore_schema = vol.Schema({vol.Required("chore_id"): str, vol.Optional("person_id"): str})
+    chore_schema = vol.All(
+        vol.Schema({
+            vol.Exclusive("chore_id", "chore"): str, vol.Exclusive("chore", "chore"): str,
+            vol.Optional("person_id"): str, vol.Optional("person"): str,
+        }),
+        cv.has_at_least_one_key("chore_id", "chore"),
+    )
+    add_chore_schema = vol.Schema({
+        vol.Required("title"): cv.string,
+        vol.Optional("person"): vol.Any(cv.string, [cv.string]),
+        vol.Optional("points", default=5): vol.All(vol.Coerce(int), vol.Range(min=0)),
+        vol.Optional("due_date"): vol.All(cv.date, lambda value: value.isoformat()),
+        vol.Optional("due_time"): vol.All(cv.time, lambda value: value.strftime("%H:%M")),
+        vol.Optional("description", default=""): cv.string,
+        vol.Optional("icon"): cv.icon,
+        vol.Optional("notify", default=True): cv.boolean,
+        vol.Optional("notify_to", default="people"): vol.In(["people", "family", "both"]),
+    })
+    hass.services.async_register(
+        DOMAIN, "add_chore", add_chore_service, schema=add_chore_schema, supports_response=SupportsResponse.OPTIONAL
+    )
     hass.services.async_register(DOMAIN, "add_grocery_item", add_grocery, schema=grocery_schema)
     hass.services.async_register(DOMAIN, "add_grocery", add_grocery, schema=grocery_schema)
     hass.services.async_register(DOMAIN, "add_event", add_event, schema=event_schema)

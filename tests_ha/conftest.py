@@ -1,4 +1,5 @@
 """Run the integration inside a real (in-memory) Home Assistant."""
+from datetime import timedelta
 from pathlib import Path
 import sys
 from unittest.mock import patch
@@ -9,7 +10,10 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import custom_components  # noqa: E402, F401
 from homeassistant.setup import async_setup_component  # noqa: E402
-from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser  # noqa: E402
+from homeassistant.util import dt as dt_util  # noqa: E402
+from pytest_homeassistant_custom_component.common import (  # noqa: E402
+    MockConfigEntry, MockUser, async_fire_time_changed, async_mock_service,
+)
 
 DOMAIN = "family_organizer"
 
@@ -72,3 +76,24 @@ async def child(hass, hass_ws_client, child_user):
 @pytest.fixture
 async def admin(hass, hass_ws_client, stores):
     return Client(await hass_ws_client(hass))
+
+
+@pytest.fixture
+def devices(hass, stores, child_user):
+    """Give the child and the family a device."""
+    stores["people"].data["items"][0]["notify_service"] = "mobile_app_kid"
+    stores["settings"].data.update(family_notify_services=["mobile_app_tablet"], language="nl")
+    return {name: async_mock_service(hass, "notify", f"mobile_app_{name}") for name in ("kid", "tablet")}
+
+
+@pytest.fixture
+def run_until(hass, freezer):
+    """Let the clock tick every minute up to a time today or on another date."""
+    async def run(start, end):
+        now = dt_util.parse_datetime(f"{start}+01:00")
+        while now <= dt_util.parse_datetime(f"{end}+01:00"):
+            freezer.move_to(now)
+            async_fire_time_changed(hass, now)
+            await hass.async_block_till_done(wait_background_tasks=True)
+            now += timedelta(minutes=1)
+    return run

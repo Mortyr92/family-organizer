@@ -16,6 +16,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .chore_actions import ChoreError, complete_chore
+from .chore_triggers import known_tags
 from .const import DOMAIN, EVENT_UPDATED, SETTING_KEYS, STORES
 from .ha_calendars import CALENDAR_NOTIFICATIONS, CalendarError, details_from
 from .logic import merge_grocery_item, recipe_items
@@ -978,6 +979,17 @@ async def ws_change_occurrence(hass, connection, msg):
     connection.send_result(msg["id"], result)
 
 
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tags"})
+@callback
+def ws_tags(hass, connection, msg):
+    """List the NFC tags that can be linked to a chore."""
+    manager = _manager(hass)
+    check_capability(
+        _user(connection), "chores", "manage_chores", _settings(manager), people=_people(manager),
+    )
+    connection.send_result(msg["id"], known_tags(hass))
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ha_calendars"})
 @callback
 def ws_ha_calendars(hass, connection, msg):
@@ -1087,6 +1099,6 @@ def async_register(hass):
         ws_list, ws_create, ws_update, ws_delete, ws_clear_checked_groceries, ws_recipe_to_groceries,
         ws_complete_chore, ws_uncomplete_chore, ws_adjust_points, ws_buy_reward, ws_subscribe, ws_settings,
         ws_verify_pin, ws_lock_pin, ws_import_recipe, ws_ha_users,
-        ws_notify_devices, ws_test_notification, ws_change_occurrence, ws_ha_calendars, ws_ha_event,
+        ws_notify_devices, ws_test_notification, ws_change_occurrence, ws_ha_calendars, ws_ha_event, ws_tags,
     ):
         websocket_api.async_register_command(hass, command)

@@ -12,16 +12,16 @@ SETTINGS = {"family_notify_services": ["mobile_app_tablet"]}
 
 
 def test_recipients():
-    assert recipients([MA], SETTINGS) == recipients([MA, KID], SETTINGS, "people") == {"mobile_app_ma": False}
-    assert recipients([MA], SETTINGS, "family") == {"mobile_app_tablet": True}
-    assert recipients([MA], SETTINGS, "both") == {"mobile_app_ma": False, "mobile_app_tablet": True}
-    assert recipients([], SETTINGS) == recipients([KID], SETTINGS, "people") == {"mobile_app_tablet": True}
-    assert recipients([MA], {"family_notify_services": ["mobile_app_ma"]}, "both") == {"mobile_app_ma": False}
+    assert recipients([MA], SETTINGS) == recipients([MA, KID], SETTINGS, "people") == {"mobile_app_ma": [MA]}
+    assert recipients([MA], SETTINGS, "family") == {"mobile_app_tablet": []}
+    assert recipients([MA], SETTINGS, "both") == {"mobile_app_ma": [MA], "mobile_app_tablet": []}
+    assert recipients([], SETTINGS) == recipients([KID], SETTINGS, "people") == {"mobile_app_tablet": []}
+    assert recipients([MA], {"family_notify_services": ["mobile_app_ma"]}, "both") == {"mobile_app_ma": [MA]}
 
 
 def test_private_item_only_reaches_the_family_device_when_chosen():
     assert recipients([KID], SETTINGS, "people", private=True) == {}
-    assert recipients([KID], SETTINGS, "family", private=True) == {"mobile_app_tablet": True}
+    assert recipients([KID], SETTINGS, "family", private=True) == {"mobile_app_tablet": []}
 
 
 def test_texts_follow_the_language():

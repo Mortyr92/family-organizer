@@ -1,36 +1,11 @@
 """Notifications sent by the clock of a real Home Assistant."""
-from datetime import timedelta
-
-import pytest
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.setup import async_setup_component
-from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry, async_fire_time_changed, async_get_persistent_notifications, async_mock_service,
+    MockConfigEntry, async_get_persistent_notifications, async_mock_service,
 )
 
 DOMAIN = "family_organizer"
-
-
-@pytest.fixture
-def devices(hass, stores, child_user):
-    """Give the child and the family a device."""
-    stores["people"].data["items"][0]["notify_service"] = "mobile_app_kid"
-    stores["settings"].data.update(family_notify_services=["mobile_app_tablet"], language="nl")
-    return {name: async_mock_service(hass, "notify", f"mobile_app_{name}") for name in ("kid", "tablet")}
-
-
-@pytest.fixture
-def run_until(hass, freezer):
-    """Let the clock tick every minute up to a time today or on another date."""
-    async def run(start, end):
-        now = dt_util.parse_datetime(f"{start}+01:00")
-        while now <= dt_util.parse_datetime(f"{end}+01:00"):
-            freezer.move_to(now)
-            async_fire_time_changed(hass, now)
-            await hass.async_block_till_done(wait_background_tasks=True)
-            now += timedelta(minutes=1)
-    return run
 
 
 async def test_event_reaches_only_the_chosen_device_at_the_right_minute(hass, stores, devices, run_until):

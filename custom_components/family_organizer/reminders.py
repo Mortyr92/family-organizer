@@ -116,6 +116,8 @@ class ReminderScheduler:
     def __init__(self, hass: HomeAssistant, stores) -> None:
         self.hass = hass
         self.stores = stores
+        # Makes the buttons in notifications.
+        self.actions = None
         self._sent: set[str] = set()
         self._agenda_day: str | None = None
         self._unsub = None
@@ -167,6 +169,8 @@ class ReminderScheduler:
             self._sent.add(key)
             await self._deliver_list_reminder(reminder, settings)
         await self._check_chore_alarms(now, settings, start, period)
+        if self.actions:
+            await self.actions.async_send_snoozed(now)
         if settings.get("chore_overdue_notify_enabled"):
             await self._check_overdue_chores(now, settings)
         digest = settings.get("daily_agenda_time") or ""
@@ -190,9 +194,15 @@ class ReminderScheduler:
             "start": reminder["occurrence_start"].isoformat(), "location": reminder.get("location"),
             "person_ids": reminder.get("person_ids") or [], "people": [p.get("name", "") for p in people], "message": message,
         })
-        await async_notify(
-            self.hass, settings, title, message, f"{DOMAIN}_{reminder.get('id')}", people, reminder.get("notify_to"), private
-        )
+        tag = f"{DOMAIN}_{reminder.get('id')}"
+
+        def buttons(service, _owners, text):
+            return self.actions and self.actions.event_buttons(reminder, service, {
+                "title": title, "message": text, "tag": tag, "event_id": reminder.get("id"),
+                "start": reminder["occurrence_start"].isoformat(),
+            })
+
+        await async_notify(self.hass, settings, title, message, tag, people, reminder.get("notify_to"), private, buttons)
 
     async def _deliver_list_reminder(self, reminder: dict, settings: dict) -> None:
         text = texts(settings)
@@ -284,11 +294,29 @@ class ReminderScheduler:
                 "person_ids": [person.get("id") for person in people_to_notify],
                 "message": message,
             })
-            await async_notify(
-                self.hass, settings, str(chore.get("title") or "Family Organizer"), message,
-                f"{DOMAIN}_chore_{chore.get('id')}", people_to_notify, chore.get("notify_to"),
-                not chore.get("shared", True),
+            await self._notify_chore(chore, message, people_to_notify, settings, chore.get("notify_to"))
+
+    async def async_chore_added(self, chore: dict) -> None:
+        """Tell right away that an automation added a chore."""
+        people = {p.get("id"): p for p in self.stores["people"].data.get("items", []) if p.get("id")}
+        settings = self.settings
+        if settings.get("reminders_enabled", True):
+            await self._notify_chore(
+                chore, chore.get("description") or texts(settings)["new_chore"], self._chore_alarm_people(chore, people),
+                settings, chore.get("notify_to"),
             )
+
+    async def _notify_chore(self, chore: dict, message: str, people: list[dict], settings: dict, to: str | None) -> None:
+        title, tag = str(chore.get("title") or "Family Organizer"), f"{DOMAIN}_chore_{chore.get('id')}"
+
+        def buttons(service, owners, text):
+            return self.actions and self.actions.chore_buttons(chore, service, owners, {
+                "title": title, "message": text, "tag": tag, "chore_id": chore["id"], "owners": [p["id"] for p in owners],
+            })
+
+        await async_notify(
+            self.hass, settings, title, message, tag, people, to, not chore.get("shared", True), buttons
+        )
 
     async def _check_overdue_chores(self, now: datetime, settings: dict) -> None:
         """Notify the assignee (and an optional extra device) when a chore becomes overdue."""
@@ -315,9 +343,7 @@ class ReminderScheduler:
                 "title": chore.get("title", ""), "person_ids": assignees, "message": message,
             })
             tag = f"{DOMAIN}_chore_{chore.get('id')}"
-            await async_notify(
-                self.hass, settings, title, message, tag, assigned_people, private=not chore.get("shared", True)
-            )
+            await self._notify_chore(chore, message, assigned_people, settings, None)
             if extra := str(settings.get("chore_overdue_extra_service") or "").strip():
                 names = ", ".join(p.get("name", "") for p in assigned_people)
                 await async_send(self.hass, extra, title, f"{message} · {names}" if names else message, tag)
