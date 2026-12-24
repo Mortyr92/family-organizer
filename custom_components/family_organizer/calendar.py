@@ -1,13 +1,13 @@
 """Family calendar entity."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 
 from .const import DOMAIN
-from .models import parse_datetime
-from .recurrence import expand_occurrences
+from .reminders import occurrences_between
+from .timeutil import local_now
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -23,34 +23,26 @@ class FamilyCalendar(CalendarEntity):
 
     @property
     def event(self):
-        now = datetime.now().astimezone()
+        now = local_now()
         events = self._events(now, now + timedelta(days=365))
         return events[0] if events else None
 
     def _events(self, start_date, end_date):
-        output = []
-        for item in self.stores["calendar"].data.get("items", []):
-            try:
-                start = parse_datetime(item["start"])
-                end = parse_datetime(item["end"])
-                duration = end - start
-                for occurrence in expand_occurrences(
-                    start, item.get("recurrence"), end_date, item.get("exdates")
-                ):
-                    if occurrence + duration >= start_date:
-                        output.append(CalendarEvent(
-                            start=occurrence.date() if item.get("all_day") else occurrence,
-                            end=(occurrence + duration).date() if item.get("all_day") else occurrence + duration,
-                            summary=item.get("title", ""),
-                            description=item.get("description"),
-                            location=item.get("location"),
-                            uid=item.get("id"),
-                            recurrence_id=None,
-                            rrule=item.get("recurrence"),
-                        ))
-            except (KeyError, ValueError):
-                continue
-        return sorted(output, key=lambda event: str(event.start))
+        return [
+            CalendarEvent(
+                start=item["occurrence_start"].date() if item.get("all_day") else item["occurrence_start"],
+                end=item["occurrence_end"].date() if item.get("all_day") else item["occurrence_end"],
+                summary=item.get("title", ""),
+                description=item.get("description"),
+                location=item.get("location"),
+                uid=item.get("id"),
+                recurrence_id=None,
+                rrule=item.get("recurrence"),
+            )
+            for item in occurrences_between(
+                self.stores["calendar"].data.get("items", []), start_date, end_date
+            )
+        ]
 
     async def async_get_events(self, hass, start_date, end_date):
         return self._events(start_date, end_date)

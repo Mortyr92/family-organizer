@@ -14,7 +14,6 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
   agenda digest and a `family_organizer_reminder` event for automations
 - Calendar export as `.ics` from the toolbar or the authenticated
   `/api/family_organizer/calendar.ics` subscription endpoint
-- Shared family contacts with groups, tap-to-call numbers, mail links and notes
 - Recipe import from any web page that publishes schema.org recipe data
 - Recipe images downloaded once and stored locally in Home Assistant
   (`<config>/family_organizer/recipe_images/`, included in backups)
@@ -102,8 +101,7 @@ Home Assistant configuration directory, restart, and add the integration.
 **No uninstall, reconfiguration, or data reset is required.** The integration
 domain, config entries, entities, storage keys and storage version remain
 unchanged. Existing people, lists, events, recipes, chores, permissions and
-auto/light/dark settings are retained. The new Contacts store is created empty
-on first start; reminders default to a 15-minute lead using persistent
+auto/light/dark settings are retained. Reminders default to a 15-minute lead using persistent
 notifications until you pick a notify service in Settings.
 
 1. Create a Home Assistant backup including configuration and `.storage`.
@@ -188,16 +186,22 @@ assigned-chore operations enforce the linked person ID.
 - `family_organizer.add_grocery_item`: name, quantity/unit, notes, list, store, and assignee
 - `family_organizer.add_grocery`: legacy alias
 - `family_organizer.add_event`: title, start/end, all-day flag, people, and details
-- `family_organizer.complete_chore`: chore ID
+- `family_organizer.complete_chore`: chore ID and optionally the person ID that gets the points
 - `family_organizer.sync_calendar`: request an immediate sync
 
-Service calls enforce the same user permissions as panel mutations.
+Service calls made by a user enforce the same permissions as the panel. Automations
+that run without a user (a time or state trigger) are allowed to use every service.
+Times without an offset are read in Home Assistant's own time zone.
 
 ## Development
 
 ```bash
 python -m pip install caldav==3.3.0a1 icalendar==6.3.1 pytest==9.1.1
 pytest -q
+# Tests inside a real Home Assistant, in a separate environment (Python 3.13):
+python -m venv .venv
+.venv/bin/pip install caldav==3.3.0a1 icalendar==6.3.1 pytest-homeassistant-custom-component==0.13.316
+.venv/bin/python -m pytest -q -c tests_ha/pytest.ini tests_ha
 cd frontend
 npm ci
 npm run typecheck

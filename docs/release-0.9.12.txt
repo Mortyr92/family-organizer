@@ -1,0 +1,9 @@
+- Fix: event and list times are read in Home Assistant's own time zone. Reminders, the daily agenda, the calendar entity and the .ics export were one hour late in winter and two hours in summer. Existing events are corrected automatically.
+- Fix: repeating events from a synced calendar keep their time when daylight saving time starts or ends, after the next sync.
+- Fix: all-day events no longer show up in the agenda of the day after.
+- Fix: the category of an event is saved. Events in the category "Other" now show the color of the family member or calendar.
+- Fix: people, category, reminder and visibility that you add to a synced event are kept on the next sync.
+- Fix: automations without a user can call the Family Organizer services. The complete_chore service accepts an optional person_id.
+- Security: PIN hashes are no longer sent to open panels, and repeated wrong PINs cause a waiting time (one minute after five attempts, up to an hour).
+- Security: a chore gives points once a day, unless it is a continuous chore. Without permission to complete any chore, only chores planned for today can be completed. Without permission to manage chores, you can only spend your own coins.
+- Removed: contacts. Contacts saved earlier are no longer loaded; their file (.storage/family_organizer.contacts) is left in place and can be deleted.

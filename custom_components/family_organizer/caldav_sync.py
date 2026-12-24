@@ -11,7 +11,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN, EVENT_UPDATED
-from .ics import parse_ics
+from .ics import keep_local_details, parse_ics
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -114,10 +114,9 @@ class CalendarSyncCoordinator(DataUpdateCoordinator):
                 event["source_id"] = source_id
         except Exception as err:
             raise UpdateFailed(f"Calendar sync failed: {err}") from err
-        local = [
-            item for item in self.stores["calendar"].data["items"]
-            if not item.get("external_id")
-        ]
+        current = self.stores["calendar"].data["items"]
+        keep_local_details(events, current)
+        local = [item for item in current if not item.get("external_id")]
         self.stores["calendar"].data["items"] = local + events
         await self.stores["calendar"].async_save()
         self.hass.bus.async_fire(EVENT_UPDATED, {

@@ -123,18 +123,6 @@ class GroceryItem(Model):
 
 
 @dataclass
-class Contact(Model):
-    name: str = ""
-    group: str = ""
-    phones: list[str] = field(default_factory=list)
-    emails: list[str] = field(default_factory=list)
-    address: str = ""
-    notes: str = ""
-    creator_id: str | None = None
-    shared: bool = True
-
-
-@dataclass
 class MealPlanEntry(Model):
     day: str = field(default_factory=lambda: date.today().isoformat())
     slot: str = "dinner"
@@ -272,8 +260,3 @@ class Settings(Model):
 
 
 OrganizerSettings = Settings
-
-
-def parse_datetime(value: str) -> datetime:
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)

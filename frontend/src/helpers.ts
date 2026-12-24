@@ -76,11 +76,11 @@ export function presetCapability(role: string, capability: string) {
     || (role === "child" && ["manage_calendar_own", "manage_groceries", "manage_todos", "manage_meal_plan", "complete_own_chores", "manage_recipes", "manage_journal"].includes(capability));
 }
 export function calendarPayload(item: Item) {
-  const fields = ["title", "start", "end", "all_day", "person_ids", "description", "location", "recurrence", "exdates", "source_id", "external_id", "shared", "reminder_minutes"];
+  const fields = ["title", "start", "end", "all_day", "person_ids", "description", "location", "recurrence", "exdates", "source_id", "external_id", "shared", "reminder_minutes", "category"];
   return Object.fromEntries(fields.filter(field => item[field] !== undefined).map(field => [field, item[field]]));
 }
 export function duplicateEvent(event: Item) {
-  const fields = ["all_day", "person_ids", "description", "location", "recurrence", "shared"];
+  const fields = ["all_day", "person_ids", "description", "location", "recurrence", "shared", "category"];
   return {
     ...Object.fromEntries(fields.filter(field => event[field] !== undefined).map(field => [field, event[field]])),
     title: `${event.title} (copy)`,

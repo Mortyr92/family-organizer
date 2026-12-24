@@ -15,6 +15,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .chore_actions import ChoreError, complete_chore
 from .const import DOMAIN, EVENT_UPDATED, SETTING_KEYS, STORES
 from .logic import merge_grocery_item, recipe_items
 from .recipe_import import recipe_from_html
@@ -27,6 +28,8 @@ from .recipe_images import (
     save_image,
     unused_images,
 )
+from .pin_guard import PinGuard
+from .timeutil import local_day, local_now
 from .permissions import (
     ROLE_CAPABILITIES,
     can_view,
@@ -43,9 +46,10 @@ _COLLECTIONS = {
     "groceries": {"items", "lists", "meal_slots", "meal_plans"},
     "chores": {"items", "completions", "point_adjustments", "rewards"},
     "recipes": {"items", "categories"},
-    "contacts": {"items"},
     "settings": {"items"},
 }
+# Set by the server only; clients send a plain "pin" instead.
+_SERVER_ONLY = ("pin_hash", "has_pin")
 _LIST_TYPES = ("todo", "shopping", "groceries")
 
 
@@ -337,7 +341,6 @@ async def _mutate(hass, connection, msg, operation):
         "groceries": "manage_meal_plan" if collection in {"meal_slots", "meal_plans"} else "manage_groceries",
         "chores": "manage_chores",
         "recipes": "manage_recipes",
-        "contacts": "manage_contacts",
     }[resource]
     is_recipe = resource == "recipes" and collection == "items"
     stale_images: list = []
@@ -351,7 +354,7 @@ async def _mutate(hass, connection, msg, operation):
                     raise vol.Invalid("Cannot assign an event to another person")
         else:
             check_capability(user, resource, capability, settings, people=people)
-        item = dict(msg["item"])
+        item = {key: value for key, value in msg["item"].items() if key not in _SERVER_ONLY}
         item["id"] = item.get("id") or uuid4().hex
         item["creator_id"] = person["id"] if person else user.id
         if is_recipe and is_remote(item.get("image")):
@@ -408,7 +411,7 @@ async def _mutate(hass, connection, msg, operation):
         else:
             check_capability(user, resource, capability, settings, item, people)
         if operation == "update":
-            patch = {key: value for key, value in msg["item"].items() if key not in {"id", "creator_id"}}
+            patch = {key: value for key, value in msg["item"].items() if key not in {"id", "creator_id", *_SERVER_ONLY}}
             if resource == "calendar" and collection == "items":
                 assigned = patch.get("person_ids", item.get("person_ids", []))
                 if not capabilities_for(user, settings, people)["manage_calendar_all"]:
@@ -499,7 +502,8 @@ async def _mutate(hass, connection, msg, operation):
     if stale_images:
         await _async_remove_unused_images(hass, manager, stale_images)
     hass.bus.async_fire(EVENT_UPDATED, {
-        "resource": resource, "collection": collection, "operation": operation, "item": item
+        "resource": resource, "collection": collection, "operation": operation,
+        "item": _sanitize_item(resource, item),
     })
     connection.send_result(msg["id"], _sanitize_item(resource, item))
 
@@ -641,34 +645,14 @@ async def ws_complete_chore(hass, connection, msg):
     if chore is None:
         connection.send_error(msg["id"], "not_found", "Chore not found")
         return
-    settings, people = _settings(manager), _people(manager)
-    person = _person(manager, _user(connection))
-    caps = capabilities_for(_user(connection), settings, people)
-    completion_person = msg.get("person_id") or (person or {}).get("id")
-    person_ids = {value.get("id") for value in people.get("items", []) if value.get("id")}
-    if completion_person not in person_ids:
-        raise vol.Invalid("Invalid person")
-    if not caps["complete_any_chore"]:
-        check_capability(
-            _user(connection), "chores", "complete_own_chores", settings, chore, people
+    try:
+        completion = complete_chore(
+            chore, manager["chores"].data, _settings(manager), _people(manager), _user(connection),
+            msg.get("person_id"), msg.get("target") or "savings", require_person=True,
         )
-        # For free chores/routines, allow selecting who completed it.
-        if not chore.get("is_free") and completion_person != person["id"]:
-            raise vol.Invalid("Cannot complete a chore for another person")
-    completion = {
-        "id": uuid4().hex,
-        "chore_id": chore["id"],
-        "person_id": completion_person,
-        "completed_at": datetime.now(timezone.utc).isoformat(),
-        "points": int(chore.get("points", 0)),
-        "adjustment": False,
-        "target": msg.get("target") or "savings",
-    }
-    manager["chores"].data.setdefault("completions", []).append(completion)
-    # Preserve the old shape for existing automations while history is canonical.
-    chore.setdefault("completed", []).append(completion["completed_at"])
-    if chore.get("rotate") and chore.get("assignee_ids"):
-        chore["rotation_index"] = (int(chore.get("rotation_index", 0)) + 1) % len(chore["assignee_ids"])
+    except ChoreError as err:
+        connection.send_error(msg["id"], err.code, str(err))
+        return
     await manager["chores"].async_save()
     hass.bus.async_fire(EVENT_UPDATED, {
         "resource": "chores", "collection": "completions",
@@ -693,19 +677,18 @@ async def ws_uncomplete_chore(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Chore not found")
         return
     settings, people = _settings(manager), _people(manager)
-    person = _person(manager, _user(connection))
     caps = capabilities_for(_user(connection), settings, people)
     if not caps["complete_any_chore"]:
         check_capability(
             _user(connection), "chores", "complete_own_chores", settings, chore, people
         )
-    day = msg.get("day") or datetime.now(timezone.utc).date().isoformat()
+    day = msg.get("day") or local_now().date().isoformat()
     completions = manager["chores"].data.setdefault("completions", [])
     matching = [
         value for value in completions
         if value.get("chore_id") == chore["id"]
         and not value.get("adjustment")
-        and value.get("completed_at", "")[:10] == day
+        and local_day(value.get("completed_at", "")) == day
     ]
     if not matching:
         connection.send_error(msg["id"], "not_found", "No completion found for that day")
@@ -775,6 +758,11 @@ async def ws_buy_reward(hass, connection, msg):
     if person is None:
         connection.send_error(msg["id"], "not_found", "Person not found")
         return
+    user = _user(connection)
+    own = _person(manager, user)
+    if not capabilities_for(user, settings, people)["manage_chores"] and (own or {}).get("id") != person["id"]:
+        connection.send_error(msg["id"], "not_own_coins", "You can only spend your own coins")
+        return
     cost_coins = max(0, int(reward.get("coins", 0)))
     cost_points = cost_coins * 5
     total_points = sum(
@@ -809,7 +797,11 @@ def ws_subscribe(hass, connection, msg):
 
     @callback
     def forward(event):
-        connection.send_event(msg["id"], event.data)
+        # Only announce what changed. Clients reload through the list command, which
+        # applies permissions; the changed item may be private to someone else.
+        connection.send_event(msg["id"], {
+            key: event.data[key] for key in ("resource", "collection", "operation") if key in event.data
+        })
 
     connection.subscriptions[msg["id"]] = hass.bus.async_listen(EVENT_UPDATED, forward)
     connection.send_result(msg["id"])
@@ -855,9 +847,18 @@ async def ws_verify_pin(hass, connection, msg):
     if not pin_hash:
         connection.send_error(msg["id"], "pin_not_set", "This family member has no PIN yet")
         return
-    if not _verify_pin(pin_hash, msg["pin"]):
+    guard = hass.data[DOMAIN].setdefault("pin_guard", PinGuard())
+    attempt = (connection.user.id, person["id"])
+    if wait := guard.wait_seconds(attempt):
+        connection.send_error(
+            msg["id"], "pin_locked", f"Too many incorrect PIN attempts. Minutes to wait: {-(-wait // 60)}"
+        )
+        return
+    guard.start_attempt(attempt)
+    if not await hass.async_add_executor_job(_verify_pin, pin_hash, msg["pin"]):
         connection.send_error(msg["id"], "invalid_pin", "Incorrect PIN")
         return
+    guard.succeeded(attempt)
     key = id(connection)
     _PIN_SESSIONS[key] = person["id"]
 

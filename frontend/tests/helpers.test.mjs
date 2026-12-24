@@ -244,3 +244,7 @@ test("nextBirthday counts down and computes the age being turned", () => {
   assert.equal(nextBirthday("", "2026-03-10"), undefined);
   assert.equal(nextBirthday("not a date", "2026-03-10"), undefined);
 });
+test("the category of an event is saved and copied", () => {
+  assert.equal(calendarPayload({ title: "Swim", category: "sport" }).category, "sport");
+  assert.equal(duplicateEvent({ title: "Swim", category: "sport" }).category, "sport");
+});

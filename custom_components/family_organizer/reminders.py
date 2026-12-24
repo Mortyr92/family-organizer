@@ -1,7 +1,7 @@
 """Event reminders and the daily agenda digest."""
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 import logging
 
 from homeassistant.core import HomeAssistant, callback
@@ -9,27 +9,29 @@ from homeassistant.helpers.event import async_track_time_interval
 
 from .const import DOMAIN, EVENT_REMINDER
 from .logic import DEFAULT_DAYPARTS, chore_due, chore_overdue
-from .models import parse_datetime
 from .recurrence import expand_occurrences
+from .timeutil import event_times, local_day, local_zone, parse_datetime
 
 _LOGGER = logging.getLogger(__name__)
 CHECK_INTERVAL = timedelta(seconds=60)
 
 
 def occurrences_between(items: list[dict], start: datetime, end: datetime) -> list[dict]:
-    """Expand calendar items into concrete occurrences overlapping [start, end)."""
+    """Expand calendar items into local-time occurrences overlapping [start, end)."""
     output = []
+    zone = local_zone()
     for item in items:
         try:
-            first = parse_datetime(item["start"])
-            duration = parse_datetime(item["end"]) - first
+            first, last = event_times(item)
+            duration = last - first
+            occurrences = expand_occurrences(first, item.get("recurrence"), end, item.get("exdates"))
         except (KeyError, ValueError, TypeError):
             continue
-        if first.tzinfo is None:
-            first = first.replace(tzinfo=start.tzinfo)
-        for occurrence in expand_occurrences(first, item.get("recurrence"), end, item.get("exdates")):
-            if occurrence + duration > start and occurrence < end:
-                output.append({**item, "occurrence_start": occurrence, "occurrence_end": occurrence + duration})
+        for occurrence in occurrences:
+            finish = (occurrence + duration).astimezone(zone)
+            occurrence = occurrence.astimezone(zone)
+            if occurrence < end and (finish > start or occurrence >= start):
+                output.append({**item, "occurrence_start": occurrence, "occurrence_end": finish})
     return sorted(output, key=lambda value: value["occurrence_start"])
 
 
@@ -44,7 +46,7 @@ def due_reminders(items: list[dict], now: datetime, default_minutes: int, lookah
         minutes = default_minutes if minutes in (None, "") else int(minutes)
         if minutes < 0:
             continue
-        remind_at = occurrence["occurrence_start"] - timedelta(minutes=minutes)
+        remind_at = occurrence["occurrence_start"].astimezone(timezone.utc) - timedelta(minutes=minutes)
         if now <= remind_at < now + lookahead:
             due.append({**occurrence, "reminder_minutes": minutes, "remind_at": remind_at})
     return due
@@ -77,9 +79,7 @@ def due_list_deadlines(lists: list[dict], items: list[dict], now: datetime, look
             when = parse_datetime(deadline)
         except (ValueError, TypeError):
             continue
-        if when.tzinfo is None:
-            when = when.replace(tzinfo=now.tzinfo)
-        remind_at = when - timedelta(hours=1)
+        remind_at = when.astimezone(timezone.utc) - timedelta(hours=1)
         if now <= remind_at < now + lookahead:
             due.append({
                 "id": entry.get("id"), "kind": kind, "deadline": when,
@@ -119,7 +119,7 @@ class ReminderScheduler:
         settings = self.settings
         if not settings.get("reminders_enabled", True):
             return
-        now = now.astimezone()
+        now = now.astimezone(local_zone())
         items = self.stores["calendar"].data.get("items", [])
         for reminder in due_reminders(items, now, int(settings.get("default_reminder_minutes", 15) or 0)):
             key = f"{reminder.get('id')}|{reminder['occurrence_start'].isoformat()}"
@@ -168,7 +168,7 @@ class ReminderScheduler:
             await self._notify_people("Family Organizer reminder", message, assigned)
 
     async def _deliver_list_reminder(self, reminder: dict, settings: dict) -> None:
-        when = format_time(reminder["deadline"], str(settings.get("time_format", "24")))
+        when = format_time(reminder["deadline"].astimezone(local_zone()), str(settings.get("time_format", "24")))
         suffix = f" ({reminder['list_name']})" if reminder["kind"] == "item" and reminder["list_name"] else ""
         message = f"{reminder.get('title', 'Item')} is due at {when}{suffix}."
         self.hass.bus.async_fire(EVENT_REMINDER, {
@@ -253,7 +253,7 @@ class ReminderScheduler:
             if any(
                 value.get("chore_id") == chore.get("id")
                 and not value.get("adjustment")
-                and value.get("completed_at", "")[:10] == today.isoformat()
+                and local_day(value.get("completed_at", "")) == today.isoformat()
                 for value in completions
             ):
                 continue

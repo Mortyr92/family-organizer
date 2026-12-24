@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 
 from dateutil.rrule import rrulestr
 
+from .timeutil import parse_datetime
+
 
 def _rewrite_until_to_utc(rule: str, start: datetime) -> str:
     if start.tzinfo is None:
@@ -55,10 +57,9 @@ def expand_occurrences(
         until = until.replace(tzinfo=start.tzinfo)
     elif until.tzinfo is not None and start.tzinfo is None:
         start = start.replace(tzinfo=until.tzinfo)
-    excluded = {
-        datetime.fromisoformat(value.replace("Z", "+00:00"))
-        for value in (exdates or [])
-    }
+    # A date without a time excludes that whole day, as in the panel.
+    excluded_days = {value for value in (exdates or []) if len(value) == 10}
+    excluded = {parse_datetime(value) for value in (exdates or []) if len(value) != 10}
     try:
         values = rrulestr(rule, dtstart=start).between(start, until, inc=True)
     except ValueError as err:
@@ -66,4 +67,7 @@ def expand_occurrences(
             values = rrulestr(_rewrite_until_to_utc(rule, start), dtstart=start).between(start, until, inc=True)
         else:
             raise
-    return [value for value in values if value not in excluded]
+    return [
+        value for value in values
+        if value not in excluded and value.date().isoformat() not in excluded_days
+    ]

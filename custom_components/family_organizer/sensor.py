@@ -1,7 +1,7 @@
 """Family Organizer summary sensors."""
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import timedelta
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import callback
@@ -9,6 +9,7 @@ from homeassistant.core import callback
 from .const import DOMAIN, EVENT_UPDATED
 from .logic import leaderboard
 from .reminders import occurrences_between
+from .timeutil import local_now
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -39,15 +40,15 @@ class ChorePointsSensor(SensorEntity):
 
     @property
     def native_value(self):
-        return sum(leaderboard(self.stores["chores"].data["items"], "week", date.today()).values())
+        return sum(leaderboard(self.stores["chores"].data["items"], "week", local_now().date()).values())
 
     @property
     def extra_state_attributes(self):
         chores = self.stores["chores"].data["items"]
         return {
             "period": "week",
-            "people": leaderboard(chores, "week", date.today()),
-            "month": leaderboard(chores, "month", date.today()),
+            "people": leaderboard(chores, "week", local_now().date()),
+            "month": leaderboard(chores, "month", local_now().date()),
         }
 
 
@@ -71,7 +72,7 @@ class TodayAgendaSensor(SensorEntity):
         self.async_on_remove(self.hass.bus.async_listen(EVENT_UPDATED, refresh))
 
     def _today(self):
-        now = datetime.now().astimezone()
+        now = local_now()
         start = now.replace(hour=0, minute=0, second=0, microsecond=0)
         return occurrences_between(self.stores["calendar"].data.get("items", []), start, start + timedelta(days=1))
 
@@ -94,5 +95,5 @@ class TodayAgendaSensor(SensorEntity):
                 "people": [people[i].get("name") for i in occurrence.get("person_ids") or [] if i in people],
                 "colors": [people[i].get("color") for i in occurrence.get("person_ids") or [] if i in people],
             })
-        upcoming = next((e for e in events if not e["all_day"] and e["start"] > datetime.now().astimezone().isoformat()), None)
+        upcoming = next((e for e in events if not e["all_day"] and e["start"] > local_now().isoformat()), None)
         return {"events": events, "next_event": upcoming}

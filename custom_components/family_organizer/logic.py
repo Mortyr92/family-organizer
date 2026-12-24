@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import date, datetime, time, timedelta
 
 from .recipe_units import convert_ingredient
+from .timeutil import local_day, local_now
 
 
 def chore_due(chore: dict, day: date, paused: bool = False) -> bool:
@@ -21,7 +22,7 @@ def chore_due(chore: dict, day: date, paused: bool = False) -> bool:
         weekdays = [int(value) for value in chore.get("weekdays", [])]
         if weekdays:
             return day.weekday() in weekdays
-        completed = [value[:10] for value in chore.get("completed", []) if value[:10] <= day.isoformat()]
+        completed = [value for value in map(local_day, chore.get("completed", [])) if value <= day.isoformat()]
         if not completed:
             return True
         anchor = date.fromisoformat(max(completed))
@@ -42,10 +43,10 @@ def chore_due(chore: dict, day: date, paused: bool = False) -> bool:
 
 def chore_overdue(chore: dict, day: date, now: datetime | None = None) -> bool:
     """Return whether an incomplete occurrence has passed its due date/time."""
-    now = now or datetime.now().astimezone()
+    now = now or local_now()
     if day > now.date() or not chore_due(chore, day):
         return False
-    completed = any(value[:10] == day.isoformat() for value in chore.get("completed", []))
+    completed = any(local_day(value) == day.isoformat() for value in chore.get("completed", []))
     if completed:
         return False
     if day < now.date():
@@ -69,7 +70,7 @@ def chore_status(
     completed: bool = False,
 ) -> str:
     """Return one of: done, expired, retry, late, upcoming, active."""
-    now = now or datetime.now().astimezone()
+    now = now or local_now()
     if completed:
         return "done"
     is_free = bool(chore.get("is_free"))
@@ -109,14 +110,14 @@ def points_by_person(
     totals: dict[str, int] = {}
     if completions is not None:
         for completion in completions:
-            if completion.get("completed_at", "")[:10] not in valid:
+            if local_day(completion.get("completed_at", "")) not in valid:
                 continue
             person = completion.get("person_id")
             if person:
                 totals[person] = totals.get(person, 0) + int(completion.get("points", 0))
         return totals
     for chore in chores:
-        completed = sum(1 for item in chore.get("completed", []) if item[:10] in valid)
+        completed = sum(1 for item in chore.get("completed", []) if local_day(item) in valid)
         people = chore.get("assignee_ids") or [chore.get("assignee_id")]
         person = people[int(chore.get("rotation_index", 0)) % len(people)] if people and people[0] else None
         if person and completed:
@@ -126,7 +127,7 @@ def points_by_person(
 
 def leaderboard(chores: list[dict], period: str, today: date | None = None) -> dict[str, int]:
     """Calculate calendar-week or calendar-month points."""
-    today = today or date.today()
+    today = today or local_now().date()
     if period == "month":
         start = today.replace(day=1)
         next_month = (start.replace(day=28) + timedelta(days=4)).replace(day=1)

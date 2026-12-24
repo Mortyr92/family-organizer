@@ -61,12 +61,6 @@ def migrate_payload(name: str, version: int, data: Any) -> dict[str, Any]:
         for todo in result["items"]:
             todo.setdefault("list_id", "default")
             todo.setdefault("done", False)
-    if name == "contacts":
-        for contact in result["items"]:
-            contact.setdefault("phones", [])
-            contact.setdefault("emails", [])
-            contact.setdefault("group", "")
-            contact.setdefault("shared", True)
     if name == "chores":
         result.setdefault("completions", [])
         result.setdefault("point_adjustments", [])

@@ -697,7 +697,8 @@ function Ve(e) {
 		"source_id",
 		"external_id",
 		"shared",
-		"reminder_minutes"
+		"reminder_minutes",
+		"category"
 	].filter((t) => e[t] !== void 0).map((t) => [t, e[t]]));
 }
 function He(e) {
@@ -708,7 +709,8 @@ function He(e) {
 			"description",
 			"location",
 			"recurrence",
-			"shared"
+			"shared",
+			"category"
 		].filter((t) => e[t] !== void 0).map((t) => [t, e[t]])),
 		title: `${e.title} (copy)`,
 		start: e.occurrence_start || e.start,
@@ -1830,14 +1832,6 @@ var ct = o`
   .journal-photos { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin:12px 0; }
   .journal-photos img { width:100%; height:140px; object-fit:cover; border-radius:10px; }
   .journal-actions { display:flex; gap:6px; }
-  .contact-group { margin:22px 0 10px; font-size:.95rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
-  .contact-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
-  .contact-card { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; }
-  .contact-card .row-copy { display:grid; gap:4px; flex:1; min-width:0; }
-  .contact-card h3 { margin:0 0 2px; }
-  .contact-card a { color:var(--accent); text-decoration:none; font-weight:600; overflow-wrap:anywhere; }
-  .contact-card a:hover { text-decoration:underline; }
-  .contact-avatar { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-weight:700; background:var(--accent-soft, rgba(240,120,40,.16)); color:var(--accent); flex-shrink:0; }
   .import-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0; }
   .import-row input { flex:1; min-width:220px; }
   .birthday-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
@@ -1856,7 +1850,7 @@ var ct = o`
     .mobile-nav::-webkit-scrollbar { display:none; }
     .mobile-nav button { background:none; border:0; border-radius:8px; padding:4px 2px; flex-direction:column; gap:1px; color:var(--muted); font-size:9px; font-weight:500; min-height:50px; white-space:nowrap; } .mobile-nav button>span { font-size:21px; line-height:1.2; } .mobile-nav button.active { color:var(--orange); background:var(--orange-soft); }
     main { padding:0 14px calc(132px + env(safe-area-inset-bottom)); }
-    .today-grid,.person-day-grid,.contact-grid,.recipe-grid,.people-grid,.settings-grid { grid-template-columns:minmax(0,1fr); }
+    .today-grid,.person-day-grid,.recipe-grid,.people-grid,.settings-grid { grid-template-columns:minmax(0,1fr); }
     .lock-screen { margin:0; }
     .surface,.section-toolbar,.toolbar-actions,.recipe-toolbar,.list-tools,.compact-row,.chore-card,.grocery-row { min-width:0; max-width:100%; }
     .section-toolbar,.toolbar-actions { flex-wrap:wrap; }
@@ -1933,7 +1927,6 @@ var dt = [
 	"groceries",
 	"chores",
 	"recipes",
-	"contacts",
 	"settings"
 ], ft = [
 	"manage_people",
@@ -1946,7 +1939,6 @@ var dt = [
 	"complete_own_chores",
 	"complete_any_chore",
 	"manage_recipes",
-	"manage_contacts",
 	"manage_settings",
 	"manage_calendar_sync"
 ], Q = [
@@ -2101,6 +2093,10 @@ var dt = [
 		"This recipe link is malformed. Showing your cookbook instead.": "Deze receptenlink is ongeldig. Je kookboek wordt getoond.",
 		"Enter a 4 to 8 digit PIN.": "Voer een pincode van 4 tot 8 cijfers in.",
 		"Incorrect PIN": "Onjuiste pincode",
+		"Too many incorrect PIN attempts. Minutes to wait:": "Te vaak een onjuiste pincode ingevoerd. Aantal minuten wachten:",
+		"This chore is already completed for today": "Deze klus is vandaag al afgevinkt",
+		"This chore is not planned for today": "Deze klus staat vandaag niet gepland",
+		"You can only spend your own coins": "Je kunt alleen je eigen muntjes uitgeven",
 		"This family member has no PIN yet": "Dit familielid heeft nog geen pincode",
 		"User is not linked to a family person": "Gebruiker is niet gekoppeld aan een familielid",
 		"Home Assistant user is already linked": "Deze Home Assistant-gebruiker is al gekoppeld",
@@ -2153,7 +2149,6 @@ var dt = [
 	"A calm, editorial home for everything your family needs.": "Een rustige, redactionele start voor alles wat je gezin nodig heeft.",
 	"Calendar, daily planning and meals.": "Agenda, dagplanning en maaltijden.",
 	"Groceries, todos and chores.": "Boodschappen, taken en klussen.",
-	"Journal, birthdays, contacts and settings.": "Dagboek, verjaardagen, contacten en instellingen.",
 	"Use the organizer on your own tablet or phone.": "Gebruik de organizer op je eigen tablet of telefoon.",
 	"Tidy extras and calmer defaults.": "Handige extra's en rustiger standaardinstellingen.",
 	"Questions, manuals and support.": "Vragen, handleidingen en support.",
@@ -2330,11 +2325,6 @@ var dt = [
 	"No entries for this family member yet.": "Nog geen items voor dit familielid.",
 	"Write the first entry": "Schrijf het eerste item",
 	Other: "Overig",
-	"No matches": "Geen resultaten",
-	"Keep everyone close": "Houd iedereen dichtbij",
-	"Try a different search.": "Probeer een andere zoekopdracht.",
-	"Babysitters, school, the dentist, grandparents: one shared place for every number.": "Oppas, school, de tandarts, opa en oma: één gedeelde plek voor elk nummer.",
-	"Add the first contact": "Voeg het eerste contact toe",
 	"CELEBRATE TOGETHER": "SAMEN VIEREN",
 	"Upcoming birthdays": "Aankomende verjaardagen",
 	"Add a person": "Persoon toevoegen",
@@ -2359,8 +2349,6 @@ var dt = [
 	"Keep a good thing close": "Bewaar wat lekker is",
 	"Journal entry": "Dagboekitem",
 	"Save a moment worth remembering": "Bewaar een moment om te onthouden",
-	Contact: "Contact",
-	"A number the whole family can find": "Een nummer dat het hele gezin kan vinden",
 	"All to-dos on this list will also be removed.": "Alle taken op deze lijst worden ook verwijderd.",
 	"All grocery items on this list will also be removed.": "Alle boodschappen op deze lijst worden ook verwijderd.",
 	"Recipes are kept. Child categories move to the parent.": "Recepten blijven bewaard. Subcategorieën gaan naar de bovenliggende categorie.",
@@ -2404,12 +2392,6 @@ var dt = [
 	"Due date": "Deadline",
 	"Recipe page URL": "URL van de receptpagina",
 	"We read the recipe details most cooking sites publish, then let you review before saving.": "We lezen de receptgegevens die de meeste kooksites publiceren en laten je alles controleren voordat je opslaat.",
-	Group: "Groep",
-	"School, Doctors, Family, Friends…": "School, Artsen, Familie, Vrienden…",
-	"Phone numbers (one per line)": "Telefoonnummers (één per regel)",
-	"Email addresses (one per line)": "E-mailadressen (één per regel)",
-	Address: "Adres",
-	"Opening hours, who to ask for…": "Openingstijden, naar wie je vraagt…",
 	"What happened?": "Wat is er gebeurd?",
 	"First steps, a big win, a funny thing someone said…": "Eerste stapjes, een grote overwinning, iets grappigs dat iemand zei…",
 	"Photo URLs (one per line)": "Foto-URL’s (één per regel)",
@@ -2490,7 +2472,6 @@ var dt = [
 	"complete any chore": "alle klussen afronden",
 	"manage recipes": "recepten beheren",
 	"manage journal": "dagboek beheren",
-	"manage contacts": "contacten beheren",
 	"manage settings": "instellingen beheren",
 	"manage calendar sync": "agendasynchronisatie beheren"
 }, gt = {
@@ -2530,17 +2511,13 @@ var dt = [
 		en: ["Treasure Room", "Trade your hard-earned coins for prizes."],
 		nl: ["Schatkamer", "Wissel je verdiende muntjes in voor prijzen."]
 	},
-	contacts: {
-		en: ["Contacts", "The people who keep your family running."],
-		nl: ["Contacten", "De mensen die je gezin draaiende houden."]
-	},
 	settings: {
 		en: ["Settings", "Make your organizer feel like home."],
 		nl: ["Instellingen", "Maak je organizer helemaal van jullie."]
 	}
 }, $ = class extends V {
 	constructor(...e) {
-		super(...e), this.page = "today", this.data = {}, this.selectedDay = W(/* @__PURE__ */ new Date()), this.calendarView = "list", this.personFilter = /* @__PURE__ */ new Set(), this.listId = "default", this.contactQuery = "", this.groceryAssignee = "", this.groupStores = !1, this.mealWeek = 0, this.scorePeriod = "week", this.recipeSearch = "", this.recipeCategory = "", this.recipeId = "", this.recipeBook = !1, this.recipeFromBook = !1, this.bookPage = 0, this.bookSingle = !1, this.servings = {}, this.selectedIngredients = {}, this.routes = {}, this.theme = localStorage.getItem("family-organizer-theme") || "auto", this.error = "", this.calendarOverlay = null, this.hiddenCalendarSources = lt("family-organizer-hidden-calendar-sources"), this.hiddenCalendarCategories = lt("family-organizer-hidden-calendar-categories"), this.notice = "", this.pinPersonId = localStorage.getItem("family-organizer-person-id") || "", this.todayPersonId = localStorage.getItem("family-organizer-today-person-id") || "", this.settingsPinPersonId = localStorage.getItem("family-organizer-settings-person-id") || "", this.settingsUnlocked = !1, this.loading = !0, this.saving = !1, this.ingredientDraft = [], this.mealTitleQuery = "", this.haUsers = [], this.calendarSearch = "", this.celebrate = !1, this.coinCelebration = !1, this.choresManageOpen = !1, this.choresManageUnlocked = !1, this.choresPinPersonId = localStorage.getItem("family-organizer-chores-person-id") || "", this.treasuryManageOpen = !1, this.treasuryManageUnlocked = !1, this.treasuryPersonId = "", this.subscribing = !1, this.initialized = !1, this.loadSequence = 0, this.bookTurn = "", this.bookPageCount = 0, this.bookMedia = window.matchMedia("(max-width:900px)"), this.syncBookLayout = () => {
+		super(...e), this.page = "today", this.data = {}, this.selectedDay = W(/* @__PURE__ */ new Date()), this.calendarView = "list", this.personFilter = /* @__PURE__ */ new Set(), this.listId = "default", this.groceryAssignee = "", this.groupStores = !1, this.mealWeek = 0, this.scorePeriod = "week", this.recipeSearch = "", this.recipeCategory = "", this.recipeId = "", this.recipeBook = !1, this.recipeFromBook = !1, this.bookPage = 0, this.bookSingle = !1, this.servings = {}, this.selectedIngredients = {}, this.routes = {}, this.theme = localStorage.getItem("family-organizer-theme") || "auto", this.error = "", this.calendarOverlay = null, this.hiddenCalendarSources = lt("family-organizer-hidden-calendar-sources"), this.hiddenCalendarCategories = lt("family-organizer-hidden-calendar-categories"), this.notice = "", this.pinPersonId = localStorage.getItem("family-organizer-person-id") || "", this.todayPersonId = localStorage.getItem("family-organizer-today-person-id") || "", this.settingsPinPersonId = localStorage.getItem("family-organizer-settings-person-id") || "", this.settingsUnlocked = !1, this.loading = !0, this.saving = !1, this.ingredientDraft = [], this.mealTitleQuery = "", this.haUsers = [], this.calendarSearch = "", this.celebrate = !1, this.coinCelebration = !1, this.choresManageOpen = !1, this.choresManageUnlocked = !1, this.choresPinPersonId = localStorage.getItem("family-organizer-chores-person-id") || "", this.treasuryManageOpen = !1, this.treasuryManageUnlocked = !1, this.treasuryPersonId = "", this.subscribing = !1, this.initialized = !1, this.loadSequence = 0, this.bookTurn = "", this.bookPageCount = 0, this.bookMedia = window.matchMedia("(max-width:900px)"), this.syncBookLayout = () => {
 			this.bookTurn = "", this.bookSingle = this.bookMedia.matches;
 		}, this.bookTouchStart = {
 			passive: !0,
@@ -3044,20 +3021,7 @@ var dt = [
 			deadline: u("deadline") || null,
 			shared: d("shared")
 		};
-		else if (i === "contact") {
-			o = "contacts";
-			let e = (e) => u(e).split(/\r?\n|,/).map((e) => e.trim()).filter(Boolean);
-			c = {
-				...c,
-				name: u("name"),
-				group: u("group"),
-				phones: e("phones"),
-				emails: e("emails"),
-				address: u("address"),
-				notes: u("notes"),
-				shared: d("shared")
-			};
-		} else if (i === "meal") {
+		else if (i === "meal") {
 			o = "groceries", s = "meal_slots";
 			let e = u("title"), t = (this.data.recipes.items || []).find((t) => t.title.toLowerCase() === e.trim().toLowerCase());
 			if (c = {
@@ -3600,7 +3564,8 @@ var dt = [
     </button>`;
 	}
 	eventColor(e) {
-		return this.calendarCategory(e.category).color || this.color(this.person(e.person_ids?.[0])?.color || (this.data.calendar.sources || []).find((t) => t.id === e.source_id)?.color);
+		let t = e.category && e.category !== "other" ? this.calendarCategories().find((t) => t.id === e.category) : void 0, n = this.person(e.person_ids?.[0])?.color || (this.data.calendar.sources || []).find((t) => t.id === e.source_id)?.color;
+		return t?.color || (n ? this.color(n) : this.calendarCategory("other").color);
 	}
 	eventChip(e, t = "") {
 		let n = this.calendarCategory(e.category);
@@ -4198,18 +4163,6 @@ var dt = [
 		})}${l.length ? F : N`<p class="muted">${this.x("No chores due today.")}</p>`}</article>
       </div></section>`;
 	}
-	contacts() {
-		let e = this.can("manage_contacts"), t = this.contactQuery.trim().toLowerCase(), n = [...this.data.contacts?.items || []].sort((e, t) => `${e.name}`.localeCompare(t.name)).filter((e) => !t || [
-			e.name,
-			e.group,
-			e.address,
-			e.notes,
-			...e.phones || [],
-			...e.emails || []
-		].some((e) => `${e || ""}`.toLowerCase().includes(t))), r = [...new Set(n.map((e) => e.group || this.x("Other")))].sort((e, t) => e === this.x("Other") ? 1 : t === this.x("Other") ? -1 : e.localeCompare(t));
-		return N`<section><div class="section-toolbar"><div><span class="eyebrow">${this.s("FAMILY ADDRESS BOOK", "GEZINSADRESBOEK")}</span><h2>${this.s("Who to call", "Wie moet je bellen")}</h2></div><div class="toolbar-actions"><label>${this.s("Search", "Zoeken")}<input type="search" placeholder=${this.s("Name, school, doctor…", "Naam, school, dokter…")} .value=${this.contactQuery} @input=${(e) => this.contactQuery = e.target.value}></label>${this.addButton(this.s("New contact", "Nieuw contact"), "contact", e)}</div></div>
-      ${n.length ? r.map((t) => N`<h3 class="contact-group">${t}</h3><div class="contact-grid">${n.filter((e) => (e.group || this.x("Other")) === t).map((t) => N`<article class="surface contact-card"><div class="contact-avatar" aria-hidden="true">${`${t.name || "?"}`.split(/\s+/).map((e) => e[0]).join("").slice(0, 2).toUpperCase()}</div><div class="row-copy"><h3>${t.name}</h3>${(t.phones || []).map((e) => N`<a href=${`tel:${e.replace(/[^\d+]/g, "")}`}>☎ ${e}</a>`)}${(t.emails || []).map((e) => N`<a href=${`mailto:${e}`}>✉ ${e}</a>`)}${t.address ? N`<p class="muted">${t.address}</p>` : F}${t.notes ? N`<small class="muted">${t.notes}</small>` : F}</div>${e ? N`<div class="journal-actions"><button class="icon-button" aria-label=${`${this.x("Edit")} ${t.name}`} @click=${() => this.openEditor("contact", t)}>✎</button><button class="icon-button" aria-label=${`${this.x("Delete")} ${t.name}`} @click=${() => this.confirmDelete("contacts", t)}>×</button></div>` : F}</article>`)}</div>`) : this.empty(t ? "No matches" : "Keep everyone close", t ? "Try a different search." : "Babysitters, school, the dentist, grandparents: one shared place for every number.", this.addButton("Add the first contact", "contact", e))}</section>`;
-	}
 	birthdays() {
 		let e = W(/* @__PURE__ */ new Date()), t = this.people.map((t) => ({
 			person: t,
@@ -4274,7 +4227,6 @@ var dt = [
 			event: t.id ? "Afspraakreeks bewerken" : "Afspraak toevoegen",
 			grocery: t.id ? "Item bewerken" : "Item toevoegen",
 			list: t.id ? "Lijst bewerken" : "Lijst maken",
-			contact: t.id ? "Contact bewerken" : "Contact toevoegen",
 			"recipe-import": "Recept van internet importeren",
 			meal: t.id ? "Geplande maaltijd bewerken" : "Maaltijd plannen",
 			chore: t.id ? "Klus bewerken" : "Klus inplannen",
@@ -4295,7 +4247,6 @@ var dt = [
 			event: t.id ? "Edit event series" : "Add an event",
 			grocery: t.id ? "Edit item" : "Add item",
 			list: t.id ? "Edit list" : "Create a list",
-			contact: t.id ? "Edit contact" : "Add a contact",
 			"recipe-import": "Import a recipe from the web",
 			meal: t.id ? "Edit planned meal" : "Plan a meal",
 			chore: t.id ? "Edit chore" : "Schedule a chore",
@@ -4382,21 +4333,13 @@ var dt = [
 				icon: "♧",
 				enabled: this.can("manage_recipes"),
 				item: {}
-			},
-			{
-				kind: "contact",
-				title: "Contact",
-				description: "A number the whole family can find",
-				icon: "☎",
-				enabled: this.can("manage_contacts"),
-				item: {}
 			}
 		];
 		return N`<div class="quick-menu">${e.filter((e) => e.enabled).map((e) => N`<button @click=${() => this.openEditor(e.kind, e.item)}><span class="quick-icon" aria-hidden="true">${e.icon}</span><span><strong>${this.x(e.title)}</strong><small>${this.x(e.description)}</small></span><span aria-hidden="true">→</span></button>`)}</div>
       ${e.every((e) => !e.enabled) ? this.empty(this.t("view_only"), this.t("ask_admin_permissions")) : F}`;
 	}
 	eventDetail(e) {
-		return N`<div class="event-detail"><div class="detail-date" style=${`--event-color:${this.eventColor(e)}`}><span>${this.date(W(new Date(e.occurrence_start)), { month: "short" })}</span><strong>${new Date(e.occurrence_start).getDate()}</strong></div><div><h3>${this.date(W(new Date(e.occurrence_start)))}</h3><p>${e.all_day ? this.s("All day", "Hele dag") : `${this.time(e.occurrence_start)} – ${this.time(e.occurrence_end)}`}</p>${W(new Date(e.occurrence_start)) === W(new Date(e.occurrence_end)) ? F : N`<p class="muted">${this.s("Ends", "Eindigt")} ${this.date(W(new Date(e.all_day ? new Date(e.occurrence_end).getTime() - 1 : e.occurrence_end)))}</p>`}</div></div><dl class="event-metadata"><div><dt>${this.s("Where", "Waar")}</dt><dd>${e.location || this.s("No location", "Geen locatie")}</dd></div><div><dt>${this.s("Who", "Wie")}</dt><dd class="event-people">${(e.person_ids || []).map((e) => N`<span class="check">${this.avatar(e)}${this.person(e)?.name || this.s("Family member", "Familielid")}</span>`)}</dd></div><div><dt>${this.s("Repeats", "Herhaalt")}</dt><dd>${e.recurrence || this.s("Does not repeat", "Herhaalt niet")}</dd></div><div><dt>${this.s("Visibility", "Zichtbaarheid")}</dt><dd>${e.shared === !1 ? this.s("Private", "Privé") : this.s("Shared with family", "Gedeeld met gezin")}</dd></div></dl>${e.description ? N`<p class="event-description">${e.description}</p>` : F}${e.source_id ? N`<p class="muted">${this.s("Imported calendar event. Local edits may be replaced on the next source sync.", "Geïmporteerde agenda-afspraak. Lokale wijzigingen kunnen bij de volgende sync worden vervangen.")}</p>` : F}<div class="detail-actions">${this.canEvent(e) ? N`<button class="primary" @click=${() => this.openEditor("event", e)}>${this.s("Edit", "Bewerken")} ${e.recurrence ? this.s("series", "reeks") : this.s("event", "afspraak")}</button>` : F}${this.canEvent() ? N`<button @click=${() => {
+		return N`<div class="event-detail"><div class="detail-date" style=${`--event-color:${this.eventColor(e)}`}><span>${this.date(W(new Date(e.occurrence_start)), { month: "short" })}</span><strong>${new Date(e.occurrence_start).getDate()}</strong></div><div><h3>${this.date(W(new Date(e.occurrence_start)))}</h3><p>${e.all_day ? this.s("All day", "Hele dag") : `${this.time(e.occurrence_start)} – ${this.time(e.occurrence_end)}`}</p>${W(new Date(e.occurrence_start)) === W(new Date(e.occurrence_end)) ? F : N`<p class="muted">${this.s("Ends", "Eindigt")} ${this.date(W(new Date(e.all_day ? new Date(e.occurrence_end).getTime() - 1 : e.occurrence_end)))}</p>`}</div></div><dl class="event-metadata"><div><dt>${this.s("Where", "Waar")}</dt><dd>${e.location || this.s("No location", "Geen locatie")}</dd></div><div><dt>${this.s("Who", "Wie")}</dt><dd class="event-people">${(e.person_ids || []).map((e) => N`<span class="check">${this.avatar(e)}${this.person(e)?.name || this.s("Family member", "Familielid")}</span>`)}</dd></div><div><dt>${this.s("Repeats", "Herhaalt")}</dt><dd>${e.recurrence || this.s("Does not repeat", "Herhaalt niet")}</dd></div><div><dt>${this.s("Visibility", "Zichtbaarheid")}</dt><dd>${e.shared === !1 ? this.s("Private", "Privé") : this.s("Shared with family", "Gedeeld met gezin")}</dd></div></dl>${e.description ? N`<p class="event-description">${e.description}</p>` : F}${e.source_id ? N`<p class="muted">${this.s("Imported calendar event. People, category, reminder and visibility are kept; other changes are replaced on the next sync.", "Geïmporteerde agenda-afspraak. Personen, categorie, herinnering en zichtbaarheid blijven bewaard; andere wijzigingen worden bij de volgende sync vervangen.")}</p>` : F}<div class="detail-actions">${this.canEvent(e) ? N`<button class="primary" @click=${() => this.openEditor("event", e)}>${this.s("Edit", "Bewerken")} ${e.recurrence ? this.s("series", "reeks") : this.s("event", "afspraak")}</button>` : F}${this.canEvent() ? N`<button @click=${() => {
 			let t = He(e);
 			this.can("manage_calendar_all") || (t.person_ids = [this.me?.id].filter(Boolean)), this.openEditor("event", t);
 		}}>${this.s("Duplicate", "Dupliceren")}</button>` : F}${this.canEvent(e) ? N`<button class="danger" @click=${() => this.confirmDelete("calendar", e)}>${this.s("Delete", "Verwijderen")} ${e.recurrence ? this.s("series", "reeks") : this.s("event", "afspraak")}</button>` : F}</div>`;
@@ -4463,10 +4406,6 @@ var dt = [
 			autofocus: !0,
 			placeholder: "https://â€¦"
 		})}<p class="muted full">${this.x("We read the recipe details most cooking sites publish, then let you review before saving.")}</p>`;
-		if (e === "contact") return N`${this.field("Name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Group", "group", t.group, "text", !1, {
-			list: "contact-groups",
-			placeholder: "School, Doctors, Family, Friends…"
-		})}<datalist id="contact-groups">${[...new Set((this.data.contacts?.items || []).map((e) => e.group).filter(Boolean))].map((e) => N`<option value=${e}></option>`)}</datalist>${this.textarea("Phone numbers (one per line)", "phones", (t.phones || []).join("\n"), "+31 6 1234 5678")}${this.textarea("Email addresses (one per line)", "emails", (t.emails || []).join("\n"), "name@example.com")}${this.field("Address", "address", t.address)}${this.textarea("Notes", "notes", t.notes, "Opening hours, who to ask for…")}${this.shared(t)}`;
 		if (e === "meal") {
 			let e = this.data.recipes.items || [], n = e.find((e) => e.id === t.recipe_id), r = this.mealTitleQuery || n?.title || t.title || "", i = r.trim() ? e.filter((e) => e.title.toLowerCase().includes(r.trim().toLowerCase())).slice(0, 8) : [];
 			return N`${this.field("Date", "day", t.day || this.selectedDay, "date", !0)}${this.select("Meal slot", "slot", t.slot || t.meal || (this.settingsData.meal_slots || ["dinner"])[0], (this.settingsData.meal_slots || [
@@ -4664,7 +4603,7 @@ var dt = [
 		this.styles = ct;
 	}
 };
-Z([H()], $.prototype, "page", void 0), Z([H()], $.prototype, "data", void 0), Z([H()], $.prototype, "selectedDay", void 0), Z([H()], $.prototype, "calendarView", void 0), Z([H()], $.prototype, "personFilter", void 0), Z([H()], $.prototype, "listId", void 0), Z([H()], $.prototype, "contactQuery", void 0), Z([H()], $.prototype, "groceryAssignee", void 0), Z([H()], $.prototype, "groupStores", void 0), Z([H()], $.prototype, "mealWeek", void 0), Z([H()], $.prototype, "scorePeriod", void 0), Z([H()], $.prototype, "recipeSearch", void 0), Z([H()], $.prototype, "recipeCategory", void 0), Z([H()], $.prototype, "recipeId", void 0), Z([H()], $.prototype, "recipeBook", void 0), Z([H()], $.prototype, "recipeFromBook", void 0), Z([H()], $.prototype, "bookPage", void 0), Z([H()], $.prototype, "bookSingle", void 0), Z([H()], $.prototype, "servings", void 0), Z([H()], $.prototype, "selectedIngredients", void 0), Z([H()], $.prototype, "routes", void 0), Z([H()], $.prototype, "theme", void 0), Z([H()], $.prototype, "error", void 0), Z([H()], $.prototype, "calendarOverlay", void 0), Z([H()], $.prototype, "hiddenCalendarSources", void 0), Z([H()], $.prototype, "hiddenCalendarCategories", void 0), Z([H()], $.prototype, "notice", void 0), Z([H()], $.prototype, "pinPersonId", void 0), Z([H()], $.prototype, "todayPersonId", void 0), Z([H()], $.prototype, "settingsPinPersonId", void 0), Z([H()], $.prototype, "settingsUnlocked", void 0), Z([H()], $.prototype, "pinCapabilites", void 0), Z([H()], $.prototype, "loading", void 0), Z([H()], $.prototype, "saving", void 0), Z([H()], $.prototype, "editor", void 0), Z([H()], $.prototype, "mealTitleQuery", void 0), Z([H()], $.prototype, "haUsers", void 0), Z([H()], $.prototype, "calendarSearch", void 0), Z([H()], $.prototype, "celebrate", void 0), Z([H()], $.prototype, "coinCelebration", void 0), Z([H()], $.prototype, "choresManageOpen", void 0), Z([H()], $.prototype, "choresManageUnlocked", void 0), Z([H()], $.prototype, "choresPinPersonId", void 0), Z([H()], $.prototype, "treasuryManageOpen", void 0), Z([H()], $.prototype, "treasuryManageUnlocked", void 0), Z([H()], $.prototype, "treasuryPersonId", void 0), Z([H()], $.prototype, "pendingFreeCompletion", void 0), Z([H()], $.prototype, "pointsCelebration", void 0), customElements.get("family-organizer-panel") || customElements.define("family-organizer-panel", $);
+Z([H()], $.prototype, "page", void 0), Z([H()], $.prototype, "data", void 0), Z([H()], $.prototype, "selectedDay", void 0), Z([H()], $.prototype, "calendarView", void 0), Z([H()], $.prototype, "personFilter", void 0), Z([H()], $.prototype, "listId", void 0), Z([H()], $.prototype, "groceryAssignee", void 0), Z([H()], $.prototype, "groupStores", void 0), Z([H()], $.prototype, "mealWeek", void 0), Z([H()], $.prototype, "scorePeriod", void 0), Z([H()], $.prototype, "recipeSearch", void 0), Z([H()], $.prototype, "recipeCategory", void 0), Z([H()], $.prototype, "recipeId", void 0), Z([H()], $.prototype, "recipeBook", void 0), Z([H()], $.prototype, "recipeFromBook", void 0), Z([H()], $.prototype, "bookPage", void 0), Z([H()], $.prototype, "bookSingle", void 0), Z([H()], $.prototype, "servings", void 0), Z([H()], $.prototype, "selectedIngredients", void 0), Z([H()], $.prototype, "routes", void 0), Z([H()], $.prototype, "theme", void 0), Z([H()], $.prototype, "error", void 0), Z([H()], $.prototype, "calendarOverlay", void 0), Z([H()], $.prototype, "hiddenCalendarSources", void 0), Z([H()], $.prototype, "hiddenCalendarCategories", void 0), Z([H()], $.prototype, "notice", void 0), Z([H()], $.prototype, "pinPersonId", void 0), Z([H()], $.prototype, "todayPersonId", void 0), Z([H()], $.prototype, "settingsPinPersonId", void 0), Z([H()], $.prototype, "settingsUnlocked", void 0), Z([H()], $.prototype, "pinCapabilites", void 0), Z([H()], $.prototype, "loading", void 0), Z([H()], $.prototype, "saving", void 0), Z([H()], $.prototype, "editor", void 0), Z([H()], $.prototype, "mealTitleQuery", void 0), Z([H()], $.prototype, "haUsers", void 0), Z([H()], $.prototype, "calendarSearch", void 0), Z([H()], $.prototype, "celebrate", void 0), Z([H()], $.prototype, "coinCelebration", void 0), Z([H()], $.prototype, "choresManageOpen", void 0), Z([H()], $.prototype, "choresManageUnlocked", void 0), Z([H()], $.prototype, "choresPinPersonId", void 0), Z([H()], $.prototype, "treasuryManageOpen", void 0), Z([H()], $.prototype, "treasuryManageUnlocked", void 0), Z([H()], $.prototype, "treasuryPersonId", void 0), Z([H()], $.prototype, "pendingFreeCompletion", void 0), Z([H()], $.prototype, "pointsCelebration", void 0), customElements.get("family-organizer-panel") || customElements.define("family-organizer-panel", $);
 var _t = class extends HTMLElement {
 	setConfig(e) {
 		this._panel || (this._panel = document.createElement("family-organizer-panel"), this._panel.style.display = "block", this._panel.style.minHeight = "100vh", this.appendChild(this._panel), this._hass && (this._panel.hass = this._hass));

@@ -16,7 +16,6 @@ CAPABILITIES = (
     "complete_own_chores",
     "complete_any_chore",
     "manage_recipes",
-    "manage_contacts",
     "manage_settings",
     "manage_calendar_sync",
 )
@@ -150,7 +149,6 @@ def permission_for(user, resource: str, settings: dict, people: Any = None) -> s
     mapping = {
         "people": "manage_people", "calendar": "manage_calendar_own",
         "groceries": "manage_groceries", "chores": "complete_own_chores",
-        "contacts": "manage_contacts",
         "recipes": "manage_recipes", "settings": "manage_settings",
     }
     return "admin" if role_for(user, settings, people) == "parent_admin" else (

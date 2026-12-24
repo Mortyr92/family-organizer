@@ -1,7 +1,6 @@
 """Family Organizer integration."""
 from __future__ import annotations
 
-from datetime import datetime
 import json
 import logging
 from pathlib import Path
@@ -11,9 +10,10 @@ import voluptuous as vol
 from homeassistant.components import frontend, panel_custom
 from homeassistant.const import Platform
 from homeassistant.core import ServiceCall
-from homeassistant.exceptions import Unauthorized
+from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers import config_validation as cv
 
+from .chore_actions import ChoreError, complete_chore
 from .const import DOMAIN, EVENT_UPDATED, PANEL_ICON, PANEL_TITLE, PANEL_URL
 from .permissions import capabilities_for, check_capability, person_for
 from .logic import merge_grocery_item
@@ -22,6 +22,7 @@ from .caldav_sync import CalendarSyncCoordinator
 from .http import CalendarExportView, RecipeImageView
 from .recipe_images import RecipeImageError, delete_image, image_directory, is_remote
 from .reminders import ReminderScheduler
+from .timeutil import get_zone
 from .websocket_api import async_register as async_register_websocket
 from .websocket_api import async_store_recipe_image
 
@@ -41,6 +42,9 @@ async def async_setup_entry(hass, entry):
         stores = StoreManager(hass)
         await stores.async_load()
         domain_data["stores"] = stores
+        # The first lookup of a zone reads from disk, so do that outside the event loop.
+        zones = {item.get("timezone") for item in stores["calendar"].data.get("items", [])}
+        await hass.async_add_executor_job(lambda: [get_zone(name) for name in zones])
         async_register_websocket(hass)
         _register_services(hass, stores)
         hass.http.register_view(CalendarExportView(stores))
@@ -148,16 +152,28 @@ async def _async_register_panel(hass):
 
 
 def _register_services(hass, stores):
-    async def service_user(call: ServiceCall, resource: str, capability: str, item=None):
+    async def calling_user(call: ServiceCall):
+        """Return the user behind a call; None means Home Assistant itself (an automation)."""
         user_id = getattr(call.context, "user_id", None)
-        user = await hass.auth.async_get_user(user_id) if user_id else None
+        if not user_id:
+            return None
+        user = await hass.auth.async_get_user(user_id)
         if user is None:
             raise Unauthorized(context=call.context)
+        return user
+
+    async def service_user(call: ServiceCall, resource: str, capability: str, item=None):
+        user = await calling_user(call)
+        if user is None:
+            return None, None
         check_capability(
             user, resource, capability, stores["settings"].data, item,
             stores["people"].data,
         )
         return user, person_for(user, stores["settings"].data, stores["people"].data)
+
+    def creator_id(user, person):
+        return person["id"] if person else user.id if user else None
 
     async def add_grocery(call: ServiceCall):
         user, person = await service_user(call, "groceries", "manage_groceries")
@@ -172,33 +188,28 @@ def _register_services(hass, stores):
             "store": call.data.get("store", ""),
             "assignee_id": call.data.get("assignee_id"),
             "notes": call.data.get("notes", ""),
-            "creator_id": person["id"] if person else user.id,
+            "creator_id": creator_id(user, person),
             "shared": True,
         }
         item, _ = merge_grocery_item(stores["groceries"].data["items"], item)
         await stores["groceries"].async_save()
         hass.bus.async_fire(EVENT_UPDATED, {"resource": "groceries", "operation": "create", "item": item})
 
-    async def complete_chore(call: ServiceCall):
+    async def complete_chore_service(call: ServiceCall):
         chore = next(
             (item for item in stores["chores"].data["items"] if item["id"] == call.data["chore_id"]),
             None,
         )
         if chore is None:
-            raise ValueError("Unknown chore")
-        user_id = getattr(call.context, "user_id", None)
-        user = await hass.auth.async_get_user(user_id) if user_id else None
-        person = person_for(user, stores["settings"].data, stores["people"].data)
-        caps = capabilities_for(user, stores["settings"].data, stores["people"].data)
-        capability = "complete_any_chore" if caps["complete_any_chore"] else "complete_own_chores"
-        await service_user(call, "chores", capability, chore)
-        chore.setdefault("completed", []).append(datetime.now().astimezone().isoformat())
-        stores["chores"].data.setdefault("completions", []).append({
-            "id": uuid4().hex, "chore_id": chore["id"],
-            "person_id": person["id"] if person else None,
-            "completed_at": chore["completed"][-1], "points": int(chore.get("points", 0)),
-            "adjustment": False,
-        })
+            raise ServiceValidationError("Unknown chore")
+        user = await calling_user(call)
+        try:
+            complete_chore(
+                chore, stores["chores"].data, stores["settings"].data, stores["people"].data, user,
+                call.data.get("person_id"), system=user is None,
+            )
+        except ChoreError as err:
+            raise ServiceValidationError(str(err)) from err
         await stores["chores"].async_save()
         hass.bus.async_fire(EVENT_UPDATED, {
             "resource": "chores", "operation": "complete", "item": chore
@@ -210,24 +221,23 @@ def _register_services(hass, stores):
             await coordinator.async_request_refresh()
 
     async def add_event(call: ServiceCall):
-        user_id = getattr(call.context, "user_id", None)
-        user = await hass.auth.async_get_user(user_id) if user_id else None
-        person = person_for(user, stores["settings"].data, stores["people"].data)
-        caps = capabilities_for(user, stores["settings"].data, stores["people"].data)
-        capability = "manage_calendar_all" if caps["manage_calendar_all"] else "manage_calendar_own"
-        await service_user(call, "calendar", capability)
         person_ids = list(call.data.get("person_ids", []))
-        if capability == "manage_calendar_own":
-            if any(value != person["id"] for value in person_ids):
-                raise Unauthorized(context=call.context)
-            person_ids = person_ids or [person["id"]]
+        user, person = await calling_user(call), None
+        if user is not None:
+            caps = capabilities_for(user, stores["settings"].data, stores["people"].data)
+            capability = "manage_calendar_all" if caps["manage_calendar_all"] else "manage_calendar_own"
+            user, person = await service_user(call, "calendar", capability)
+            if capability == "manage_calendar_own":
+                if any(value != person["id"] for value in person_ids):
+                    raise Unauthorized(context=call.context)
+                person_ids = person_ids or [person["id"]]
         item = {
             "id": uuid4().hex, "title": call.data["title"],
             "start": call.data["start"], "end": call.data["end"],
             "all_day": call.data.get("all_day", False),
             "person_ids": person_ids, "description": call.data.get("description", ""),
             "location": call.data.get("location", ""),
-            "creator_id": person["id"] if person else user.id,
+            "creator_id": creator_id(user, person),
             "shared": call.data.get("shared", True),
         }
         stores["calendar"].data["items"].append(item)
@@ -252,9 +262,9 @@ def _register_services(hass, stores):
         vol.Optional("location", default=""): str,
         vol.Optional("shared", default=True): bool,
     })
-    chore_schema = vol.Schema({vol.Required("chore_id"): str})
+    chore_schema = vol.Schema({vol.Required("chore_id"): str, vol.Optional("person_id"): str})
     hass.services.async_register(DOMAIN, "add_grocery_item", add_grocery, schema=grocery_schema)
     hass.services.async_register(DOMAIN, "add_grocery", add_grocery, schema=grocery_schema)
     hass.services.async_register(DOMAIN, "add_event", add_event, schema=event_schema)
-    hass.services.async_register(DOMAIN, "complete_chore", complete_chore, schema=chore_schema)
+    hass.services.async_register(DOMAIN, "complete_chore", complete_chore_service, schema=chore_schema)
     hass.services.async_register(DOMAIN, "sync_calendar", sync_calendar, schema=vol.Schema({}))

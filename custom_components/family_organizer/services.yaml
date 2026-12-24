@@ -68,4 +68,7 @@ complete_chore:
       required: true
       selector:
         text:
+    person_id:
+      selector:
+        text:
 sync_calendar:

@@ -3,7 +3,7 @@ PANEL_URL = "/family-organizer"
 PANEL_TITLE = "Family Organizer"
 PANEL_ICON = "mdi:home-heart"
 STORE_VERSION = 5
-STORES = ("people", "calendar", "groceries", "chores", "recipes", "contacts", "settings")
+STORES = ("people", "calendar", "groceries", "chores", "recipes", "settings")
 DEFAULT_SETTINGS = {
     "theme": "auto",
     "permissions": {},
