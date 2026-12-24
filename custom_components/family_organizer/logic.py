@@ -163,7 +163,7 @@ def merge_grocery_item(items: list[dict], candidate: dict, list_type: str = "gro
             and item.get("unit", "") == candidate.get("unit", "")
         )
         if same:
-            item["quantity"] = float(item.get("quantity", 1)) + float(candidate.get("quantity", 1))
+            item["quantity"] = round(float(item.get("quantity", 1)) + float(candidate.get("quantity", 1)), 3)
             item["store"] = candidate.get("store") or item.get("store", "")
             item["assignee_id"] = candidate.get("assignee_id") or item.get("assignee_id")
             return item, True

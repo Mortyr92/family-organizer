@@ -47,7 +47,7 @@ _RESOURCE = vol.In(STORES)
 _COLLECTIONS = {
     "people": {"items"},
     "calendar": {"items", "sources", "categories"},
-    "groceries": {"items", "lists", "meal_slots", "meal_plans"},
+    "groceries": {"items", "lists", "meal_slots", "meal_plans", "staples"},
     "chores": {"items", "completions", "point_adjustments", "rewards"},
     "recipes": {"items", "categories"},
     "settings": {"items"},
@@ -462,6 +462,14 @@ async def _mutate(hass, connection, msg, operation):
                         picture = _ha_user_pictures(hass).get(user_id)
                         if picture:
                             patch["profile_picture"] = picture
+            if collection == "meal_slots" and any(
+                key in patch and patch[key] != item.get(key) for key in ("recipe_id", "servings")
+            ):
+                # Its ingredients changed, so they are not on the list yet.
+                patch["on_list"] = None
+            if resource == "groceries" and collection == "items" and patch.get("aisle"):
+                name = str(patch.get("name", item.get("name", ""))).strip().casefold()
+                manager["groceries"].data.setdefault("aisle_memory", {})[name] = str(patch["aisle"])[:40]
             if resource == "recipes" and collection == "categories" and "parent_id" in patch:
                 parent_id = patch["parent_id"]
                 seen = {item["id"]}
@@ -641,6 +649,84 @@ async def ws_recipe_to_groceries(hass, connection, msg):
         "resource": "groceries", "collection": "items", "operation": "recipe_add"
     })
     connection.send_result(msg["id"], added)
+
+
+def _shopping_list(manager, list_id: str) -> dict | None:
+    return next((
+        value for value in manager["groceries"].data.get("lists", [])
+        if value.get("id") == list_id and value.get("list_type", "groceries") != "todo"
+    ), None)
+
+
+async def _groceries_added(hass, manager) -> None:
+    await manager["groceries"].async_save()
+    hass.bus.async_fire(EVENT_UPDATED, {"resource": "groceries", "collection": "items", "operation": "recipe_add"})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/meals_to_groceries",
+    vol.Required("meal_ids"): [str],
+    vol.Required("list_id"): str,
+})
+@websocket_api.async_response
+async def ws_meals_to_groceries(hass, connection, msg):
+    """Put the ingredients of several planned meals on one list."""
+    manager = _manager(hass)
+    user, settings, people = _user(connection), _settings(manager), _people(manager)
+    check_capability(user, "groceries", "manage_groceries", settings, people=people)
+    groceries = manager["groceries"].data
+    if (destination := _shopping_list(manager, msg["list_id"])) is None:
+        connection.send_error(msg["id"], "not_found", "Grocery list not found")
+        return
+    recipes = {value.get("id"): value for value in manager["recipes"].data.get("items", [])}
+    meals = added = 0
+    for meal in groceries.get("meal_slots", []):
+        recipe = recipes.get(meal.get("recipe_id"))
+        if meal.get("id") not in msg["meal_ids"] or recipe is None or not _can_view(user, "recipes", settings, recipe, people):
+            continue
+        for item in recipe_items(
+            recipe, float(meal.get("servings") or recipe.get("servings") or 1), None, destination["id"],
+            (_person(manager, user) or {}).get("id"), settings.get("recipe_unit_system", "metric"),
+        ):
+            item.update(id=uuid4().hex, list_id=destination["id"], store=item.get("store") or destination.get("store", ""))
+            merge_grocery_item(groceries["items"], item)
+            added += 1
+        meal["on_list"] = local_now().date().isoformat()
+        meals += 1
+    await _groceries_added(hass, manager)
+    connection.send_result(msg["id"], {"meals": meals, "ingredients": added})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/staples_to_groceries",
+    vol.Required("staple_ids"): [str],
+    vol.Required("list_id"): str,
+})
+@websocket_api.async_response
+async def ws_staples_to_groceries(hass, connection, msg):
+    """Put the chosen regular groceries on a list, unless they are already on it."""
+    manager = _manager(hass)
+    user, settings, people = _user(connection), _settings(manager), _people(manager)
+    check_capability(user, "groceries", "manage_groceries", settings, people=people)
+    groceries = manager["groceries"].data
+    if (destination := _shopping_list(manager, msg["list_id"])) is None:
+        connection.send_error(msg["id"], "not_found", "Grocery list not found")
+        return
+    open_names = {
+        value.get("name", "").strip().casefold() for value in groceries["items"]
+        if value.get("list_id", "default") == destination["id"] and not value.get("checked")
+    }
+    added = 0
+    for staple in groceries.get("staples", []):
+        if staple.get("id") in msg["staple_ids"] and staple.get("name", "").strip().casefold() not in open_names:
+            groceries["items"].append({
+                "id": uuid4().hex, "name": staple.get("name", ""), "quantity": staple.get("quantity") or 1,
+                "unit": staple.get("unit", ""), "checked": False, "category": "Other", "list_id": destination["id"],
+                "store": destination.get("store", ""), "shared": True, "creator_id": (_person(manager, user) or {}).get("id"),
+            })
+            added += 1
+    await _groceries_added(hass, manager)
+    connection.send_result(msg["id"], {"added": added})
 
 
 @websocket_api.websocket_command({
@@ -1100,5 +1186,6 @@ def async_register(hass):
         ws_complete_chore, ws_uncomplete_chore, ws_adjust_points, ws_buy_reward, ws_subscribe, ws_settings,
         ws_verify_pin, ws_lock_pin, ws_import_recipe, ws_ha_users,
         ws_notify_devices, ws_test_notification, ws_change_occurrence, ws_ha_calendars, ws_ha_event, ws_tags,
+        ws_meals_to_groceries, ws_staples_to_groceries,
     ):
         websocket_api.async_register_command(hass, command)

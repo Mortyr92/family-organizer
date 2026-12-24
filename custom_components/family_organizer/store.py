@@ -54,6 +54,8 @@ def migrate_payload(name: str, version: int, data: Any) -> dict[str, Any]:
         for item in result["items"]:
             item.setdefault("list_id", "default")
             item.setdefault("deadline", None)
+        result.setdefault("staples", [])
+        result.setdefault("aisle_memory", {})
         result.setdefault("meal_plans", [])
         result.setdefault("meal_slots", result["meal_plans"])
     if name == "todos_legacy":
