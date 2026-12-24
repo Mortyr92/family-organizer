@@ -69,7 +69,7 @@ def _person(manager, user):
     return person_for(user, _settings(manager), _people(manager))
 
 
-# Verified PIN sessions per websocket connection; cleared when the connection closes.
+# Verified PIN sessions per websocket connection; cleared by lock_pin or when the connection closes.
 _PIN_SESSIONS: dict[int, str] = {}
 
 
@@ -875,6 +875,14 @@ async def ws_verify_pin(hass, connection, msg):
     })
 
 
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/lock_pin"})
+@callback
+def ws_lock_pin(hass, connection, msg):
+    """End the PIN session, so this connection has its own user's rights again."""
+    _PIN_SESSIONS.pop(id(connection), None)
+    connection.send_result(msg["id"])
+
+
 @websocket_api.websocket_command({
     vol.Required("type"): f"{DOMAIN}/import_recipe",
     vol.Required("url"): vol.All(str, vol.Match(r"^https?://")),
@@ -937,6 +945,6 @@ def async_register(hass):
     for command in (
         ws_list, ws_create, ws_update, ws_delete, ws_clear_checked_groceries, ws_recipe_to_groceries,
         ws_complete_chore, ws_uncomplete_chore, ws_adjust_points, ws_buy_reward, ws_subscribe, ws_settings,
-        ws_verify_pin, ws_import_recipe, ws_ha_users,
+        ws_verify_pin, ws_lock_pin, ws_import_recipe, ws_ha_users,
     ):
         websocket_api.async_register_command(hass, command)

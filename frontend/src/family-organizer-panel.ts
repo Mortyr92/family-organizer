@@ -230,6 +230,7 @@ export class FamilyOrganizerPanel extends LitElement {
     if (scroll && !scroll.dataset.scrolled) { scroll.dataset.scrolled = "1"; scroll.scrollTop = 7 * 60; }
   }
   disconnectedCallback() {
+    this.lockPin();
     this.unsubscribe?.();
     this.unsubscribe = undefined;
     window.removeEventListener("hashchange", this.readRoute);
@@ -240,20 +241,23 @@ export class FamilyOrganizerPanel extends LitElement {
     const route = organizerRoute(location.hash);
     if (route) {
       this.page = route.page; this.showRecipeRoute(route.recipeId);
-      if (route.page === "settings") {
-        this.settingsUnlocked = false;
-        this.pinCapabilites = undefined;
-      }
+      this.lockPin();
       if (route.malformed) this.notice = this.tm("This recipe link is malformed. Showing your cookbook instead.");
     }
   };
   private navigate(page: string, id = "") {
     this.page = page; this.showRecipeRoute(id);
-    if (page === "settings") {
-      this.settingsUnlocked = false;
-      this.pinCapabilites = undefined;
-    }
+    this.lockPin();
     location.hash = `fo/${page}${id ? `/${encodeURIComponent(id)}` : ""}`;
+  }
+  private get pinUnlocked() { return this.settingsUnlocked || this.choresManageUnlocked || this.treasuryManageUnlocked; }
+  /** A parent PIN gives this connection the parent's rights; give them back when the protected part closes. */
+  private lockPin() {
+    const wasUnlocked = this.pinUnlocked;
+    this.settingsUnlocked = this.choresManageUnlocked = this.treasuryManageUnlocked = false;
+    this.pinCapabilites = undefined;
+    // Reload afterwards, because the loaded data was filtered with the parent's rights.
+    if (wasUnlocked && this._hass) void this._hass.callWS({ type: "family_organizer/lock_pin" }).catch(() => {}).then(() => this.load());
   }
   private showRecipeRoute(id: string) {
     this.recipeBook = this.page === "recipes" && id === RECIPE_BOOK_ROUTE;
@@ -347,7 +351,7 @@ export class FamilyOrganizerPanel extends LitElement {
         this.initialized = true;
       }
       this.error = "";
-      if (!this.pinPersonId) this.pinPersonId = this.settingsData.current_user?.person_id || "";
+      if (!this.pinPersonId && !this.pinUnlocked) this.pinPersonId = this.settingsData.current_user?.person_id || "";
       const fallbackTodayPerson = this.pinPersonId || this.me?.id || this.people[0]?.id || "";
       if (!this.people.some((p: Item) => p.id === this.todayPersonId)) this.todayPersonId = fallbackTodayPerson;
       const admins = this.people.filter((p: Item) => ["parent", "parent_admin"].includes(p.role));
@@ -381,6 +385,8 @@ export class FamilyOrganizerPanel extends LitElement {
       const result = await this._hass.callWS<Item>({ type: "family_organizer/verify_pin", person_id: this.settingsPinPersonId, pin });
       this.pinCapabilites = result.capabilities || {};
       this.settingsUnlocked = true;
+      // The page may have been left while the PIN was being checked.
+      if (!this.isConnected || this.page !== "settings") { this.lockPin(); return; }
       localStorage.setItem("family-organizer-settings-person-id", this.settingsPinPersonId);
       this.notice = `${this.x("Welcome")} ${result.name || ""}`.trim();
     } catch (error) { this.error = this.message(error); }
@@ -781,6 +787,8 @@ export class FamilyOrganizerPanel extends LitElement {
       }
       await this._hass.callWS<Item>({ type: "family_organizer/verify_pin", person_id: this.choresPinPersonId, pin });
       this.choresManageUnlocked = true;
+      // The page may have been left while the PIN was being checked.
+      if (!this.isConnected || this.page !== "chores" || !this.choresManageOpen) { this.lockPin(); return; }
       localStorage.setItem("family-organizer-chores-person-id", this.choresPinPersonId);
     } catch (error) { this.error = this.message(error); }
     finally { this.saving = false; }
@@ -1137,7 +1145,7 @@ export class FamilyOrganizerPanel extends LitElement {
   private toggleChoresManage() {
     const next = !this.choresManageOpen;
     this.choresManageOpen = next;
-    if (!next) this.choresManageUnlocked = false;
+    if (!next) this.lockPin();
   }
   private async undoChore(chore: Item, day: string) {
     await this.action(() => this._hass!.callWS({ type: "family_organizer/uncomplete_chore", chore_id: chore.id, day }), this.s("Undone", "Ongedaan gemaakt"));
@@ -1198,7 +1206,7 @@ export class FamilyOrganizerPanel extends LitElement {
   private toggleTreasuryManage() {
     const next = !this.treasuryManageOpen;
     this.treasuryManageOpen = next;
-    if (!next) this.treasuryManageUnlocked = false;
+    if (!next) this.lockPin();
   }
   private async verifyTreasuryPin(event: SubmitEvent) {
     event.preventDefault();
@@ -1216,6 +1224,8 @@ export class FamilyOrganizerPanel extends LitElement {
       }
       await this._hass.callWS<Item>({ type: "family_organizer/verify_pin", person_id: this.choresPinPersonId, pin });
       this.treasuryManageUnlocked = true;
+      // The page may have been left while the PIN was being checked.
+      if (!this.isConnected || this.page !== "treasury" || !this.treasuryManageOpen) { this.lockPin(); return; }
       localStorage.setItem("family-organizer-chores-person-id", this.choresPinPersonId);
     } catch (error) { this.error = this.message(error); }
     finally { this.saving = false; }

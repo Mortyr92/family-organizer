@@ -125,8 +125,14 @@ def points_by_person(
     return totals
 
 
-def leaderboard(chores: list[dict], period: str, today: date | None = None) -> dict[str, int]:
-    """Calculate calendar-week or calendar-month points."""
+def leaderboard(
+    chores: list[dict], period: str, today: date | None = None, completions: list[dict] | None = None
+) -> dict[str, int]:
+    """Calculate the points earned in the calendar week or month.
+
+    The completion history knows who did a chore, also when it rotates. Buying a
+    reward spends points but does not make them less earned.
+    """
     today = today or local_now().date()
     if period == "month":
         start = today.replace(day=1)
@@ -135,7 +141,9 @@ def leaderboard(chores: list[dict], period: str, today: date | None = None) -> d
     else:
         start = today - timedelta(days=today.weekday())
         days = 7
-    return points_by_person(chores, start, days)
+    if completions is not None:
+        completions = [value for value in completions if not value.get("reward_id")]
+    return points_by_person(chores, start, days, completions)
 
 
 def merge_grocery_item(items: list[dict], candidate: dict, list_type: str = "groceries") -> tuple[dict, bool]:

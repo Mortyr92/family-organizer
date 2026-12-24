@@ -2538,7 +2538,7 @@ var dt = [
 			}
 		}, this.readRoute = () => {
 			let e = Ge(location.hash);
-			e && (this.page = e.page, this.showRecipeRoute(e.recipeId), e.page === "settings" && (this.settingsUnlocked = !1, this.pinCapabilites = void 0), e.malformed && (this.notice = this.tm("This recipe link is malformed. Showing your cookbook instead.")));
+			e && (this.page = e.page, this.showRecipeRoute(e.recipeId), this.lockPin(), e.malformed && (this.notice = this.tm("This recipe link is malformed. Showing your cookbook instead.")));
 		};
 	}
 	set hass(e) {
@@ -2553,10 +2553,17 @@ var dt = [
 		e && !e.dataset.scrolled && (e.dataset.scrolled = "1", e.scrollTop = 420);
 	}
 	disconnectedCallback() {
-		this.unsubscribe?.(), this.unsubscribe = void 0, window.removeEventListener("hashchange", this.readRoute), this.bookMedia.removeEventListener("change", this.syncBookLayout), super.disconnectedCallback();
+		this.lockPin(), this.unsubscribe?.(), this.unsubscribe = void 0, window.removeEventListener("hashchange", this.readRoute), this.bookMedia.removeEventListener("change", this.syncBookLayout), super.disconnectedCallback();
 	}
 	navigate(e, t = "") {
-		this.page = e, this.showRecipeRoute(t), e === "settings" && (this.settingsUnlocked = !1, this.pinCapabilites = void 0), location.hash = `fo/${e}${t ? `/${encodeURIComponent(t)}` : ""}`;
+		this.page = e, this.showRecipeRoute(t), this.lockPin(), location.hash = `fo/${e}${t ? `/${encodeURIComponent(t)}` : ""}`;
+	}
+	get pinUnlocked() {
+		return this.settingsUnlocked || this.choresManageUnlocked || this.treasuryManageUnlocked;
+	}
+	lockPin() {
+		let e = this.pinUnlocked;
+		this.settingsUnlocked = this.choresManageUnlocked = this.treasuryManageUnlocked = !1, this.pinCapabilites = void 0, e && this._hass && this._hass.callWS({ type: "family_organizer/lock_pin" }).catch(() => {}).then(() => this.load());
 	}
 	showRecipeRoute(e) {
 		this.recipeBook = this.page === "recipes" && e === "book", this.recipeId = this.recipeBook ? "" : e, this.recipeId || (this.recipeFromBook = !1), this.bookTurn = "";
@@ -2676,7 +2683,7 @@ var dt = [
 			if (e !== this.loadSequence) return;
 			this.data = Object.fromEntries(dt.map((e, n) => [e, t[n]]));
 			let n = this.settingsData;
-			this.listId = Ue(this.data.groceries.lists || [], this.listId, n.default_grocery_list_id, !this.initialized), this.initialized ||= (this.calendarView = this.normalizedCalendarView(n.default_calendar_view || "list", n), this.scorePeriod = n.competition_default || "week", this.theme = localStorage.getItem("family-organizer-theme") || n.theme || "auto", !0), this.error = "", this.pinPersonId ||= this.settingsData.current_user?.person_id || "";
+			this.listId = Ue(this.data.groceries.lists || [], this.listId, n.default_grocery_list_id, !this.initialized), this.initialized ||= (this.calendarView = this.normalizedCalendarView(n.default_calendar_view || "list", n), this.scorePeriod = n.competition_default || "week", this.theme = localStorage.getItem("family-organizer-theme") || n.theme || "auto", !0), this.error = "", !this.pinPersonId && !this.pinUnlocked && (this.pinPersonId = this.settingsData.current_user?.person_id || "");
 			let r = this.pinPersonId || this.me?.id || this.people[0]?.id || "";
 			this.people.some((e) => e.id === this.todayPersonId) || (this.todayPersonId = r);
 			let i = this.people.filter((e) => ["parent", "parent_admin"].includes(e.role));
@@ -2717,7 +2724,11 @@ var dt = [
 				person_id: this.settingsPinPersonId,
 				pin: n
 			});
-			this.pinCapabilites = t.capabilities || {}, this.settingsUnlocked = !0, localStorage.setItem("family-organizer-settings-person-id", this.settingsPinPersonId), this.notice = `${this.x("Welcome")} ${t.name || ""}`.trim();
+			if (this.pinCapabilites = t.capabilities || {}, this.settingsUnlocked = !0, !this.isConnected || this.page !== "settings") {
+				this.lockPin();
+				return;
+			}
+			localStorage.setItem("family-organizer-settings-person-id", this.settingsPinPersonId), this.notice = `${this.x("Welcome")} ${t.name || ""}`.trim();
 		} catch (e) {
 			this.error = this.message(e);
 		} finally {
@@ -3349,11 +3360,15 @@ var dt = [
 				this.error = this.s("Choose a parent or family administrator.", "Kies een ouder of gezinsbeheerder.");
 				return;
 			}
-			await this._hass.callWS({
+			if (await this._hass.callWS({
 				type: "family_organizer/verify_pin",
 				person_id: this.choresPinPersonId,
 				pin: n
-			}), this.choresManageUnlocked = !0, localStorage.setItem("family-organizer-chores-person-id", this.choresPinPersonId);
+			}), this.choresManageUnlocked = !0, !this.isConnected || this.page !== "chores" || !this.choresManageOpen) {
+				this.lockPin();
+				return;
+			}
+			localStorage.setItem("family-organizer-chores-person-id", this.choresPinPersonId);
 		} catch (e) {
 			this.error = this.message(e);
 		} finally {
@@ -3779,7 +3794,7 @@ var dt = [
 	}
 	toggleChoresManage() {
 		let e = !this.choresManageOpen;
-		this.choresManageOpen = e, e || (this.choresManageUnlocked = !1);
+		this.choresManageOpen = e, e || this.lockPin();
 	}
 	async undoChore(e, t) {
 		await this.action(() => this._hass.callWS({
@@ -3834,7 +3849,7 @@ var dt = [
 	}
 	toggleTreasuryManage() {
 		let e = !this.treasuryManageOpen;
-		this.treasuryManageOpen = e, e || (this.treasuryManageUnlocked = !1);
+		this.treasuryManageOpen = e, e || this.lockPin();
 	}
 	async verifyTreasuryPin(e) {
 		if (e.preventDefault(), !this._hass || !this.choresPinPersonId) return;
@@ -3850,11 +3865,15 @@ var dt = [
 				this.error = this.s("Choose a parent or family administrator.", "Kies een ouder of gezinsbeheerder.");
 				return;
 			}
-			await this._hass.callWS({
+			if (await this._hass.callWS({
 				type: "family_organizer/verify_pin",
 				person_id: this.choresPinPersonId,
 				pin: n
-			}), this.treasuryManageUnlocked = !0, localStorage.setItem("family-organizer-chores-person-id", this.choresPinPersonId);
+			}), this.treasuryManageUnlocked = !0, !this.isConnected || this.page !== "treasury" || !this.treasuryManageOpen) {
+				this.lockPin();
+				return;
+			}
+			localStorage.setItem("family-organizer-chores-person-id", this.choresPinPersonId);
 		} catch (e) {
 			this.error = this.message(e);
 		} finally {

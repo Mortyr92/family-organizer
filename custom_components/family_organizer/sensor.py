@@ -38,18 +38,17 @@ class ChorePointsSensor(SensorEntity):
     def __init__(self, stores):
         self.stores = stores
 
+    def _points(self, period):
+        data = self.stores["chores"].data
+        return leaderboard(data["items"], period, local_now().date(), data.get("completions", []))
+
     @property
     def native_value(self):
-        return sum(leaderboard(self.stores["chores"].data["items"], "week", local_now().date()).values())
+        return sum(self._points("week").values())
 
     @property
     def extra_state_attributes(self):
-        chores = self.stores["chores"].data["items"]
-        return {
-            "period": "week",
-            "people": leaderboard(chores, "week", local_now().date()),
-            "month": leaderboard(chores, "month", local_now().date()),
-        }
+        return {"period": "week", "people": self._points("week"), "month": self._points("month")}
 
 
 class TodayAgendaSensor(SensorEntity):

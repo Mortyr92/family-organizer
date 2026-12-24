@@ -4,6 +4,7 @@ from datetime import timedelta
 import pytest
 from homeassistant.core import Context, callback
 from homeassistant.exceptions import ServiceValidationError, Unauthorized
+from homeassistant.helpers.entity_component import async_update_entity
 from homeassistant.util import dt as dt_util
 
 DOMAIN = "family_organizer"
@@ -116,3 +117,29 @@ async def test_sync_keeps_family_details(hass, entry, stores, monkeypatch):
     await coordinator._async_update_data()
     (event,) = stores["calendar"].data["items"]
     assert (event["person_ids"], event["reminder_minutes"], event["category"]) == (["kid"], 60, "other")
+
+
+async def test_parent_rights_end_after_locking(admin, child):
+    await admin.call("update", resource="people", item_id="ma", item={"pin": "4821"})
+
+    async def add_chore():
+        return await child.call("create", resource="chores", item={"title": "X"})
+
+    assert (await add_chore())["error"]["code"] == "unauthorized"
+    assert (await child.call("verify_pin", person_id="ma", pin="4821"))["success"]
+    assert (await add_chore())["success"]
+    assert (await child.call("list", resource="settings"))["result"]["current_user"]["person_id"] == "ma"
+    assert (await child.call("lock_pin"))["success"]
+    assert (await add_chore())["error"]["code"] == "unauthorized"
+    assert (await child.call("list", resource="settings"))["result"]["current_user"]["person_id"] == "kid"
+
+
+async def test_points_sensor_credits_who_did_a_rotating_chore(hass, stores, child_user):
+    stores["chores"].data["items"].append({
+        "id": "c", "title": "Dishes", "points": 5, "assignee_ids": ["kid", "sis"], "rotate": True,
+        "rotation_index": 0, "schedule": "daily", "created": "2026-01-01",
+    })
+    await hass.services.async_call(DOMAIN, "complete_chore", {"chore_id": "c"}, blocking=True, context=Context())
+    await async_update_entity(hass, "sensor.family_chore_points")
+    state = hass.states.get("sensor.family_chore_points")
+    assert (state.state, state.attributes["people"], state.attributes["month"]) == ("5", {"kid": 5}, {"kid": 5})
