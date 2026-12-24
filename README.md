@@ -9,9 +9,9 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
 - Today dashboard: agenda, upcoming events, meals, shopping, to-dos, chores,
   latest journal moment and upcoming birthday callouts in one view
 - Month/week/day calendar, RFC 5545 recurrence, and timezone-aware ICS/CalDAV sync
-- Event reminders with per-event lead times, delivered through any `notify`
-  service (companion app) or persistent notifications, plus an optional daily
-  agenda digest and a `family_organizer_reminder` event for automations
+- Push notifications per event and chore, sent to the device of the people involved
+  and/or a family device, plus an optional daily agenda and a
+  `family_organizer_reminder` event for automations
 - Calendar export as `.ics` from the toolbar or the authenticated
   `/api/family_organizer/calendar.ics` subscription endpoint
 - Recipe import from any web page that publishes schema.org recipe data
@@ -101,8 +101,7 @@ Home Assistant configuration directory, restart, and add the integration.
 **No uninstall, reconfiguration, or data reset is required.** The integration
 domain, config entries, entities, storage keys and storage version remain
 unchanged. Existing people, lists, events, recipes, chores, permissions and
-auto/light/dark settings are retained. Reminders default to a 15-minute lead using persistent
-notifications until you pick a notify service in Settings.
+auto/light/dark settings are retained. An earlier notify service becomes the family device.
 
 1. Create a Home Assistant backup including configuration and `.storage`.
 2. Once the owner publishes **v0.6.3**, open
@@ -145,13 +144,18 @@ the Home Assistant config entry and are never returned over websocket.
 Dashboard settings cover day-overview side/collapse, week start, 12/24-hour
 time, default calendar view and grocery list, meal-slot names, managed stores,
 week/month competition default, language, people, exact roles, and all granular
-capability overrides. Reminder preferences set whether reminders are sent, the
-default lead time, the `notify` service to use (for example `mobile_app_phone`;
-empty means persistent notifications) and an optional daily agenda time.
+capability overrides.
 
 ### Reminders, export and sensors
 
-- Each event's **Reminder** picker overrides the family default or disables it.
+- Install the Home Assistant app on each phone or tablet, sign in and allow
+  notifications. Then choose a device per person and the family device in
+  **Settings > Notifications** and press **Test**.
+- Tick **Send a notification** in an event or chore, and choose when and to whom.
+  All-day events use a day and a time; chores use a time on the days they are planned.
+- Without a person or device, a notification goes to the family device. If no device
+  can be reached, it is shown in Home Assistant. Private items are not sent to the
+  family device unless you choose it.
 - Reminders fire `family_organizer_reminder` on the event bus with the event
   title, start, location and people, so automations can announce them.
 - **Export .ics** on the calendar downloads the shared calendar; calendar apps

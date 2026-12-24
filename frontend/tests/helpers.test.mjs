@@ -1,7 +1,7 @@
 // @ts-nocheck
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calendarDates, calendarPayload, choreDue, choreStatus, DEFAULT_DAYPARTS, duplicateEvent, eventLayout, eventsOnDay, fraction, iso, latestRecipes, localeName, mergeIngredients, moveDate, nextBirthday, occurrences, organizerRoute, parseIngredients, presetCapability, recipeChapters, RECIPE_BOOK_ROUTE, resolveGroceryList, serializeIngredients, shift, unsupportedRecurrence, weekStartIndex } from "../src/helpers.ts";
+import { calendarDates, calendarPayload, choreDue, choreNotifyTime, choreStatus, DEFAULT_DAYPARTS, duplicateEvent, eventLayout, eventsOnDay, fraction, iso, latestRecipes, localeName, mergeIngredients, moveDate, nextBirthday, occurrences, organizerRoute, parseIngredients, presetCapability, recipeChapters, reminderLead, RECIPE_BOOK_ROUTE, resolveGroceryList, serializeIngredients, shift, unsupportedRecurrence, weekStartIndex } from "../src/helpers.ts";
 
 test("month navigation clamps at month end and handles leap years", () => {
   assert.equal(moveDate("2024-01-31", "month", 1), "2024-02-29");
@@ -247,4 +247,14 @@ test("nextBirthday counts down and computes the age being turned", () => {
 test("the category of an event is saved and copied", () => {
   assert.equal(calendarPayload({ title: "Swim", category: "sport" }).category, "sport");
   assert.equal(duplicateEvent({ title: "Swim", category: "sport" }).category, "sport");
+});
+test("notification lead and chore time include older data", () => {
+  assert.equal(reminderLead({ reminder_minutes: null }, 15), 15);
+  assert.equal(reminderLead({ reminder_minutes: null, all_day: true }, 15), undefined);
+  assert.equal(reminderLead({ reminder_minutes: 0, all_day: true }, -1), 0);
+  assert.equal(reminderLead({ reminder_minutes: -1 }, 15), undefined);
+  assert.equal(choreNotifyTime({}), "09:00");
+  assert.equal(choreNotifyTime({ alarm_enabled: true, due_time: "18:00", alarm_minutes: 45 }), "17:15");
+  assert.equal(choreNotifyTime({ alarm_enabled: true, alarm_time: "16:00", due_time: "18:00" }), "16:00");
+  assert.equal(calendarPayload({ reminder_time: "20:00", notify_to: "family" }).notify_to, "family");
 });

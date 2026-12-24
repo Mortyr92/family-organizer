@@ -31,8 +31,9 @@ core = types.ModuleType("homeassistant.core")
 core.HomeAssistant = object
 core.callback = lambda func: func
 event_helpers = types.ModuleType("homeassistant.helpers.event")
-event_helpers.async_track_time_interval = lambda *args, **kwargs: (lambda: None)
+event_helpers.async_track_time_change = lambda *args, **kwargs: (lambda: None)
 util = types.ModuleType("homeassistant.util")
+util.slugify = lambda value: value.lower().replace(" ", "_")
 util.dt = types.ModuleType("homeassistant.util.dt")
 util.dt.DEFAULT_TIME_ZONE = ZoneInfo("Europe/Amsterdam")
 sys.modules.setdefault("homeassistant.util", util)

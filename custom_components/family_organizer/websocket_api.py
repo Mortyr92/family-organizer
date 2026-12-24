@@ -28,6 +28,7 @@ from .recipe_images import (
     save_image,
     unused_images,
 )
+from .notifications import async_send, notify_devices, texts
 from .pin_guard import PinGuard
 from .timeutil import local_day, local_now
 from .permissions import (
@@ -199,21 +200,16 @@ def _validate_settings(values: dict) -> dict:
             result["sync_interval"]
         )
     if "default_reminder_minutes" in result:
-        result["default_reminder_minutes"] = vol.All(vol.Coerce(int), vol.Range(min=0, max=10080))(
+        result["default_reminder_minutes"] = vol.All(vol.Coerce(int), vol.Range(min=-1, max=10080))(
             result["default_reminder_minutes"]
         )
     if "reminders_enabled" in result:
         result["reminders_enabled"] = bool(result["reminders_enabled"])
-    if "notify_service" in result:
-        service = str(result["notify_service"] or "").strip()
-        if service and not vol.Match(r"^(notify\.)?[a-z0-9_]+$")(service):
-            raise vol.Invalid("Invalid notify service")
-        result["notify_service"] = service.removeprefix("notify.")
-    if "notification_mode" in result:
-        if result["notification_mode"] not in ("persistent", "notify"):
-            raise vol.Invalid("Invalid notification_mode")
-    if "notify_assigned_people" in result:
-        result["notify_assigned_people"] = bool(result["notify_assigned_people"])
+    if "family_notify_services" in result:
+        result["family_notify_services"] = list(dict.fromkeys(
+            vol.Match(r"^(notify\.)?[a-z0-9_]+$")(str(value).strip()).removeprefix("notify.")
+            for value in result["family_notify_services"] or []
+        ))
     if "chore_overdue_notify_enabled" in result:
         result["chore_overdue_notify_enabled"] = bool(result["chore_overdue_notify_enabled"])
     if "chore_overdue_extra_service" in result:
@@ -913,6 +909,33 @@ async def ws_import_recipe(hass, connection, msg):
     connection.send_result(msg["id"], recipe)
 
 
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/notify_devices"})
+@callback
+def ws_notify_devices(hass, connection, msg):
+    """List the devices that can be chosen for notifications."""
+    manager = _manager(hass)
+    check_capability(
+        _user(connection), "settings", "manage_settings", _settings(manager), people=_people(manager),
+    )
+    connection.send_result(msg["id"], notify_devices(hass))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/test_notification", vol.Required("service"): str,
+})
+@websocket_api.async_response
+async def ws_test_notification(hass, connection, msg):
+    manager = _manager(hass)
+    settings = _settings(manager)
+    check_capability(
+        _user(connection), "settings", "manage_settings", settings, people=_people(manager),
+    )
+    if await async_send(hass, msg["service"], "Family Organizer", texts(settings)["test"], f"{DOMAIN}_test"):
+        connection.send_result(msg["id"])
+    else:
+        connection.send_error(msg["id"], "not_sent", "The notification could not be sent to this device")
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ha_users"})
 @websocket_api.async_response
 async def ws_ha_users(hass, connection, msg):
@@ -946,5 +969,6 @@ def async_register(hass):
         ws_list, ws_create, ws_update, ws_delete, ws_clear_checked_groceries, ws_recipe_to_groceries,
         ws_complete_chore, ws_uncomplete_chore, ws_adjust_points, ws_buy_reward, ws_subscribe, ws_settings,
         ws_verify_pin, ws_lock_pin, ws_import_recipe, ws_ha_users,
+        ws_notify_devices, ws_test_notification,
     ):
         websocket_api.async_register_command(hass, command)

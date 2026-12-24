@@ -76,11 +76,11 @@ export function presetCapability(role: string, capability: string) {
     || (role === "child" && ["manage_calendar_own", "manage_groceries", "manage_todos", "manage_meal_plan", "complete_own_chores", "manage_recipes", "manage_journal"].includes(capability));
 }
 export function calendarPayload(item: Item) {
-  const fields = ["title", "start", "end", "all_day", "person_ids", "description", "location", "recurrence", "exdates", "source_id", "external_id", "shared", "reminder_minutes", "category"];
+  const fields = ["title", "start", "end", "all_day", "person_ids", "description", "location", "recurrence", "exdates", "source_id", "external_id", "shared", "reminder_minutes", "reminder_time", "notify_to", "category"];
   return Object.fromEntries(fields.filter(field => item[field] !== undefined).map(field => [field, item[field]]));
 }
 export function duplicateEvent(event: Item) {
-  const fields = ["all_day", "person_ids", "description", "location", "recurrence", "shared", "category"];
+  const fields = ["all_day", "person_ids", "description", "location", "recurrence", "shared", "category", "reminder_minutes", "reminder_time", "notify_to"];
   return {
     ...Object.fromEntries(fields.filter(field => event[field] !== undefined).map(field => [field, event[field]])),
     title: `${event.title} (copy)`,
@@ -215,6 +215,21 @@ export function unsupportedRecurrence(value?: string | null) {
   })) return true;
   // Year-wide BYDAY/BYMONTHDAY expansion is deliberately not approximated as the start month.
   return rule.FREQ === "YEARLY" && !!(rule.BYDAY || rule.BYMONTHDAY) && !rule.BYMONTH;
+}
+/** Lead time of an event's notification in minutes (whole days for all-day events), or undefined when it is off. */
+export function reminderLead(event: Item, defaultMinutes = 15): number | undefined {
+  const own = event.reminder_minutes;
+  const minutes = own === null || own === undefined || own === "" ? (event.all_day ? -1 : defaultMinutes) : Number(own);
+  return minutes >= 0 ? minutes : undefined;
+}
+/** Time of day (HH:MM) of a chore's notification. Older chores stored minutes before the deadline. */
+export function choreNotifyTime(chore: Item, dayparts: Item = DEFAULT_DAYPARTS) {
+  if (chore.alarm_time) return String(chore.alarm_time);
+  const deadline = chore.due_time || dayparts[chore.daypart]?.end;
+  if (!chore.alarm_enabled || !deadline) return "09:00";
+  const [hours, minutes] = String(deadline).split(":").map(Number);
+  const total = Math.max(0, hours * 60 + minutes - Math.max(1, Number(chore.alarm_minutes) || 30));
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 /** Expand common RFC 5545 day-based rules; original IDs remain the series CRUD target. */
 export function occurrences(events: Item[], from: string, to: string): Item[] {

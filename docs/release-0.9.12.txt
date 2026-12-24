@@ -1,3 +1,6 @@
+- New: push notifications. Choose a device per person and a family device in Settings > Notifications, with a test button. Turn on a notification in an event or chore, and choose the time and whether it goes to the people, the family device or both. All-day events can have a notification too.
+- Change: new events have no notification until you turn it on. Existing and imported events keep the default (15 minutes before, or your own setting); you can turn that off under More options. The earlier notify service becomes the family device.
+- Change: notifications follow the chosen language (Dutch or English) and open the organizer when tapped. If a person has a device, a notification no longer also appears in Home Assistant itself.
 - Fix: event and list times are read in Home Assistant's own time zone. Reminders, the daily agenda, the calendar entity and the .ics export were one hour late in winter and two hours in summer. Existing events are corrected automatically.
 - Fix: repeating events from a synced calendar keep their time when daylight saving time starts or ends, after the next sync.
 - Fix: all-day events no longer show up in the agenda of the day after.

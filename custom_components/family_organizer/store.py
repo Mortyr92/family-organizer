@@ -76,6 +76,10 @@ def migrate_payload(name: str, version: int, data: Any) -> dict[str, Any]:
             recipe.setdefault("tags", [])
             recipe.setdefault("steps", recipe.get("instructions", []))
     if name == "settings":
+        if "family_notify_services" not in result:
+            # Until 0.9.12 one service received every notification.
+            service = result.get("notify_service") if result.get("notification_mode") == "notify" else None
+            result["family_notify_services"] = [service] if service else []
         result = {**DEFAULT_SETTINGS, **result}
         result.setdefault("items", [])
     return result
