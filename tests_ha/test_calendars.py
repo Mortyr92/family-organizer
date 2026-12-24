@@ -60,7 +60,13 @@ async def test_create_change_and_delete_in_a_home_assistant_calendar(hass, admin
     assert result["success"], result
     (event,) = await events(admin)
     assert (event["title"], event["person_ids"], event["reminder_minutes"]) == ("Orthodontist", [], 60)
-    assert (await admin.call("ha_event", action="delete", event_id=event["id"]))["success"]
+    # A single event can become a series.
+    assert (await admin.call("ha_event", action="update", event_id=event["id"], item={**event, "recurrence": "FREQ=DAILY;COUNT=2"}))["success"]
+    series = await events(admin)
+    assert len(series) == 2
+    assert (await admin.call("ha_event", action="delete", event_id=series[1]["id"], scope="one"))["success"]
+    (event,) = await events(admin)
+    assert (await admin.call("ha_event", action="delete", event_id=event["id"], scope="all"))["success"]
     assert await events(admin) == []
     assert stores["calendar"].data["ha_details"] == {}
 

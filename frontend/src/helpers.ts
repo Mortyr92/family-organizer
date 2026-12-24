@@ -103,10 +103,12 @@ export function nextBirthday(birthday: string | undefined | null, today: string)
   return { date: next, days, age: year ? Number(next.slice(0, 4)) - Number(year) : undefined };
 }
 export function organizerRoute(hash: string) {
-  const match = hash.match(/^#fo\/(today|calendar|groceries|todos|chores|recipes|journal|birthdays|settings)(?:\/(.+))?$/);
+  const match = hash.match(/^#fo\/(today|calendar|lists|chores|recipes|treasury|birthdays|settings|groceries|todos)(?:\/(.+))?$/);
   if (!match) return undefined;
-  try { return { page: match[1], recipeId: match[1] === "recipes" ? decodeURIComponent(match[2] || "") : "", malformed: false }; }
-  catch { return { page: match[1], recipeId: "", malformed: true }; }
+  // Links from before the lists were combined.
+  const page = ["groceries", "todos"].includes(match[1]) ? "lists" : match[1];
+  try { return { page, recipeId: match[1] === "recipes" ? decodeURIComponent(match[2] || "") : "", malformed: false }; }
+  catch { return { page, recipeId: "", malformed: true }; }
 }
 /** Reserved recipe route (`#fo/recipes/book`) that opens the recipe book instead of a recipe. */
 export const RECIPE_BOOK_ROUTE = "book";
@@ -161,6 +163,24 @@ export function choreDue(chore: Item, day: string, paused = false) {
   const interval = Math.max(1, Number(chore.interval_days || String(chore.schedule).split(":")[1]) || 1);
   const elapsed = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(dayDate(created).getFullYear(), dayDate(created).getMonth(), dayDate(created).getDate())) / 86400000);
   return elapsed % interval === 0;
+}
+
+export function assigneeIds(chore: Item): string[] { return chore.assignee_ids || (chore.assignee_id ? [chore.assignee_id] : []); }
+/** Whose turn it is, or "" when that is not one person. */
+export function activeAssignee(chore: Item): string {
+  const ids = assigneeIds(chore);
+  if (chore.is_free || !ids.length) return "";
+  if (chore.rotate) return ids[(Number(chore.rotation_index) || 0) % ids.length];
+  return ids.length === 1 ? ids[0] : "";
+}
+export function choreForPerson(chore: Item, personId: string) {
+  if (chore.is_free) return false;
+  return chore.rotate ? activeAssignee(chore) === personId : assigneeIds(chore).includes(personId);
+}
+/** The completion of this day; a continuous chore is available again after 20 seconds. */
+export function choreCompletion(chore: Item, day: string, completions: Item[]) {
+  const done = completions.filter(value => value.chore_id === chore.id && !value.adjustment && iso(new Date(value.completed_at)) === day);
+  return chore.continuous ? done.find(value => Date.now() - new Date(value.completed_at).getTime() < 20000) : done[0];
 }
 
 export const DEFAULT_DAYPARTS: Item = {

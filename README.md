@@ -14,6 +14,11 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
   `family_organizer_reminder` event for automations
 - Calendar export as `.ics` from the toolbar or the authenticated
   `/api/family_organizer/calendar.ics` subscription endpoint
+- Calendars of other Home Assistant integrations (Google, CalDAV, Local Calendar, waste
+  collection) in the family calendar, editable as far as they allow it
+- Notification buttons to check off a chore or be reminded later
+- Chores from automations (`add_chore`) and NFC tags that check off a chore
+- Dashboard cards for the calendar, meals and chores of everyone or one person
 - Recipe import from any web page that publishes schema.org recipe data
 - Recipe images downloaded once and stored locally in Home Assistant
   (`<config>/family_organizer/recipe_images/`, included in backups)
@@ -146,6 +151,13 @@ time, default calendar view and grocery list, meal-slot names, managed stores,
 week/month competition default, language, people, exact roles, and all granular
 capability overrides.
 
+### Home Assistant calendars
+
+Choose calendars in **Settings > Choose calendars**. Events from 62 days back to 400 days
+ahead are read every 15 minutes and when the calendar changes. What you can edit depends
+on the integration: Local Calendar allows everything, Google adding and deleting, CalDAV
+only adding. The text and time of a whole series are changed in the calendar itself.
+
 ### Reminders, export and sensors
 
 - Install the Home Assistant app on each phone or tablet, sign in and allow
@@ -156,6 +168,9 @@ capability overrides.
 - Without a person or device, a notification goes to the family device. If no device
   can be reached, it is shown in Home Assistant. Private items are not sent to the
   family device unless you choose it.
+- Buttons work only while the phone can reach Home Assistant. They stop working at midnight
+  or when the chore is done. If a chore belongs to several people, the button on a family
+  device opens the organizer, so you can choose who did it.
 - Reminders fire `family_organizer_reminder` on the event bus with the event
   title, start, location and people, so automations can announce them.
 - **Export .ics** on the calendar downloads the shared calendar; calendar apps
@@ -190,12 +205,41 @@ assigned-chore operations enforce the linked person ID.
 - `family_organizer.add_grocery_item`: name, quantity/unit, notes, list, store, and assignee
 - `family_organizer.add_grocery`: legacy alias
 - `family_organizer.add_event`: title, start/end, all-day flag, people, and details
-- `family_organizer.complete_chore`: chore ID and optionally the person ID that gets the points
+- `family_organizer.complete_chore`: title or ID of the chore, and optionally the name or ID
+  of the person that gets the points
+- `family_organizer.add_chore`: adds a one-time chore and notifies the person; while the
+  same chore is still open, no second one is added
 - `family_organizer.sync_calendar`: request an immediate sync
 
 Service calls made by a user enforce the same permissions as the panel. Automations
 that run without a user (a time or state trigger) are allowed to use every service.
 Times without an offset are read in Home Assistant's own time zone.
+
+Example: a chore when the washing machine is done.
+
+```yaml
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.washing_machine_power
+    below: 5
+    for: "00:03:00"
+actions:
+  - action: family_organizer.add_chore
+    data:
+      title: Hang up the laundry
+      person: Alex
+      description: The washing machine is done
+```
+
+## Dashboard cards
+
+Add them from the card picker, or in YAML. `person` (ID) and `days` are optional; the
+visual editor lists the family members.
+
+```yaml
+type: custom:family-organizer-chores   # or family-organizer-today, family-organizer-meals
+person: 1a2b3c
+```
 
 ## Development
 

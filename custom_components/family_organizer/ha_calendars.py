@@ -279,7 +279,9 @@ class HaCalendars:
         changed = any(
             (item.get(field) or "") != (current.get(field) or "")
             for field in CALENDAR_FIELDS if field not in ("start", "end")
-        ) or any(parse_datetime(item[field]) != parse_datetime(current[field]) for field in ("start", "end"))
+        ) or any(parse_datetime(item[field]) != parse_datetime(current[field]) for field in ("start", "end")) or bool(
+            item.get("recurrence") and not current["series"]
+        )
         if changed:
             if not current["can_update"]:
                 raise CalendarError("read_only", "This calendar does not allow that change")

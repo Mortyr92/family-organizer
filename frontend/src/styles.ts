@@ -578,6 +578,10 @@ export const panelStyles = css`
   .notify-box { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
   .notify-box>.full { grid-column:1 / -1; }
   .form-fields details>summary { cursor:pointer; font-weight:600; padding:6px 0; }
+  .aisle { margin:12px 0 0; font-size:11px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .meal-choices { display:grid; gap:12px; }
+  .idle-choice { display:grid; gap:6px; margin-top:16px; }
+  .device-row .check { flex:1; }
   .device-row { grid-column:1 / -1; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
   .device-row strong { flex:1 1 110px; min-width:0; }
   .device-row select { flex:2 1 190px; min-width:0; }
