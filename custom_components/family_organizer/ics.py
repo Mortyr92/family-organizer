@@ -44,6 +44,9 @@ def build_ics(items: list[dict[str, Any]], people: list[dict[str, Any]] | None =
         for exdate in item.get("exdates") or []:
             try:
                 excluded = parse_datetime(exdate)
+                if len(exdate) == 10:
+                    # A whole day; name the occurrence on that day.
+                    excluded = datetime.combine(excluded.date(), start.time(), tzinfo=start.tzinfo)
                 event.add("EXDATE", excluded.date() if item.get("all_day") else excluded.astimezone(start.tzinfo))
             except ValueError:
                 continue

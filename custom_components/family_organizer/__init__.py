@@ -19,6 +19,7 @@ from .permissions import capabilities_for, check_capability, person_for
 from .logic import merge_grocery_item
 from .storage import StoreManager
 from .caldav_sync import CalendarSyncCoordinator
+from .ha_calendars import HaCalendars
 from .http import CalendarExportView, RecipeImageView
 from .recipe_images import RecipeImageError, delete_image, image_directory, is_remote
 from .reminders import ReminderScheduler
@@ -50,11 +51,13 @@ async def async_setup_entry(hass, entry):
         hass.http.register_view(CalendarExportView(stores))
         hass.http.register_view(RecipeImageView(hass))
         domain_data["reminders"] = ReminderScheduler(hass, stores)
+        stores.ha_calendars = HaCalendars(hass, stores)
         hass.async_create_background_task(
             _async_localize_recipe_images(hass, stores), f"{DOMAIN}_recipe_images"
         )
     await _async_register_panel(hass)
     domain_data["reminders"].async_start()
+    domain_data["stores"].ha_calendars.async_start()
     coordinator = CalendarSyncCoordinator(hass, entry, domain_data["stores"])
     domain_data.setdefault("coordinators", {})[entry.entry_id] = coordinator
     entry.async_on_unload(coordinator.async_add_listener(lambda: None))
@@ -109,6 +112,7 @@ async def async_unload_entry(hass, entry):
     coordinators.pop(entry.entry_id, None)
     if not coordinators and (reminders := domain_data.get("reminders")):
         reminders.async_stop()
+        domain_data["stores"].ha_calendars.async_stop()
     return result
 
 
@@ -219,6 +223,7 @@ def _register_services(hass, stores):
         await service_user(call, "calendar", "manage_calendar_sync")
         for coordinator in hass.data[DOMAIN].get("coordinators", {}).values():
             await coordinator.async_request_refresh()
+        await stores.ha_calendars.async_refresh()
 
     async def add_event(call: ServiceCall):
         person_ids = list(call.data.get("person_ids", []))

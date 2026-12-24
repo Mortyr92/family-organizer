@@ -59,7 +59,7 @@ def due_reminders(items: list[dict], now: datetime, default_minutes: int, lookah
             horizon = now + lookahead + timedelta(minutes=minutes, days=1)
             for occurrence in occurrences_between([item], now, horizon):
                 start = occurrence["occurrence_start"]
-                if occurrence.get("all_day"):
+                if occurrence.get("all_day") or occurrence.get("reminder_time"):
                     at = time.fromisoformat(occurrence.get("reminder_time") or ALL_DAY_TIME)
                     remind_at = datetime.combine(day_before(start.date(), minutes), at, tzinfo=start.tzinfo)
                 else:
@@ -149,7 +149,7 @@ class ReminderScheduler:
         start, period = self._window(now)
         if period <= timedelta(0) or not settings.get("reminders_enabled", True):
             return
-        items = self.stores["calendar"].data.get("items", [])
+        items = self.stores.events
         default = settings.get("default_reminder_minutes", 15)
         for reminder in due_reminders(items, start, 15 if default in (None, "") else int(default), period):
             key = f"{reminder.get('id')}|{reminder['occurrence_start'].isoformat()}|{reminder['reminder_minutes']}"

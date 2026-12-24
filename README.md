@@ -204,7 +204,7 @@ python -m pip install caldav==3.3.0a1 icalendar==6.3.1 pytest==9.1.1
 pytest -q
 # Tests inside a real Home Assistant, in a separate environment (Python 3.13):
 python -m venv .venv
-.venv/bin/pip install caldav==3.3.0a1 icalendar==6.3.1 pytest-homeassistant-custom-component==0.13.316
+.venv/bin/pip install caldav==3.3.0a1 icalendar==6.3.1 ical==13.2.0 pytest-homeassistant-custom-component==0.13.316
 .venv/bin/python -m pytest -q -c tests_ha/pytest.ini tests_ha
 cd frontend
 npm ci

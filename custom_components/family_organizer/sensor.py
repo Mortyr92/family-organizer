@@ -73,7 +73,7 @@ class TodayAgendaSensor(SensorEntity):
     def _today(self):
         now = local_now()
         start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-        return occurrences_between(self.stores["calendar"].data.get("items", []), start, start + timedelta(days=1))
+        return occurrences_between(self.stores.events, start, start + timedelta(days=1))
 
     @property
     def native_value(self):

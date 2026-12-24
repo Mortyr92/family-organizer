@@ -115,6 +115,7 @@ class StoreManager:
     def __init__(self, hass) -> None:
         self.hass = hass
         self.stores = {name: FamilyStore(hass, name) for name in STORES}
+        self.ha_calendars = None
 
     async def async_load(self) -> None:
         for store in self.stores.values():
@@ -157,6 +158,12 @@ class StoreManager:
         groceries[migrated_marker] = True
         await self.stores["groceries"].async_save()
         await legacy_todos.async_remove()
+
+    @property
+    def events(self) -> list[dict]:
+        """Return the stored events and those of the chosen Home Assistant calendars."""
+        items = self.stores["calendar"].data.get("items", [])
+        return [*items, *self.ha_calendars.items] if self.ha_calendars else items
 
     def __getitem__(self, name: str) -> FamilyStore:
         return self.stores[name]

@@ -116,3 +116,11 @@ def test_sync_keeps_family_details_but_takes_calendar_changes():
         assert (event["person_ids"], event["category"], event["reminder_minutes"], event["shared"]) == (["kid"], "sport", 60, False)
     assert fresh[0]["title"] == "Swim"
     assert fresh[2]["person_ids"] == [] and "category" not in fresh[2]
+
+
+def test_export_of_a_removed_day():
+    items = [{"id": "s", "title": "Swim", "start": "2027-01-06T19:00:00", "end": "2027-01-06T20:00:00",
+              "recurrence": "FREQ=WEEKLY", "exdates": ["2027-07-14"]}]
+    exported = parse_ics(build_ics(items).decode())
+    assert times(items, "2027-07-14") == times(exported, "2027-07-14") == []
+    assert times(items, "2027-07-21") == times(exported, "2027-07-21") == ["19:00"]

@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from dateutil.rrule import rrulestr
 
-from .timeutil import parse_datetime
+from .timeutil import event_times, parse_datetime
 
 
 def _rewrite_until_to_utc(rule: str, start: datetime) -> str:
@@ -71,3 +71,17 @@ def expand_occurrences(
         value for value in values
         if value not in excluded and value.date().isoformat() not in excluded_days
     ]
+
+
+def exclude_occurrence(item: dict, start: str) -> None:
+    """Remove one occurrence from a repeating event.
+
+    The whole day is excluded, so it stays removed when the time of the series changes.
+    """
+    first, _ = event_times(item)
+    wanted = parse_datetime(start).astimezone(first.tzinfo)
+    if not item.get("recurrence") or wanted not in expand_occurrences(
+        first, item["recurrence"], wanted, item.get("exdates")
+    ):
+        raise ValueError("Occurrence not found")
+    item["exdates"] = [*(item.get("exdates") or []), wanted.date().isoformat()]

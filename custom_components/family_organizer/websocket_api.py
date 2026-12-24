@@ -17,7 +17,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .chore_actions import ChoreError, complete_chore
 from .const import DOMAIN, EVENT_UPDATED, SETTING_KEYS, STORES
+from .ha_calendars import CALENDAR_NOTIFICATIONS, CalendarError, details_from
 from .logic import merge_grocery_item, recipe_items
+from .recurrence import exclude_occurrence
 from .recipe_import import recipe_from_html
 from .recipe_images import (
     RecipeImageError,
@@ -205,6 +207,16 @@ def _validate_settings(values: dict) -> dict:
         )
     if "reminders_enabled" in result:
         result["reminders_enabled"] = bool(result["reminders_enabled"])
+    if "ha_calendars" in result:
+        chosen = {}
+        for value in result["ha_calendars"] or []:
+            entity_id = vol.Match(r"^calendar\.[a-z0-9_]+$")(str(value.get("entity_id")))
+            chosen[entity_id] = {
+                "entity_id": entity_id, "person_id": value.get("person_id") or None,
+                "notify": vol.In(CALENDAR_NOTIFICATIONS)(str(value.get("notify") or "")),
+                "color": vol.Match(r"^#[0-9a-fA-F]{6}$")(str(value.get("color") or "#64748b")),
+            }
+        result["ha_calendars"] = list(chosen.values())
     if "family_notify_services" in result:
         result["family_notify_services"] = list(dict.fromkeys(
             vol.Match(r"^(notify\.)?[a-z0-9_]+$")(str(value).strip()).removeprefix("notify.")
@@ -303,9 +315,14 @@ async def ws_list(hass, connection, msg):
         raise vol.Invalid("User is not linked to a family person")
     if resource == "people" and _sync_pictures(hass, _people(manager).get("items", [])):
         await manager["people"].async_save()
+    data = manager[resource].data
+    if resource == "calendar":
+        data = {key: value for key, value in data.items() if key != "ha_details"}
+        data["items"] = manager.events
+        data["sources"] = [*data.get("sources", []), *manager.ha_calendars.sources()]
     connection.send_result(
         msg["id"],
-        _public_payload(resource, manager[resource].data, _user(connection), {
+        _public_payload(resource, data, _user(connection), {
             **_settings(manager), "people": _people(manager).get("items", [])
         }),
     )
@@ -813,8 +830,11 @@ async def ws_settings(hass, connection, msg):
         _user(connection), "settings", "manage_settings", _settings(manager),
         people=_people(manager),
     )
-    manager["settings"].data.update(_validate_settings(msg["settings"]))
+    settings = _validate_settings(msg["settings"])
+    manager["settings"].data.update(settings)
     await manager["settings"].async_save()
+    if "ha_calendars" in settings:
+        await manager.ha_calendars.async_configure()
     hass.bus.async_fire(EVENT_UPDATED, {"resource": "settings", "operation": "update"})
     connection.send_result(
         msg["id"], _public_payload("settings", manager["settings"].data, _user(connection), {
@@ -909,6 +929,104 @@ async def ws_import_recipe(hass, connection, msg):
     connection.send_result(msg["id"], recipe)
 
 
+def _check_event_people(user, settings, people, assigned, item=None) -> str | None:
+    """Require calendar rights for these people and return the acting person's ID."""
+    person = person_for(user, settings, people)
+    if not capabilities_for(user, settings, people)["manage_calendar_all"]:
+        check_capability(user, "calendar", "manage_calendar_own", settings, item, people)
+        if any(value != (person or {}).get("id") for value in assigned):
+            raise vol.Invalid("Cannot assign an event to another person")
+    return (person or {}).get("id") or user.id
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/change_occurrence",
+    vol.Required("event_id"): str,
+    vol.Required("start"): str,
+    # The changed event, or nothing to only remove this occurrence.
+    vol.Optional("item"): dict,
+})
+@websocket_api.async_response
+async def ws_change_occurrence(hass, connection, msg):
+    """Change or remove one occurrence of a repeating event; the rest of the series stays."""
+    manager = _manager(hass)
+    user, settings, people = _user(connection), _settings(manager), _people(manager)
+    items = manager["calendar"].data.setdefault("items", [])
+    series = next((value for value in items if value.get("id") == msg["event_id"]), None)
+    if series is None or series.get("external_id") or not _can_view(user, "calendar", settings, series, people):
+        connection.send_error(msg["id"], "not_found", "Event not found")
+        return
+    patch = {key: value for key, value in (msg.get("item") or {}).items() if key not in {"id", "creator_id"}}
+    creator_id = _check_event_people(
+        user, settings, people, patch.get("person_ids", series.get("person_ids") or []), series
+    )
+    try:
+        exclude_occurrence(series, msg["start"])
+    except ValueError as err:
+        connection.send_error(msg["id"], "not_found", str(err))
+        return
+    result = None
+    if patch:
+        result = {
+            **{key: value for key, value in series.items() if key not in {"exdates", "recurrence"}}, **patch,
+            "id": uuid4().hex, "recurrence": None, "creator_id": series.get("creator_id") or creator_id,
+            "series_id": series["id"],
+        }
+        items.append(result)
+    await manager["calendar"].async_save()
+    hass.bus.async_fire(EVENT_UPDATED, {"resource": "calendar", "collection": "items", "operation": "update"})
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ha_calendars"})
+@callback
+def ws_ha_calendars(hass, connection, msg):
+    """List the Home Assistant calendars that can be shown."""
+    manager = _manager(hass)
+    check_capability(
+        _user(connection), "settings", "manage_settings", _settings(manager), people=_people(manager),
+    )
+    connection.send_result(msg["id"], manager.ha_calendars.available())
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/ha_event",
+    vol.Required("action"): vol.In(["create", "update", "delete"]),
+    vol.Optional("entity_id"): str,
+    vol.Optional("event_id"): str,
+    vol.Optional("item"): dict,
+    vol.Optional("scope", default="one"): vol.In(["one", "all"]),
+})
+@websocket_api.async_response
+async def ws_ha_event(hass, connection, msg):
+    """Create, change or delete an event in a Home Assistant calendar."""
+    manager = _manager(hass)
+    calendars = manager.ha_calendars
+    user, settings, people = _user(connection), _settings(manager), _people(manager)
+    item = msg.get("item") or {}
+    try:
+        if msg["action"] == "create":
+            source = next((value for value in calendars.sources() if value["id"] == msg.get("entity_id")), {})
+            assigned = item.get("person_ids") or []
+            # Without rights for everyone, only the person's own calendar can be used.
+            creator_id = _check_event_people(user, settings, people, [*assigned, source.get("person_id")] if source else assigned)
+            await calendars.async_create(msg.get("entity_id", ""), item, details_from(item, creator_id))
+        else:
+            current = calendars.get(msg.get("event_id", ""))
+            if not _can_view(user, "calendar", settings, current, people):
+                raise CalendarError("not_found", "Event not found")
+            assigned = item.get("person_ids", current["person_ids"])
+            creator_id = _check_event_people(user, settings, people, assigned, current)
+            if msg["action"] == "delete":
+                await calendars.async_delete(current["id"], msg["scope"])
+            else:
+                await calendars.async_update(current["id"], {**current, **item}, details_from({**current, **item}, creator_id), msg["scope"])
+    except CalendarError as err:
+        connection.send_error(msg["id"], err.code, str(err))
+        return
+    connection.send_result(msg["id"])
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/notify_devices"})
 @callback
 def ws_notify_devices(hass, connection, msg):
@@ -969,6 +1087,6 @@ def async_register(hass):
         ws_list, ws_create, ws_update, ws_delete, ws_clear_checked_groceries, ws_recipe_to_groceries,
         ws_complete_chore, ws_uncomplete_chore, ws_adjust_points, ws_buy_reward, ws_subscribe, ws_settings,
         ws_verify_pin, ws_lock_pin, ws_import_recipe, ws_ha_users,
-        ws_notify_devices, ws_test_notification,
+        ws_notify_devices, ws_test_notification, ws_change_occurrence, ws_ha_calendars, ws_ha_event,
     ):
         websocket_api.async_register_command(hass, command)
