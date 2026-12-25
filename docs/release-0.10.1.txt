@@ -1,0 +1,2 @@
+- New: weekly and monthly chores no longer need a fixed day. Without one, a chore is available until someone checks it off, and returns 7 days or a month later. A daily chore returns the next day.
+- Change: existing monthly chores keep their day. Clear the day in the chore to use the new behaviour.

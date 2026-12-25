@@ -10,8 +10,13 @@ from homeassistant.util import dt as dt_util
 DOMAIN = "family_organizer"
 
 
-async def test_contacts_are_gone(admin):
-    assert (await admin.call("list", resource="contacts"))["error"]["code"] == "invalid_format"
+async def test_contacts_are_for_everyone_but_managed_by_parents(admin, child, stores):
+    created = await admin.call("create", resource="contacts", item={"name": "Opa", "address": "Dorpsstraat 1, Utrecht"})
+    assert created["success"]
+    assert (await child.call("create", resource="contacts", item={"name": "X"}))["error"]["code"] == "unauthorized"
+    (contact,) = (await child.call("list", resource="contacts"))["result"]["items"]
+    assert contact["address"] == "Dorpsstraat 1, Utrecht"
+    assert (await admin.call("delete", resource="contacts", item_id=contact["id"]))["success"]
 
 
 async def test_panel_event_has_local_time_and_category(hass, admin):

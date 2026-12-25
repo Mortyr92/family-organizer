@@ -76,11 +76,11 @@ export function presetCapability(role: string, capability: string) {
     || (role === "child" && ["manage_calendar_own", "manage_groceries", "manage_todos", "manage_meal_plan", "complete_own_chores", "manage_recipes", "manage_journal"].includes(capability));
 }
 export function calendarPayload(item: Item) {
-  const fields = ["title", "start", "end", "all_day", "person_ids", "description", "location", "recurrence", "exdates", "source_id", "external_id", "shared", "reminder_minutes", "reminder_time", "notify_to", "category"];
+  const fields = ["title", "start", "end", "all_day", "person_ids", "description", "location", "recurrence", "exdates", "source_id", "external_id", "shared", "reminder_minutes", "reminder_time", "notify_to", "category", "contact_id", "travel_notify", "travel_minutes", "prep_minutes"];
   return Object.fromEntries(fields.filter(field => item[field] !== undefined).map(field => [field, item[field]]));
 }
 export function duplicateEvent(event: Item) {
-  const fields = ["all_day", "person_ids", "description", "location", "recurrence", "shared", "category", "reminder_minutes", "reminder_time", "notify_to"];
+  const fields = ["all_day", "person_ids", "description", "location", "recurrence", "shared", "category", "reminder_minutes", "reminder_time", "notify_to", "contact_id", "travel_notify", "travel_minutes", "prep_minutes"];
   return {
     ...Object.fromEntries(fields.filter(field => event[field] !== undefined).map(field => [field, event[field]])),
     title: `${event.title} (copy)`,
@@ -103,10 +103,10 @@ export function nextBirthday(birthday: string | undefined | null, today: string)
   return { date: next, days, age: year ? Number(next.slice(0, 4)) - Number(year) : undefined };
 }
 export function organizerRoute(hash: string) {
-  const match = hash.match(/^#fo\/(today|calendar|lists|chores|recipes|treasury|birthdays|settings|groceries|todos)(?:\/(.+))?$/);
+  const match = hash.match(/^#fo\/(today|calendar|lists|chores|recipes|treasury|contacts|settings|groceries|todos|birthdays)(?:\/(.+))?$/);
   if (!match) return undefined;
   // Links from before the lists were combined.
-  const page = ["groceries", "todos"].includes(match[1]) ? "lists" : match[1];
+  const page = ["groceries", "todos"].includes(match[1]) ? "lists" : match[1] === "birthdays" ? "contacts" : match[1];
   try { return { page, recipeId: match[1] === "recipes" ? decodeURIComponent(match[2] || "") : "", malformed: false }; }
   catch { return { page, recipeId: "", malformed: true }; }
 }
@@ -142,6 +142,13 @@ export function recipeChapters(recipes: Item[], categories: Item[]) {
   if (uncategorized.length) chapters.push({ id: "", title: "", recipes: uncategorized });
   return chapters;
 }
+/** Without a fixed day a chore stays available until it is done, and returns a period later. */
+function availableAgain(chore: Item, day: string, following: (last: string) => string) {
+  const completed = ((chore.completed || []) as string[]).map(value => value.length > 10 ? iso(new Date(value)) : value).filter(value => value <= day).sort();
+  const last = completed.at(-1);
+  // On the day itself it is still shown, as done.
+  return !last || day === last || day >= following(last);
+}
 export function choreDue(chore: Item, day: string, paused = false) {
   const created = String(chore.created || chore.due_date || day).slice(0, 10);
   if (day < created) return false;
@@ -152,14 +159,10 @@ export function choreDue(chore: Item, day: string, paused = false) {
   if (chore.schedule === "weekly") {
     const weekdayList = (chore.weekdays || []).map(Number);
     if (weekdayList.length) return weekdayList.includes((date.getDay() + 6) % 7);
-    const completed = ((chore.completed || []) as string[]).map(value => String(value).slice(0, 10)).filter(value => value <= day);
-    if (!completed.length) return true;
-    const anchor = completed.reduce((a, b) => (a > b ? a : b));
-    const elapsedWeekly = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(dayDate(anchor).getFullYear(), dayDate(anchor).getMonth(), dayDate(anchor).getDate())) / 86400000);
-    return elapsedWeekly >= 7;
+    return availableAgain(chore, day, last => shift(last, 7));
   }
   if (String(chore.schedule).startsWith("weekly:")) return String(chore.schedule).split(":")[1].split(",").includes(date.toLocaleDateString("en", { weekday: "long" }).toLowerCase());
-  if (chore.schedule === "monthly") return date.getDate() === Number(chore.month_day || dayDate(created).getDate());
+  if (chore.schedule === "monthly") return chore.month_day ? date.getDate() === Number(chore.month_day) : availableAgain(chore, day, last => moveDate(last, "month", 1));
   const interval = Math.max(1, Number(chore.interval_days || String(chore.schedule).split(":")[1]) || 1);
   const elapsed = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(dayDate(created).getFullYear(), dayDate(created).getMonth(), dayDate(created).getDate())) / 86400000);
   return elapsed % interval === 0;

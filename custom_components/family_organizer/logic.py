@@ -1,10 +1,27 @@
 """Pure business logic."""
 from __future__ import annotations
 
+from calendar import monthrange
 from datetime import date, datetime, time, timedelta
 
 from .recipe_units import convert_ingredient
 from .timeutil import local_day, local_now
+
+
+def _next_month(day: date) -> date:
+    """Return the same day next month, or the last day of a shorter month."""
+    year, month = (day.year + 1, 1) if day.month == 12 else (day.year, day.month + 1)
+    return date(year, month, min(day.day, monthrange(year, month)[1]))
+
+
+def _available_again(chore: dict, day: date, following) -> bool:
+    """Without a fixed day a chore stays available until it is done, and returns a period later."""
+    completed = [value for value in map(local_day, chore.get("completed", [])) if value <= day.isoformat()]
+    if not completed:
+        return True
+    last = date.fromisoformat(max(completed))
+    # On the day itself it is still shown, as done.
+    return day == last or day >= following(last)
 
 
 def chore_due(chore: dict, day: date, paused: bool = False) -> bool:
@@ -22,15 +39,13 @@ def chore_due(chore: dict, day: date, paused: bool = False) -> bool:
         weekdays = [int(value) for value in chore.get("weekdays", [])]
         if weekdays:
             return day.weekday() in weekdays
-        completed = [value for value in map(local_day, chore.get("completed", [])) if value <= day.isoformat()]
-        if not completed:
-            return True
-        anchor = date.fromisoformat(max(completed))
-        return (day - anchor).days >= 7
+        return _available_again(chore, day, lambda last: last + timedelta(days=7))
     if schedule.startswith("weekly:"):
         return day.strftime("%A").lower() in schedule.split(":", 1)[1].lower().split(",")
     if schedule == "monthly":
-        return day.day == int(chore.get("month_day") or created.day)
+        if chore.get("month_day"):
+            return day.day == int(chore["month_day"])
+        return _available_again(chore, day, _next_month)
     if schedule in ("custom", "interval") or schedule.startswith("interval:"):
         interval = max(1, int(
             chore.get("interval_days") or (

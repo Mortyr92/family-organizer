@@ -1,0 +1,4 @@
+This release also contains everything from 0.11.0 and 0.10.1.
+
+- New: photo to event. Take a photo of a letter or flyer (Quick add > Photo to event); an AI reads the dates and you check them before they are added. It uses the AI tasks of Home Assistant, so a local AI through Ollama works as well as a cloud service. The photo is removed right after reading. Choose the AI in Settings > AI for photos.
+- New: photo frame. A tablet that nobody uses can show photos from a folder on the Home Assistant media page, with the time and the next events. Choose the folder in Settings > Appearance and turn it on per device.

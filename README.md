@@ -37,7 +37,12 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
 - Recipe serving scaling and selectable ingredients routed to any shopping list
 - Scheduled chores and week/month competitions with per-person avatars
 - Family journal with dated entries, tagged family members and photo URLs
-- Birthday countdowns computed from each person's birthday
+- Contacts with an address that you can choose as the location of an event, and birthday
+  countdowns for contacts and family members
+- Events from a photo of a letter or flyer, read by a local (Ollama) or cloud AI
+- Photo frame with the time and next events for a tablet that nobody uses
+- Travel notifications that tell when to leave, with preparation time and the driving
+  time from Waze or a fixed travel time
 - Home Assistant users mapped to `parent_admin`, `parent`, or `child`
 - Per-person capability overrides plus creator/assignee ownership checks
 - Live websocket updates after UI, service, todo-entity, and calendar-sync changes
@@ -158,6 +163,14 @@ ahead are read every 15 minutes and when the calendar changes. What you can edit
 on the integration: Local Calendar allows everything, Google adding and deleting, CalDAV
 only adding. The text and time of a whole series are changed in the calendar itself.
 
+### Photo to event
+
+This needs Home Assistant 2025.8 or newer and an AI task that accepts images. For a local
+AI, run Ollama with a model that can look at images, add the **Ollama** integration in Home
+Assistant and create an AI task in it. Choose it in **Settings > AI for photos**. The photo
+is made smaller, sent to that AI and deleted afterwards. Always check the dates: models
+make mistakes, small local ones more often.
+
 ### Reminders, export and sensors
 
 - Install the Home Assistant app on each phone or tablet, sign in and allow
@@ -168,6 +181,10 @@ only adding. The text and time of a whole series are changed in the calendar its
 - Without a person or device, a notification goes to the family device. If no device
   can be reached, it is shown in Home Assistant. Private items are not sent to the
   family device unless you choose it.
+- For automatic travel times, add the **Waze Travel Time** integration to Home Assistant once
+  (any destination will do). The home location and the address of the event are sent to
+  Waze. Traffic is checked again shortly before you have to leave. A travel time that is
+  filled in for an event or contact is used instead.
 - Buttons work only while the phone can reach Home Assistant. They stop working at midnight
   or when the chore is done. If a chore belongs to several people, the button on a family
   device opens the organizer, so you can choose who did it.

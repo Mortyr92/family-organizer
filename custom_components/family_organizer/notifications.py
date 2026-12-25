@@ -16,6 +16,7 @@ TEXTS = {
     "en": {
         "today": "Today", "tomorrow": "Tomorrow", "at": "at", "today_at": "At", "deadline": "Deadline",
         "chore": "Planned for today", "before": "before", "overdue": "Overdue", "new_chore": "New chore for today",
+        "leave_at": "Leave at", "leave_now": "Leave now", "travel": "min travel", "no_travel_time": "Travel time unknown", "starts_at": "starts at",
         "agenda": "Today’s family agenda", "nothing": "Nothing on the family calendar today.", "all_day": "All day",
         "test": "Notifications work on this device.",
         "done": "Done", "later_60": "In an hour", "later_10": "In 10 minutes", "open": "Open", "route": "Route", "link": "Open link",
@@ -25,6 +26,7 @@ TEXTS = {
     "nl": {
         "today": "Vandaag", "tomorrow": "Morgen", "at": "om", "today_at": "Om", "deadline": "Deadline",
         "chore": "Staat vandaag op de planning", "before": "vóór", "overdue": "Te laat", "new_chore": "Nieuw taakje voor vandaag",
+        "leave_at": "Vertrek om", "leave_now": "Vertrek nu", "travel": "min reistijd", "no_travel_time": "Reistijd onbekend", "starts_at": "begint om",
         "agenda": "De gezinsagenda van vandaag", "nothing": "Vandaag staat er niets in de gezinsagenda.", "all_day": "Hele dag",
         "test": "Meldingen werken op dit apparaat.",
         "done": "Klaar", "later_60": "Over een uur", "later_10": "Over 10 minuten", "open": "Openen", "route": "Route", "link": "Link openen",

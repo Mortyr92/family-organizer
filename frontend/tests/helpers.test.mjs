@@ -183,7 +183,7 @@ test("recipe routes safely decode valid IDs and handle malformed escapes", () =>
   assert.deepEqual(organizerRoute("#fo/calendar"), { page: "calendar", recipeId: "", malformed: false });
   assert.equal(organizerRoute("#unrelated-home-assistant-route"), undefined);
   assert.deepEqual(organizerRoute("#fo/today"), { page: "today", recipeId: "", malformed: false });
-  assert.equal(organizerRoute("#fo/birthdays").page, "birthdays");
+  assert.equal(organizerRoute("#fo/birthdays").page, "contacts");
   // The journal is gone, and to-dos are part of the lists.
   assert.equal(organizerRoute("#fo/journal"), undefined);
   assert.equal(organizerRoute("#fo/todos").page, "lists");
@@ -271,4 +271,11 @@ test("turns, finished chores and page links", () => {
   assert.equal(choreCompletion({ id: "c", continuous: true }, iso(now), [{ chore_id: "c", completed_at: new Date(now - 30000).toISOString() }]), undefined);
   assert.equal(organizerRoute("#fo/treasury").page, "treasury");
   assert.equal(organizerRoute("#fo/groceries").page, "lists");
+});
+test("monthly chores without a day return a month after they are done", () => {
+  const base = { created: "2026-01-01", schedule: "monthly", month_day: null };
+  assert.equal(choreDue(base, "2026-01-20"), true);
+  const done = { ...base, completed: ["2026-01-31T10:00:00"] };
+  assert.deepEqual(["2026-01-31", "2026-02-27", "2026-02-28", "2026-03-09"].map(day => choreDue(done, day)), [true, false, true, true]);
+  assert.equal(choreDue({ ...done, month_day: 15 }, "2026-02-15"), true);
 });

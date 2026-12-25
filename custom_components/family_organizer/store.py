@@ -63,6 +63,12 @@ def migrate_payload(name: str, version: int, data: Any) -> dict[str, Any]:
         for todo in result["items"]:
             todo.setdefault("list_id", "default")
             todo.setdefault("done", False)
+    if name == "contacts":
+        for contact in result["items"]:
+            # Contacts from before 0.9.12 had a list of numbers.
+            contact.setdefault("phone", next(iter(contact.get("phones") or []), ""))
+            contact.setdefault("address", "")
+            contact.setdefault("shared", True)
     if name == "chores":
         result.setdefault("completions", [])
         result.setdefault("point_adjustments", [])

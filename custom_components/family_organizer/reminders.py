@@ -11,6 +11,7 @@ from .const import DOMAIN, EVENT_REMINDER
 from .notifications import async_notify, async_send, day_before, event_message, format_time, texts
 from .logic import DEFAULT_DAYPARTS, chore_due, chore_overdue
 from .recurrence import expand_occurrences
+from .travel import LOOK_AHEAD
 from .timeutil import event_times, local_day, local_zone, parse_datetime
 
 _LOGGER = logging.getLogger(__name__)
@@ -118,6 +119,7 @@ class ReminderScheduler:
         self.stores = stores
         # Makes the buttons in notifications.
         self.actions = None
+        self.travel = None
         self._sent: set[str] = set()
         self._agenda_day: str | None = None
         self._unsub = None
@@ -182,6 +184,10 @@ class ReminderScheduler:
             today = [item for item in today if item.get("shared", True)]
             message = agenda_message(today, str(settings.get("time_format", "24")), str(settings.get("language", "en")))
             await async_notify(self.hass, settings, texts(settings)["agenda"], message, f"{DOMAIN}_agenda", to="family")
+        if self.travel:
+            # Last, because looking up a route can take a while.
+            trips = [item for item in items if item.get("travel_notify") and not item.get("all_day")]
+            await self.travel.async_check(now, occurrences_between(trips, now, now + LOOK_AHEAD), settings)
 
     async def _deliver(self, reminder: dict, settings: dict, today: date) -> None:
         everyone = self.stores["people"].data.get("items", [])

@@ -123,6 +123,19 @@ class GroceryItem(Model):
 
 
 @dataclass
+class Contact(Model):
+    name: str = ""
+    address: str = ""
+    phone: str = ""
+    birthday: str | None = None
+    # Fixed travel time from home; empty means looking it up.
+    travel_minutes: int | None = None
+    notes: str = ""
+    creator_id: str | None = None
+    shared: bool = True
+
+
+@dataclass
 class MealPlanEntry(Model):
     day: str = field(default_factory=lambda: date.today().isoformat())
     slot: str = "dinner"
