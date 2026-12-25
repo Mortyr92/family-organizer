@@ -26,6 +26,7 @@ from .http import CalendarExportView, RecipeImageView
 from .recipe_images import RecipeImageError, delete_image, image_directory, is_remote
 from .reminders import ReminderScheduler
 from .timeutil import get_zone
+from .travel import TravelPlanner
 from .websocket_api import async_register as async_register_websocket
 from .websocket_api import async_store_recipe_image
 
@@ -56,6 +57,9 @@ async def async_setup_entry(hass, entry):
         stores.ha_calendars = HaCalendars(hass, stores)
         actions = domain_data["reminders"].actions = NotificationActions(hass, stores)
         await actions.async_load()
+        travel = domain_data["travel"] = domain_data["reminders"].travel = TravelPlanner(hass, stores)
+        travel.actions = actions
+        await travel.async_load()
         domain_data["listeners"] = [actions, TagListener(hass, stores)]
         hass.async_create_background_task(
             _async_localize_recipe_images(hass, stores), f"{DOMAIN}_recipe_images"

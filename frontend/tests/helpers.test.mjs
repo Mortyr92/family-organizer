@@ -183,7 +183,7 @@ test("recipe routes safely decode valid IDs and handle malformed escapes", () =>
   assert.deepEqual(organizerRoute("#fo/calendar"), { page: "calendar", recipeId: "", malformed: false });
   assert.equal(organizerRoute("#unrelated-home-assistant-route"), undefined);
   assert.deepEqual(organizerRoute("#fo/today"), { page: "today", recipeId: "", malformed: false });
-  assert.equal(organizerRoute("#fo/birthdays").page, "birthdays");
+  assert.equal(organizerRoute("#fo/birthdays").page, "contacts");
   // The journal is gone, and to-dos are part of the lists.
   assert.equal(organizerRoute("#fo/journal"), undefined);
   assert.equal(organizerRoute("#fo/todos").page, "lists");

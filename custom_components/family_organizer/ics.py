@@ -126,7 +126,7 @@ def parse_ics(text: str) -> list[dict[str, Any]]:
 
 
 # Family details that calendars do not know about; a sync must not erase them.
-LOCAL_FIELDS = ("person_ids", "category", "reminder_minutes", "reminder_time", "notify_to", "shared")
+LOCAL_FIELDS = ("person_ids", "category", "reminder_minutes", "reminder_time", "notify_to", "shared", "contact_id", "travel_notify", "travel_minutes", "prep_minutes")
 
 
 def keep_local_details(events: list[dict[str, Any]], previous: list[dict[str, Any]]) -> None:

@@ -700,7 +700,11 @@ function G(e) {
 		"reminder_minutes",
 		"reminder_time",
 		"notify_to",
-		"category"
+		"category",
+		"contact_id",
+		"travel_notify",
+		"travel_minutes",
+		"prep_minutes"
 	].filter((t) => e[t] !== void 0).map((t) => [t, e[t]]));
 }
 function Ge(e) {
@@ -715,7 +719,11 @@ function Ge(e) {
 			"category",
 			"reminder_minutes",
 			"reminder_time",
-			"notify_to"
+			"notify_to",
+			"contact_id",
+			"travel_notify",
+			"travel_minutes",
+			"prep_minutes"
 		].filter((t) => e[t] !== void 0).map((t) => [t, e[t]])),
 		title: `${e.title} (copy)`,
 		start: e.occurrence_start || e.start,
@@ -739,9 +747,9 @@ function qe(e, t) {
 	};
 }
 function Je(e) {
-	let t = e.match(/^#fo\/(today|calendar|lists|chores|recipes|treasury|birthdays|settings|groceries|todos)(?:\/(.+))?$/);
+	let t = e.match(/^#fo\/(today|calendar|lists|chores|recipes|treasury|contacts|settings|groceries|todos|birthdays)(?:\/(.+))?$/);
 	if (!t) return;
-	let n = ["groceries", "todos"].includes(t[1]) ? "lists" : t[1];
+	let n = ["groceries", "todos"].includes(t[1]) ? "lists" : t[1] === "birthdays" ? "contacts" : t[1];
 	try {
 		return {
 			page: n,
@@ -2357,6 +2365,7 @@ var Ft = [
 	"groceries",
 	"chores",
 	"recipes",
+	"contacts",
 	"settings"
 ], It = [
 	"manage_people",
@@ -2369,6 +2378,7 @@ var Ft = [
 	"complete_own_chores",
 	"complete_any_chore",
 	"manage_recipes",
+	"manage_contacts",
 	"manage_settings",
 	"manage_calendar_sync"
 ], Q = [
@@ -2409,10 +2419,10 @@ var Ft = [
 		subtitle: "Trade your hard-earned coins for prizes."
 	},
 	{
-		id: "birthdays",
-		name: "Birthdays",
+		id: "contacts",
+		name: "Contacts",
 		icon: "♡",
-		subtitle: "Never miss a chance to celebrate."
+		subtitle: "Addresses and birthdays in one place."
 	},
 	{
 		id: "settings",
@@ -2529,6 +2539,9 @@ var Ft = [
 		"This calendar does not allow that change": "Deze agenda staat die wijziging niet toe",
 		"The calendar reported an error:": "De agenda gaf een fout:",
 		"Change the time or text of the whole series in the calendar itself": "Wijzig de tijd of tekst van de hele reeks in de agenda zelf",
+		"Fill in an address or choose a contact with an address": "Vul een adres in of kies een contact met een adres",
+		"Add Waze Travel Time in Home Assistant, or fill in the travel time yourself": "Voeg Waze Travel Time toe in Home Assistant, of vul de reistijd zelf in",
+		"No route found. Check the address or fill in the travel time yourself": "Geen route gevonden. Controleer het adres of vul de reistijd zelf in",
 		"Grocery list not found": "Boodschappenlijst niet gevonden",
 		"The notification could not be sent to this device": "De melding kon niet naar dit apparaat worden gestuurd",
 		"You can only spend your own coins": "Je kunt alleen je eigen muntjes uitgeven",
@@ -2895,6 +2908,7 @@ var Ft = [
 	"Notify service (e.g. mobile_app_phone)": "Notificatiedienst (bijv. mobile_app_phone)",
 	"Leave empty for Home Assistant notifications": "Laat leeg voor Home Assistant-meldingen",
 	"Daily agenda time (optional)": "Tijd dagelijkse agenda (optioneel)",
+	"manage contacts": "contacten beheren",
 	"manage people": "personen beheren",
 	"manage calendar all": "hele agenda beheren",
 	"manage calendar own": "eigen agenda beheren",
@@ -2937,9 +2951,9 @@ var Ft = [
 		en: ["Lists", "To-do, shopping and grocery lists, all in one place."],
 		nl: ["Lijstjes", "Taken, boodschappen en winkellijstjes, allemaal op één plek."]
 	},
-	birthdays: {
-		en: ["Birthdays", "Never miss a chance to celebrate."],
-		nl: ["Verjaardagen", "Mis nooit een moment om te vieren."]
+	contacts: {
+		en: ["Contacts", "Addresses and birthdays in one place."],
+		nl: ["Contacten", "Adressen en verjaardagen op één plek."]
 	},
 	treasury: {
 		en: ["Treasure Room", "Trade your hard-earned coins for prizes."],
@@ -2951,7 +2965,7 @@ var Ft = [
 	}
 }, $ = class extends L {
 	constructor(...e) {
-		super(...e), this.page = "today", this.data = {}, this.selectedDay = B(/* @__PURE__ */ new Date()), this.calendarView = "list", this.personFilter = /* @__PURE__ */ new Set(), this.listId = "default", this.groceryAssignee = "", this.groupAisles = localStorage.getItem("family-organizer-group-aisles") !== "false", this.idleMinutes = Number(localStorage.getItem("family-organizer-idle-minutes")) || 0, this.lastActivity = Date.now(), this.noteActivity = () => {
+		super(...e), this.page = "today", this.data = {}, this.selectedDay = B(/* @__PURE__ */ new Date()), this.calendarView = "list", this.personFilter = /* @__PURE__ */ new Set(), this.listId = "default", this.groceryAssignee = "", this.groupAisles = localStorage.getItem("family-organizer-group-aisles") !== "false", this.idleMinutes = Number(localStorage.getItem("family-organizer-idle-minutes")) || 0, this.contactQuery = "", this.travelResult = "", this.lastActivity = Date.now(), this.noteActivity = () => {
 			this.lastActivity = Date.now();
 		}, this.mealWeek = 0, this.scorePeriod = "week", this.recipeSearch = "", this.recipeCategory = "", this.recipeId = "", this.recipeBook = !1, this.recipeFromBook = !1, this.bookPage = 0, this.bookSingle = !1, this.servings = {}, this.selectedIngredients = {}, this.routes = {}, this.theme = localStorage.getItem("family-organizer-theme") || "auto", this.error = "", this.calendarOverlay = null, this.hiddenCalendarSources = Nt("family-organizer-hidden-calendar-sources"), this.hiddenCalendarCategories = Nt("family-organizer-hidden-calendar-categories"), this.notice = "", this.pinPersonId = localStorage.getItem("family-organizer-person-id") || "", this.todayPersonId = localStorage.getItem("family-organizer-today-person-id") || "", this.settingsPinPersonId = localStorage.getItem("family-organizer-settings-person-id") || "", this.settingsUnlocked = !1, this.loading = !0, this.saving = !1, this.ingredientDraft = [], this.mealTitleQuery = "", this.haUsers = [], this.calendarSearch = "", this.celebrate = !1, this.coinCelebration = !1, this.choresManageOpen = !1, this.choresManageUnlocked = !1, this.choresPinPersonId = localStorage.getItem("family-organizer-chores-person-id") || "", this.treasuryManageOpen = !1, this.treasuryManageUnlocked = !1, this.treasuryPersonId = "", this.subscribing = !1, this.initialized = !1, this.loadSequence = 0, this.bookTurn = "", this.bookPageCount = 0, this.bookMedia = window.matchMedia("(max-width:900px)"), this.syncBookLayout = () => {
 			this.bookTurn = "", this.bookSingle = this.bookMedia.matches;
@@ -3245,7 +3259,7 @@ var Ft = [
 		}, e === "recipe" && (this.ingredientDraft = (t.ingredients || []).map((e) => ({
 			...X(e, this.settingsData.recipe_unit_system || "metric"),
 			_originalIngredient: e
-		}))), this.mealTitleQuery = "", e === "person" && this.loadHaUsers(), e === "ha-calendars" && this.loadList("ha_calendars").then((e) => this.haCalendars = e), e === "chore" && this.loadList("tags").then((e) => this.tags = e), e === "notifications" && (this.notice = "", this.loadNotifyDevices()), this.updateComplete.then(() => {
+		}))), this.mealTitleQuery = "", this.travelResult = "", e === "person" && this.loadHaUsers(), e === "ha-calendars" && this.loadList("ha_calendars").then((e) => this.haCalendars = e), e === "chore" && this.loadList("tags").then((e) => this.tags = e), e === "notifications" && (this.notice = "", this.loadNotifyDevices()), this.updateComplete.then(() => {
 			let e = this.renderRoot.querySelector("dialog");
 			e.open || e.showModal(), (e.querySelector("[autofocus]") || e.querySelector("input,select,button"))?.focus();
 		}));
@@ -3452,7 +3466,8 @@ var Ft = [
 				category: u("category") || null,
 				person_ids: n.getAll("person_ids"),
 				shared: d("shared"),
-				notify_to: u("notify_to") || "people"
+				notify_to: u("notify_to") || "people",
+				...this.travelValues(r, a)
 			}, t = (e) => d("notify") ? e ? {
 				reminder_minutes: Number(r.reminder_day),
 				reminder_time: u("reminder_time") || "09:00"
@@ -3493,7 +3508,8 @@ var Ft = [
 				person_ids: n.getAll("person_ids"),
 				shared: d("shared"),
 				...t(s),
-				notify_to: e.notify_to
+				notify_to: e.notify_to,
+				...this.travelValues(r, a)
 			}, new Date(c.end) <= new Date(c.start)) {
 				this.error = this.tm("The event must end after it starts.");
 				return;
@@ -3697,6 +3713,18 @@ var Ft = [
 				this.error = this.s("Give the calendar a name.", "Geef de agenda een naam.");
 				return;
 			}
+		} else if (i === "contact") {
+			o = "contacts";
+			let e = u("travel_minutes");
+			c = {
+				...c,
+				name: u("name"),
+				address: u("address"),
+				phone: u("phone"),
+				birthday: u("birthday") || null,
+				travel_minutes: e === "" ? null : Number(e),
+				notes: u("notes")
+			};
 		} else if (i === "person") {
 			o = "people";
 			let e = {}, t = u("role"), n = t === "parent" || t === "parent_admin";
@@ -3767,6 +3795,7 @@ var Ft = [
 		} else if (i === "notifications") {
 			let e = {
 				family_notify_services: n.getAll("family_notify_services").map(String),
+				travel_prep_minutes: l("travel_prep_minutes"),
 				reminders_enabled: d("reminders_enabled"),
 				default_reminder_minutes: l("default_reminder_minutes"),
 				chore_overdue_notify_enabled: d("chore_overdue_notify_enabled"),
@@ -3862,8 +3891,8 @@ var Ft = [
 			},
 			{
 				label: this.x("Keep in touch"),
-				description: this.s("Birthdays and settings.", "Verjaardagen en instellingen."),
-				pages: ["birthdays", "settings"]
+				description: this.s("Contacts and settings.", "Contacten en instellingen."),
+				pages: ["contacts", "settings"]
 			}
 		];
 		return A`<div class="app" data-theme=${t} data-bottom-nav=${n}>
@@ -3924,7 +3953,7 @@ var Ft = [
 			case "lists": return this.lists();
 			case "chores": return this.chores();
 			case "recipes": return this.recipes();
-			case "birthdays": return this.birthdays();
+			case "contacts": return this.contactsPage();
 			case "treasury": return this.treasury();
 			default: return this.settingsUnlocked ? this.settings() : this.settingsPinGate();
 		}
@@ -4777,18 +4806,30 @@ var Ft = [
 		})}${l.length ? M : A`<p class="muted">${this.x("No chores due today.")}</p>`}</article>
       </div></section>`;
 	}
-	birthdays() {
-		let e = B(/* @__PURE__ */ new Date()), t = this.people.map((t) => ({
-			person: t,
-			next: qe(t.birthday, e)
-		})).sort((e, t) => (e.next?.days ?? 9999) - (t.next?.days ?? 9999)), n = t.filter((e) => e.next), r = t.filter((e) => !e.next);
-		return A`<section><div class="section-toolbar"><div><span class="eyebrow">${this.x("CELEBRATE TOGETHER")}</span><h2>${this.x("Upcoming birthdays")}</h2></div>${this.addButton("Add a person", "person", this.can("manage_people"))}</div>
-      <div class="birthday-grid">${n.length ? n.map(({ person: e, next: t }) => A`<article class=${`surface birthday-card ${t.days === 0 ? "today" : ""}`} style=${`--person-color:${this.color(e.color)}`}>${this.avatar(e.id)}<div class="row-copy"><h3>${e.name}</h3><p class="muted">${this.date(t.date, {
-			weekday: "long",
-			month: "long",
-			day: "numeric"
-		})}${t.age === void 0 ? "" : ` · ${this.x("turns")} ${t.age}`}</p></div><strong class="countdown">${t.days === 0 ? this.x("Today 🎉") : t.days === 1 ? this.x("Tomorrow") : `${t.days} ${this.x("days")}`}</strong>${this.can("manage_people") ? A`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor("person", e)}>✎</button>` : M}</article>`) : this.empty("No birthdays yet", "Add a birthday to each family member in Settings and we’ll count down for you.", this.addButton("Add a person", "person", this.can("manage_people")))}</div>
-      ${r.length ? A`<details class="all-chores"><summary>${this.x("Family members without a birthday")} (${r.length})</summary>${r.map(({ person: e }) => A`<div class="compact-row">${this.avatar(e.id)}<span>${e.name}</span>${this.can("manage_people") ? A`<button @click=${() => this.openEditor("person", e)}>${this.x("Add birthday")}</button>` : M}</div>`)}</details>` : M}</section>`;
+	get contacts() {
+		return [...this.data.contacts?.items || []].sort((e, t) => String(e.name).localeCompare(String(t.name), this.locale));
+	}
+	contactLocation(e) {
+		return [e.name, e.address].filter(Boolean).join(", ");
+	}
+	contactsPage() {
+		let e = this.contactQuery.trim().toLowerCase(), t = this.can("manage_contacts"), n = this.contacts.filter((t) => !e || `${t.name} ${t.address} ${t.phone}`.toLowerCase().includes(e)), r = B(/* @__PURE__ */ new Date()), i = this.people, a = [...i, ...this.contacts].map((e) => ({
+			person: e,
+			next: qe(e.birthday, r)
+		})).filter((e) => e.next).sort((e, t) => e.next.days - t.next.days);
+		return A`<section><div class="section-toolbar"><div><h2>${this.s("Contacts", "Contacten")}</h2></div><div class="toolbar-actions">${this.contacts.length > 5 ? A`<label class="visually-hidden" for="contact-search">${this.s("Search contacts", "Contacten zoeken")}</label><input id="contact-search" type="search" placeholder=${this.s("Search…", "Zoeken…")} .value=${this.contactQuery} @input=${(e) => this.contactQuery = e.target.value}>` : M}${this.addButton(this.s("Add a contact", "Contact toevoegen"), "contact", t)}</div></div>
+      <div class="birthday-grid">${n.map((e) => A`<article class="surface birthday-card" style="--person-color:var(--orange)"><div class="row-copy"><h3>${e.name}</h3>${e.address ? A`<p><a href=${`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.address)}`} target="_blank" rel="noopener noreferrer">${e.address}</a></p>` : M}${e.phone ? A`<p><a href=${`tel:${String(e.phone).replace(/[^\d+]/g, "")}`}>${e.phone}</a></p>` : M}${e.notes ? A`<p class="muted">${e.notes}</p>` : M}</div>${t ? A`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor("contact", e)}>✎</button><button class="icon-button danger" aria-label=${`${this.x("Delete")} ${e.name}`} @click=${() => this.confirmDelete("contacts", e)}>×</button>` : M}</article>`)}</div>
+      ${n.length ? M : this.empty(e ? this.s("No contacts found", "Geen contacten gevonden") : this.s("No contacts yet", "Nog geen contacten"), this.s("Add family, friends, school or the doctor. You can then choose their address in an event.", "Voeg familie, vrienden, school of de huisarts toe. Hun adres kun je daarna bij een afspraak kiezen."))}
+      <hr><div class="section-toolbar"><div><h2>${this.x("Upcoming birthdays")}</h2></div></div>
+      <div class="birthday-grid">${a.map(({ person: e, next: t }) => {
+			let n = i.includes(e), r = this.can(n ? "manage_people" : "manage_contacts");
+			return A`<article class=${`surface birthday-card ${t.days === 0 ? "today" : ""}`} style=${`--person-color:${n ? this.color(e.color) : "var(--orange)"}`}>${n ? this.avatar(e.id) : M}<div class="row-copy"><h3>${e.name}</h3><p class="muted">${this.date(t.date, {
+				weekday: "long",
+				month: "long",
+				day: "numeric"
+			})}${t.age === void 0 ? "" : ` · ${this.x("turns")} ${t.age}`}</p></div><strong class="countdown">${t.days === 0 ? this.x("Today 🎉") : t.days === 1 ? this.x("Tomorrow") : `${t.days} ${this.x("days")}`}</strong>${r ? A`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor(n ? "person" : "contact", e)}>✎</button>` : M}</article>`;
+		})}</div>
+      ${a.length ? M : A`<p class="muted">${this.s("Fill in a birthday for a contact or family member to see it here.", "Vul bij een contact of familielid een verjaardag in om die hier te zien.")}</p>`}</section>`;
 	}
 	settings() {
 		let e = this.settingsData;
@@ -4834,14 +4875,17 @@ var Ft = [
 	showNotifyFields(e) {
 		let t = e.target.form, n = (e) => !!t.elements.namedItem(e)?.checked;
 		t.querySelectorAll("[data-notify]").forEach((e) => {
-			e.hidden = !n("notify") || e.dataset.notify === "timed" && n("all_day") || e.dataset.notify === "day" && !n("all_day");
+			let t = e.dataset.notify;
+			e.hidden = t === "travel-choice" ? n("all_day") : t === "travel" ? !n("travel_notify") || n("all_day") : t === "to" ? !n("notify") && (!n("travel_notify") || n("all_day")) : !n("notify") || t === "timed" && n("all_day") || t === "day" && !n("all_day");
 		});
 	}
 	notifyFields(e, t, n, r) {
 		let i = this.people.filter((e) => !e.notify_service).map((e) => e.name).join(", "), a = n === "event" ? this.s("The people in this event", "De personen bij deze afspraak") : this.s("The people of this task", "De personen van dit taakje");
 		return A`<fieldset class="full notify-box"><legend>${this.s("Notification", "Melding")}</legend>
       <label class="check full"><input name="notify" type="checkbox" ?checked=${e} @change=${(e) => this.showNotifyFields(e)}>${this.s("Send a notification", "Stuur een melding")}</label>
-      <div class="full notify-box" data-notify="all" ?hidden=${!e}>${r}
+      <div class="full notify-box" data-notify="all" ?hidden=${!e}>${r}</div>
+      ${n === "event" ? this.travelFields(t) : M}
+      <div class="full notify-box" data-notify="to" ?hidden=${!e && !(n === "event" && t.travel_notify && !t.all_day)}>
         ${this.select(this.s("To", "Naar"), "notify_to", t.notify_to || "people", [
 			["people", a],
 			["family", this.s("The family device", "Het gezinsapparaat")],
@@ -4849,6 +4893,56 @@ var Ft = [
 		])}
         <p class="muted full">${this.s("Without a person or device it goes to the family device.", "Zonder persoon of apparaat gaat de melding naar het gezinsapparaat.")}${i ? ` ${this.s("No device chosen yet for:", "Nog geen apparaat gekozen voor:")} ${i} ${this.s("(Settings → Notifications).", "(Instellingen → Meldingen).")}` : ""}</p>
       </div></fieldset>`;
+	}
+	contactPicker(e) {
+		return A`<label class="form-field"><span>${this.s("Contact", "Contact")}</span><select name="contact_id" @change=${(e) => {
+			let t = e.target, n = this.contacts.find((e) => e.id === t.value);
+			n && (t.form.elements.namedItem("location").value = this.contactLocation(n));
+		}}><option value="">${this.s("No contact", "Geen contact")}</option>${this.contacts.map((t) => A`<option value=${t.id} ?selected=${t.id === e.contact_id}>${t.name}</option>`)}</select></label>`;
+	}
+	travelValues(e, t) {
+		let n = (t) => String(e[t] ?? "").trim() === "" ? null : Number(e[t]), r = "contact_id" in e ? e.contact_id || null : t.contact_id || null, i = this.contacts.find((e) => e.id === r);
+		i && "location" in e && ![this.contactLocation(i), t.contact_id === r ? t.location : null].includes(String(e.location).trim()) && (r = null);
+		let a = n("prep_minutes"), o = Number(this.settingsData.travel_prep_minutes ?? 15);
+		return {
+			contact_id: r,
+			travel_notify: "travel_notify" in e,
+			travel_minutes: n("travel_minutes"),
+			prep_minutes: a === o ? null : a
+		};
+	}
+	travelFields(e) {
+		let t = !!e.travel_notify, n = this.settingsData.travel_prep_minutes ?? 15;
+		return A`<label class="check full" data-notify="travel-choice" ?hidden=${!!e.all_day}><input name="travel_notify" type="checkbox" ?checked=${t} @change=${(e) => this.showNotifyFields(e)}>${this.s("Travel notification: tell me when to leave", "Reismelding: zeg wanneer ik moet vertrekken")}</label>
+      <div class="full notify-box" data-notify="travel" ?hidden=${!t || !!e.all_day}>
+        ${this.field(this.s("Preparation time (minutes)", "Voorbereidingstijd (minuten)"), "prep_minutes", e.prep_minutes ?? n, "number", !1, {
+			min: 0,
+			max: 240
+		})}
+        ${this.field(this.s("Travel time (minutes)", "Reistijd (minuten)"), "travel_minutes", e.travel_minutes ?? "", "number", !1, {
+			min: 0,
+			max: 1440,
+			placeholder: this.s("Automatic", "Automatisch")
+		})}
+        <p class="full"><button type="button" @click=${(t) => void this.tryTravel(t.currentTarget.form, e)}>${this.s("Calculate travel time", "Bereken reistijd")}</button> <span role="status">${this.travelResult}</span></p>
+        <p class="muted full">${this.s("Automatic is the driving time from home; the address is sent to Waze for this.", "Automatisch is de rijtijd met de auto vanaf huis; het adres gaat daarvoor naar Waze.")}</p>
+      </div>`;
+	}
+	async tryTravel(e, t) {
+		let n = Object.fromEntries(new FormData(e));
+		this.travelResult = this.s("Calculating…", "Berekenen…");
+		try {
+			let e = await this._hass.callWS({
+				type: "family_organizer/travel_time",
+				item: {
+					location: n.location ?? t.location,
+					...this.travelValues(n, t)
+				}
+			}), r = e.minutes + e.preparation;
+			this.travelResult = this.s(`${e.minutes} min travel + ${e.preparation} min preparation = notification ${r} minutes before.`, `${e.minutes} min reistijd + ${e.preparation} min voorbereiding = melding ${r} minuten van tevoren.`);
+		} catch (e) {
+			this.travelResult = this.message(e);
+		}
 	}
 	get defaultLead() {
 		return this.settingsData.reminders_enabled === !1 ? -1 : Number(this.settingsData.default_reminder_minutes ?? 15);
@@ -4924,6 +5018,10 @@ var Ft = [
       ${this.notifyDevices.length ? M : A`<p class="full">${this.s("No devices found. Install the Home Assistant app on a phone or tablet, sign in, and allow notifications.", "Geen apparaten gevonden. Installeer de Home Assistant-app op een telefoon of tablet, log in en sta meldingen toe.")}</p>`}
       <fieldset class="full"><legend>${this.s("Device per person", "Apparaat per persoon")}</legend><div class="notify-box">${this.people.map((e) => A`<div class="device-row">${this.avatar(e.id)}<strong>${e.name}</strong>${n(`device_${e.id}`, e.notify_service || "", e.name)}${r((e) => [e.querySelector("select").value].filter(Boolean))}</div>`)}</div></fieldset>
       <fieldset class="full"><legend>${this.s("Family device", "Gezinsapparaat")}</legend><p class="muted">${this.s("Gets the family notifications. Tick more than one if everyone should get them.", "Krijgt de gezinsmeldingen. Vink er meer aan als iedereen ze moet krijgen.")}</p><div class="checkbox-group">${this.devicesWith(t).map((e) => A`<label class="check"><input name="family_notify_services" type="checkbox" value=${e.id} ?checked=${t.includes(e.id)}>${e.name}</label>`)}</div><p>${r((e) => [...e.querySelectorAll("input:checked")].map((e) => e.value))}</p></fieldset>
+      ${this.field(this.s("Preparation time for travel notifications (minutes)", "Voorbereidingstijd bij reismeldingen (minuten)"), "travel_prep_minutes", e.travel_prep_minutes ?? 15, "number", !0, {
+			min: 0,
+			max: 240
+		})}
       <details class="full"><summary>${this.s("More options", "Meer opties")}</summary><div class="notify-box">
         <label class="check full"><input name="reminders_enabled" type="checkbox" ?checked=${e.reminders_enabled !== !1}>${this.s("Notifications on", "Meldingen aan")}</label>
         ${this.select(this.s("Imported events without their own choice", "Geïmporteerde afspraken zonder eigen keuze"), "default_reminder_minutes", String(e.default_reminder_minutes ?? 15), [["-1", this.s("No notification", "Geen melding")], ...this.leadOptions(Number(e.default_reminder_minutes ?? 15)).filter(([e]) => e !== "evening")])}
@@ -5016,6 +5114,7 @@ var Ft = [
 			"calendar-category": t.id ? "Agendacategorie bewerken" : "Agendacategorie maken",
 			"calendar-source": "Agendakoppeling bewerken",
 			person: t.id ? "Familielid bewerken" : "Familielid toevoegen",
+			contact: t.id ? "Contact bewerken" : "Contact toevoegen",
 			preferences: "Weergave & standaarden",
 			notifications: "Meldingen",
 			"ha-calendars": "Agenda’s uit Home Assistant",
@@ -5039,6 +5138,7 @@ var Ft = [
 			"calendar-categories": "Calendar categories",
 			"calendar-category": t.id ? "Edit calendar category" : "Create a calendar category",
 			"calendar-source": "Edit calendar connection",
+			contact: t.id ? "Edit contact" : "Add a contact",
 			person: t.id ? "Edit family member" : "Add a family member",
 			preferences: "Display & defaults",
 			notifications: "Notifications",
@@ -5124,7 +5224,7 @@ var Ft = [
       ${e.every((e) => !e.enabled) ? this.empty(this.t("view_only"), this.t("ask_admin_permissions")) : M}`;
 	}
 	eventDetail(e) {
-		return A`<div class="event-detail"><div class="detail-date" style=${`--event-color:${this.eventColor(e)}`}><span>${this.date(B(new Date(e.occurrence_start)), { month: "short" })}</span><strong>${new Date(e.occurrence_start).getDate()}</strong></div><div><h3>${this.date(B(new Date(e.occurrence_start)))}</h3><p>${e.all_day ? this.s("All day", "Hele dag") : `${this.time(e.occurrence_start)} – ${this.time(e.occurrence_end)}`}</p>${B(new Date(e.occurrence_start)) === B(new Date(e.occurrence_end)) ? M : A`<p class="muted">${this.s("Ends", "Eindigt")} ${this.date(B(new Date(e.all_day ? new Date(e.occurrence_end).getTime() - 1 : e.occurrence_end)))}</p>`}</div></div><dl class="event-metadata"><div><dt>${this.s("Where", "Waar")}</dt><dd>${e.location || this.s("No location", "Geen locatie")}</dd></div><div><dt>${this.s("Who", "Wie")}</dt><dd class="event-people">${(e.person_ids || []).map((e) => A`<span class="check">${this.avatar(e)}${this.person(e)?.name || this.s("Family member", "Familielid")}</span>`)}</dd></div><div><dt>${this.s("Repeats", "Herhaalt")}</dt><dd>${e.recurrence || (e.series ? this.s("Yes", "Ja") : this.s("Does not repeat", "Herhaalt niet"))}</dd></div><div><dt>${this.s("Notification", "Melding")}</dt><dd>${this.reminderText(e)}</dd></div><div><dt>${this.s("Visibility", "Zichtbaarheid")}</dt><dd>${e.shared === !1 ? this.s("Private", "Privé") : this.s("Shared with family", "Gedeeld met gezin")}</dd></div></dl>${e.description ? A`<p class="event-description">${e.description}</p>` : M}${this.isHaEvent(e) ? A`<p class="muted">${this.s("From the calendar", "Uit de agenda")} ${(this.data.calendar.sources || []).find((t) => t.id === e.source_id)?.name || ""}.${e.can_update && e.can_delete ? "" : ` ${this.s("Changes that are missing here can be made in that calendar.", "Wat hier niet kan, wijzig je in die agenda zelf.")}`}</p>` : e.source_id ? A`<p class="muted">${this.s("Imported calendar event. People, category, reminder and visibility are kept; other changes are replaced on the next sync.", "Geïmporteerde agenda-afspraak. Personen, categorie, herinnering en zichtbaarheid blijven bewaard; andere wijzigingen worden bij de volgende sync vervangen.")}</p>` : M}${this.eventActions(e)}`;
+		return A`<div class="event-detail"><div class="detail-date" style=${`--event-color:${this.eventColor(e)}`}><span>${this.date(B(new Date(e.occurrence_start)), { month: "short" })}</span><strong>${new Date(e.occurrence_start).getDate()}</strong></div><div><h3>${this.date(B(new Date(e.occurrence_start)))}</h3><p>${e.all_day ? this.s("All day", "Hele dag") : `${this.time(e.occurrence_start)} – ${this.time(e.occurrence_end)}`}</p>${B(new Date(e.occurrence_start)) === B(new Date(e.occurrence_end)) ? M : A`<p class="muted">${this.s("Ends", "Eindigt")} ${this.date(B(new Date(e.all_day ? new Date(e.occurrence_end).getTime() - 1 : e.occurrence_end)))}</p>`}</div></div><dl class="event-metadata"><div><dt>${this.s("Where", "Waar")}</dt><dd>${e.location || this.s("No location", "Geen locatie")}</dd></div><div><dt>${this.s("Who", "Wie")}</dt><dd class="event-people">${(e.person_ids || []).map((e) => A`<span class="check">${this.avatar(e)}${this.person(e)?.name || this.s("Family member", "Familielid")}</span>`)}</dd></div><div><dt>${this.s("Repeats", "Herhaalt")}</dt><dd>${e.recurrence || (e.series ? this.s("Yes", "Ja") : this.s("Does not repeat", "Herhaalt niet"))}</dd></div><div><dt>${this.s("Notification", "Melding")}</dt><dd>${this.reminderText(e)}</dd></div>${e.travel_notify && !e.all_day ? A`<div><dt>${this.s("Travel", "Reismelding")}</dt><dd>${this.s("On", "Aan")}, ${e.prep_minutes ?? this.settingsData.travel_prep_minutes ?? 15} ${this.s("min to get ready", "min voorbereiding")}</dd></div>` : M}<div><dt>${this.s("Visibility", "Zichtbaarheid")}</dt><dd>${e.shared === !1 ? this.s("Private", "Privé") : this.s("Shared with family", "Gedeeld met gezin")}</dd></div></dl>${e.description ? A`<p class="event-description">${e.description}</p>` : M}${this.isHaEvent(e) ? A`<p class="muted">${this.s("From the calendar", "Uit de agenda")} ${(this.data.calendar.sources || []).find((t) => t.id === e.source_id)?.name || ""}.${e.can_update && e.can_delete ? "" : ` ${this.s("Changes that are missing here can be made in that calendar.", "Wat hier niet kan, wijzig je in die agenda zelf.")}`}</p>` : e.source_id ? A`<p class="muted">${this.s("Imported calendar event. People, category, reminder and visibility are kept; other changes are replaced on the next sync.", "Geïmporteerde agenda-afspraak. Personen, categorie, herinnering en zichtbaarheid blijven bewaard; andere wijzigingen worden bij de volgende sync vervangen.")}</p>` : M}${this.eventActions(e)}`;
 	}
 	isHaEvent(e) {
 		return String(e?.id || "").startsWith("ha|");
@@ -5211,7 +5311,7 @@ var Ft = [
 			let o = this.personChecks("person_ids", t.person_ids || (this.can("manage_calendar_all") ? [] : [this.me?.id]), !this.can("manage_calendar_all"));
 			if (t._detailsOnly) return A`<p class="full"><strong>${t.title}</strong><br><span class="muted">${this.s("The text and time belong to the calendar itself. Here you choose what the family sees.", "De tekst en tijd horen bij de agenda zelf. Hier kies je wat het gezin ziet.")}</span></p>${this.select("Category", "category", t.category || "other", this.calendarCategories().map((e) => [e.id, e.label]))}${o}${this.eventNotifyFields(t)}${this.shared(t)}`;
 			let s = t.id ? [] : (this.data.calendar.sources || []).filter((e) => e.source_type === "ha" && e.can_create && (this.can("manage_calendar_all") || e.person_id === this.me?.id));
-			return A`${s.length ? A`<div class="full">${this.select(this.s("Calendar", "Agenda"), "calendar", "", [["", "Family Organizer"], ...s.map((e) => [e.id, e.name])])}</div>` : M}${this.field("Event title", "title", t.title, "text", !0, { autofocus: !0 })}${this.field("Location", "location", t.location)}${this.field("Starts on", "day", i, "date", !0)}${this.field("Ends on (inclusive for all-day)", "end_day", t.all_day && r ? H(r.slice(0, 10), -1) : r.slice(0, 10) || i, "date", !0)}${this.field("Start time", "start", t.start_time || n.slice(11, 16) || "18:00", "time", !0)}${this.field("End time", "end", t.end_time || r.slice(11, 16) || "19:00", "time", !0)}<label class="check full"><input name="all_day" type="checkbox" ?checked=${!!t.all_day} @change=${(e) => this.showNotifyFields(e)}>${this.x("All-day event (time fields are ignored)")}</label>${this.select("Category", "category", t.category || "other", this.calendarCategories().map((e) => [e.id, e.label]))}${t._occurrence || this.isHaEvent(t) && t.series ? A`<p class="muted">${this.s("Only this day changes.", "Alleen deze keer verandert.")}</p>` : this.select("Repeat", "recurrence", t.recurrence || "", a)}${o}${this.eventNotifyFields(t)}${this.textarea("Notes", "description", t.description)}${this.shared(t)}`;
+			return A`${s.length ? A`<div class="full">${this.select(this.s("Calendar", "Agenda"), "calendar", "", [["", "Family Organizer"], ...s.map((e) => [e.id, e.name])])}</div>` : M}${this.field("Event title", "title", t.title, "text", !0, { autofocus: !0 })}${this.contacts.length ? this.contactPicker(t) : M}${this.field("Location", "location", t.location)}${this.field("Starts on", "day", i, "date", !0)}${this.field("Ends on (inclusive for all-day)", "end_day", t.all_day && r ? H(r.slice(0, 10), -1) : r.slice(0, 10) || i, "date", !0)}${this.field("Start time", "start", t.start_time || n.slice(11, 16) || "18:00", "time", !0)}${this.field("End time", "end", t.end_time || r.slice(11, 16) || "19:00", "time", !0)}<label class="check full"><input name="all_day" type="checkbox" ?checked=${!!t.all_day} @change=${(e) => this.showNotifyFields(e)}>${this.x("All-day event (time fields are ignored)")}</label>${this.select("Category", "category", t.category || "other", this.calendarCategories().map((e) => [e.id, e.label]))}${t._occurrence || this.isHaEvent(t) && t.series ? A`<p class="muted">${this.s("Only this day changes.", "Alleen deze keer verandert.")}</p>` : this.select("Repeat", "recurrence", t.recurrence || "", a)}${o}${this.eventNotifyFields(t)}${this.textarea("Notes", "description", t.description)}${this.shared(t)}`;
 		}
 		if (e === "grocery") {
 			let e = (this.data.groceries.lists || []).find((e) => e.id === (t.list_id || this.listId));
@@ -5335,7 +5435,10 @@ var Ft = [
 			};
 			return A`${this.field("Category name", "name", t.name, "text", !0, { autofocus: !0 })}${this.select("Parent category", "parent_id", t.parent_id || "", [["", "Root category"], ...(this.data.recipes.categories || []).filter((t) => !e(t)).map((e) => [e.id, this.categoryPath(e)])])}`;
 		}
-		return e === "calendar-category" ? A`${this.field("Category name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Icon (emoji)", "icon", t.icon || "🗒")}<label>${this.x("Color")}<input name="color" type="color" .value=${t.color || "#64748b"}></label>` : e === "calendar-source" ? A`${this.field("Calendar name", "name", t.name, "text", !0, { autofocus: !0 })}<label>${this.x("Color")}<input name="color" type="color" .value=${t.color || "#64748b"}></label><p class="muted full">${this.s("The URL and credentials stay in the Home Assistant integration settings.", "De URL en inloggegevens blijven in de Home Assistant-integratie-instellingen.")}</p>` : e === "person" ? A`${this.haUserPicker(t)}${this.field("Name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Family color", "color", this.color(t.color), "color")}${this.field("Home Assistant user ID", "user_id", t.user_id || t.ha_user_id)}
+		return e === "calendar-category" ? A`${this.field("Category name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Icon (emoji)", "icon", t.icon || "🗒")}<label>${this.x("Color")}<input name="color" type="color" .value=${t.color || "#64748b"}></label>` : e === "calendar-source" ? A`${this.field("Calendar name", "name", t.name, "text", !0, { autofocus: !0 })}<label>${this.x("Color")}<input name="color" type="color" .value=${t.color || "#64748b"}></label><p class="muted full">${this.s("The URL and credentials stay in the Home Assistant integration settings.", "De URL en inloggegevens blijven in de Home Assistant-integratie-instellingen.")}</p>` : e === "contact" ? A`${this.field("Name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field(this.s("Address", "Adres"), "address", t.address, "text", !1, { placeholder: this.s("Street 1, City", "Straat 1, Plaats") })}${this.field(this.s("Phone (optional)", "Telefoon (optioneel)"), "phone", t.phone, "tel")}${this.field(this.s("Birthday (optional)", "Verjaardag (optioneel)"), "birthday", t.birthday, "date")}${this.field(this.s("Fixed travel time in minutes (optional)", "Vaste reistijd in minuten (optioneel)"), "travel_minutes", t.travel_minutes ?? "", "number", !1, {
+			min: 0,
+			max: 1440
+		})}<p class="muted full">${this.s("Useful if you cycle or walk there. Leave it empty to look up the driving time.", "Handig als je er fietst of loopt. Laat leeg om de rijtijd met de auto te laten opzoeken.")}</p>${this.textarea("Notes", "notes", t.notes)}` : e === "person" ? A`${this.haUserPicker(t)}${this.field("Name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Family color", "color", this.color(t.color), "color")}${this.field("Home Assistant user ID", "user_id", t.user_id || t.ha_user_id)}
       ${this.field("Profile picture URL", "profile_picture", t.profile_picture || t.avatar_url, "url")}${this.field("Birthday", "birthday", t.birthday, "date")}
       ${this.select("Role preset", "role", t.role || "child", [["parent", "Parent (all rights)"], ["child", "Child (limited rights)"]])}
       ${t.role === "parent" ? A`${this.field("PIN code (4-8 digits)", "pin", "", "password", !t.id, {
@@ -5412,7 +5515,7 @@ var Ft = [
 		this.styles = Mt;
 	}
 };
-Z([R()], $.prototype, "page", void 0), Z([R()], $.prototype, "data", void 0), Z([R()], $.prototype, "selectedDay", void 0), Z([R()], $.prototype, "calendarView", void 0), Z([R()], $.prototype, "personFilter", void 0), Z([R()], $.prototype, "listId", void 0), Z([R()], $.prototype, "groceryAssignee", void 0), Z([R()], $.prototype, "groupAisles", void 0), Z([R()], $.prototype, "idleMinutes", void 0), Z([R()], $.prototype, "haCalendars", void 0), Z([R()], $.prototype, "tags", void 0), Z([R()], $.prototype, "mealWeek", void 0), Z([R()], $.prototype, "scorePeriod", void 0), Z([R()], $.prototype, "recipeSearch", void 0), Z([R()], $.prototype, "recipeCategory", void 0), Z([R()], $.prototype, "recipeId", void 0), Z([R()], $.prototype, "recipeBook", void 0), Z([R()], $.prototype, "recipeFromBook", void 0), Z([R()], $.prototype, "bookPage", void 0), Z([R()], $.prototype, "bookSingle", void 0), Z([R()], $.prototype, "servings", void 0), Z([R()], $.prototype, "selectedIngredients", void 0), Z([R()], $.prototype, "routes", void 0), Z([R()], $.prototype, "theme", void 0), Z([R()], $.prototype, "error", void 0), Z([R()], $.prototype, "calendarOverlay", void 0), Z([R()], $.prototype, "hiddenCalendarSources", void 0), Z([R()], $.prototype, "hiddenCalendarCategories", void 0), Z([R()], $.prototype, "notice", void 0), Z([R()], $.prototype, "pinPersonId", void 0), Z([R()], $.prototype, "todayPersonId", void 0), Z([R()], $.prototype, "settingsPinPersonId", void 0), Z([R()], $.prototype, "settingsUnlocked", void 0), Z([R()], $.prototype, "pinCapabilites", void 0), Z([R()], $.prototype, "loading", void 0), Z([R()], $.prototype, "saving", void 0), Z([R()], $.prototype, "editor", void 0), Z([R()], $.prototype, "mealTitleQuery", void 0), Z([R()], $.prototype, "haUsers", void 0), Z([R()], $.prototype, "notifyDevices", void 0), Z([R()], $.prototype, "calendarSearch", void 0), Z([R()], $.prototype, "celebrate", void 0), Z([R()], $.prototype, "coinCelebration", void 0), Z([R()], $.prototype, "choresManageOpen", void 0), Z([R()], $.prototype, "choresManageUnlocked", void 0), Z([R()], $.prototype, "choresPinPersonId", void 0), Z([R()], $.prototype, "treasuryManageOpen", void 0), Z([R()], $.prototype, "treasuryManageUnlocked", void 0), Z([R()], $.prototype, "treasuryPersonId", void 0), Z([R()], $.prototype, "pendingFreeCompletion", void 0), Z([R()], $.prototype, "pointsCelebration", void 0), customElements.get("family-organizer-panel") || customElements.define("family-organizer-panel", $);
+Z([R()], $.prototype, "page", void 0), Z([R()], $.prototype, "data", void 0), Z([R()], $.prototype, "selectedDay", void 0), Z([R()], $.prototype, "calendarView", void 0), Z([R()], $.prototype, "personFilter", void 0), Z([R()], $.prototype, "listId", void 0), Z([R()], $.prototype, "groceryAssignee", void 0), Z([R()], $.prototype, "groupAisles", void 0), Z([R()], $.prototype, "idleMinutes", void 0), Z([R()], $.prototype, "haCalendars", void 0), Z([R()], $.prototype, "contactQuery", void 0), Z([R()], $.prototype, "travelResult", void 0), Z([R()], $.prototype, "tags", void 0), Z([R()], $.prototype, "mealWeek", void 0), Z([R()], $.prototype, "scorePeriod", void 0), Z([R()], $.prototype, "recipeSearch", void 0), Z([R()], $.prototype, "recipeCategory", void 0), Z([R()], $.prototype, "recipeId", void 0), Z([R()], $.prototype, "recipeBook", void 0), Z([R()], $.prototype, "recipeFromBook", void 0), Z([R()], $.prototype, "bookPage", void 0), Z([R()], $.prototype, "bookSingle", void 0), Z([R()], $.prototype, "servings", void 0), Z([R()], $.prototype, "selectedIngredients", void 0), Z([R()], $.prototype, "routes", void 0), Z([R()], $.prototype, "theme", void 0), Z([R()], $.prototype, "error", void 0), Z([R()], $.prototype, "calendarOverlay", void 0), Z([R()], $.prototype, "hiddenCalendarSources", void 0), Z([R()], $.prototype, "hiddenCalendarCategories", void 0), Z([R()], $.prototype, "notice", void 0), Z([R()], $.prototype, "pinPersonId", void 0), Z([R()], $.prototype, "todayPersonId", void 0), Z([R()], $.prototype, "settingsPinPersonId", void 0), Z([R()], $.prototype, "settingsUnlocked", void 0), Z([R()], $.prototype, "pinCapabilites", void 0), Z([R()], $.prototype, "loading", void 0), Z([R()], $.prototype, "saving", void 0), Z([R()], $.prototype, "editor", void 0), Z([R()], $.prototype, "mealTitleQuery", void 0), Z([R()], $.prototype, "haUsers", void 0), Z([R()], $.prototype, "notifyDevices", void 0), Z([R()], $.prototype, "calendarSearch", void 0), Z([R()], $.prototype, "celebrate", void 0), Z([R()], $.prototype, "coinCelebration", void 0), Z([R()], $.prototype, "choresManageOpen", void 0), Z([R()], $.prototype, "choresManageUnlocked", void 0), Z([R()], $.prototype, "choresPinPersonId", void 0), Z([R()], $.prototype, "treasuryManageOpen", void 0), Z([R()], $.prototype, "treasuryManageUnlocked", void 0), Z([R()], $.prototype, "treasuryPersonId", void 0), Z([R()], $.prototype, "pendingFreeCompletion", void 0), Z([R()], $.prototype, "pointsCelebration", void 0), customElements.get("family-organizer-panel") || customElements.define("family-organizer-panel", $);
 var Vt = class extends HTMLElement {
 	setConfig(e) {
 		this._panel || (this._panel = document.createElement("family-organizer-panel"), this._panel.style.display = "block", this._panel.style.minHeight = "100vh", this.appendChild(this._panel), this._hass && (this._panel.hass = this._hass));

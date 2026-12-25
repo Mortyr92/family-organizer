@@ -1,0 +1,6 @@
+This release also contains everything from 0.10.1.
+
+- New: contacts are back. The Birthdays page is now Contacts, with a name, address, phone number and birthday, and the upcoming birthdays below. Contacts saved before 0.9.12 are shown again.
+- New: choose a contact in an event to fill in the location.
+- New: travel notification. It tells you when to leave: travel time plus preparation time before the event starts. The preparation time is 15 minutes by default (Settings > Notifications) and can be changed per event.
+- The travel time is the driving time from home through the Waze Travel Time integration of Home Assistant, or a fixed time that you fill in for an event or contact, for example when you cycle.

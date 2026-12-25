@@ -76,11 +76,11 @@ export function presetCapability(role: string, capability: string) {
     || (role === "child" && ["manage_calendar_own", "manage_groceries", "manage_todos", "manage_meal_plan", "complete_own_chores", "manage_recipes", "manage_journal"].includes(capability));
 }
 export function calendarPayload(item: Item) {
-  const fields = ["title", "start", "end", "all_day", "person_ids", "description", "location", "recurrence", "exdates", "source_id", "external_id", "shared", "reminder_minutes", "reminder_time", "notify_to", "category"];
+  const fields = ["title", "start", "end", "all_day", "person_ids", "description", "location", "recurrence", "exdates", "source_id", "external_id", "shared", "reminder_minutes", "reminder_time", "notify_to", "category", "contact_id", "travel_notify", "travel_minutes", "prep_minutes"];
   return Object.fromEntries(fields.filter(field => item[field] !== undefined).map(field => [field, item[field]]));
 }
 export function duplicateEvent(event: Item) {
-  const fields = ["all_day", "person_ids", "description", "location", "recurrence", "shared", "category", "reminder_minutes", "reminder_time", "notify_to"];
+  const fields = ["all_day", "person_ids", "description", "location", "recurrence", "shared", "category", "reminder_minutes", "reminder_time", "notify_to", "contact_id", "travel_notify", "travel_minutes", "prep_minutes"];
   return {
     ...Object.fromEntries(fields.filter(field => event[field] !== undefined).map(field => [field, event[field]])),
     title: `${event.title} (copy)`,
@@ -103,10 +103,10 @@ export function nextBirthday(birthday: string | undefined | null, today: string)
   return { date: next, days, age: year ? Number(next.slice(0, 4)) - Number(year) : undefined };
 }
 export function organizerRoute(hash: string) {
-  const match = hash.match(/^#fo\/(today|calendar|lists|chores|recipes|treasury|birthdays|settings|groceries|todos)(?:\/(.+))?$/);
+  const match = hash.match(/^#fo\/(today|calendar|lists|chores|recipes|treasury|contacts|settings|groceries|todos|birthdays)(?:\/(.+))?$/);
   if (!match) return undefined;
   // Links from before the lists were combined.
-  const page = ["groceries", "todos"].includes(match[1]) ? "lists" : match[1];
+  const page = ["groceries", "todos"].includes(match[1]) ? "lists" : match[1] === "birthdays" ? "contacts" : match[1];
   try { return { page, recipeId: match[1] === "recipes" ? decodeURIComponent(match[2] || "") : "", malformed: false }; }
   catch { return { page, recipeId: "", malformed: true }; }
 }

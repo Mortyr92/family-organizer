@@ -34,6 +34,7 @@ from .recipe_images import (
 from .notifications import async_send, notify_devices, texts
 from .pin_guard import PinGuard
 from .timeutil import local_day, local_now
+from .travel import TravelError, preparation
 from .permissions import (
     ROLE_CAPABILITIES,
     can_view,
@@ -50,6 +51,7 @@ _COLLECTIONS = {
     "groceries": {"items", "lists", "meal_slots", "meal_plans", "staples"},
     "chores": {"items", "completions", "point_adjustments", "rewards"},
     "recipes": {"items", "categories"},
+    "contacts": {"items"},
     "settings": {"items"},
 }
 # Set by the server only; clients send a plain "pin" instead.
@@ -206,6 +208,10 @@ def _validate_settings(values: dict) -> dict:
         result["default_reminder_minutes"] = vol.All(vol.Coerce(int), vol.Range(min=-1, max=10080))(
             result["default_reminder_minutes"]
         )
+    if "travel_prep_minutes" in result:
+        result["travel_prep_minutes"] = vol.All(vol.Coerce(int), vol.Range(min=0, max=240))(
+            result["travel_prep_minutes"]
+        )
     if "reminders_enabled" in result:
         result["reminders_enabled"] = bool(result["reminders_enabled"])
     if "ha_calendars" in result:
@@ -355,6 +361,7 @@ async def _mutate(hass, connection, msg, operation):
         "groceries": "manage_meal_plan" if collection in {"meal_slots", "meal_plans"} else "manage_groceries",
         "chores": "manage_chores",
         "recipes": "manage_recipes",
+        "contacts": "manage_contacts",
     }[resource]
     is_recipe = resource == "recipes" and collection == "items"
     stale_images: list = []
@@ -1065,6 +1072,26 @@ async def ws_change_occurrence(hass, connection, msg):
     connection.send_result(msg["id"], result)
 
 
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/travel_time", vol.Required("item"): dict})
+@websocket_api.async_response
+async def ws_travel_time(hass, connection, msg):
+    """Try out the travel time of an event that is being edited."""
+    manager = _manager(hass)
+    settings = _settings(manager)
+    check_capability(
+        _user(connection), "calendar", "manage_calendar_own", settings, people=_people(manager),
+    )
+    travel = hass.data[DOMAIN]["travel"]
+    try:
+        minutes = travel.fixed_minutes(msg["item"])
+        if minutes is None:
+            minutes = await travel.async_route(msg["item"])
+    except TravelError as err:
+        connection.send_error(msg["id"], err.code, str(err))
+        return
+    connection.send_result(msg["id"], {"minutes": minutes, "preparation": preparation(msg["item"], settings)})
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tags"})
 @callback
 def ws_tags(hass, connection, msg):
@@ -1185,7 +1212,7 @@ def async_register(hass):
         ws_list, ws_create, ws_update, ws_delete, ws_clear_checked_groceries, ws_recipe_to_groceries,
         ws_complete_chore, ws_uncomplete_chore, ws_adjust_points, ws_buy_reward, ws_subscribe, ws_settings,
         ws_verify_pin, ws_lock_pin, ws_import_recipe, ws_ha_users,
-        ws_notify_devices, ws_test_notification, ws_change_occurrence, ws_ha_calendars, ws_ha_event, ws_tags,
+        ws_notify_devices, ws_test_notification, ws_change_occurrence, ws_ha_calendars, ws_ha_event, ws_tags, ws_travel_time,
         ws_meals_to_groceries, ws_staples_to_groceries,
     ):
         websocket_api.async_register_command(hass, command)
