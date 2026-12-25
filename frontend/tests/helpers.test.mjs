@@ -272,3 +272,10 @@ test("turns, finished chores and page links", () => {
   assert.equal(organizerRoute("#fo/treasury").page, "treasury");
   assert.equal(organizerRoute("#fo/groceries").page, "lists");
 });
+test("monthly chores without a day return a month after they are done", () => {
+  const base = { created: "2026-01-01", schedule: "monthly", month_day: null };
+  assert.equal(choreDue(base, "2026-01-20"), true);
+  const done = { ...base, completed: ["2026-01-31T10:00:00"] };
+  assert.deepEqual(["2026-01-31", "2026-02-27", "2026-02-28", "2026-03-09"].map(day => choreDue(done, day)), [true, false, true, true]);
+  assert.equal(choreDue({ ...done, month_day: 15 }, "2026-02-15"), true);
+});

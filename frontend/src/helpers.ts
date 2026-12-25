@@ -142,6 +142,13 @@ export function recipeChapters(recipes: Item[], categories: Item[]) {
   if (uncategorized.length) chapters.push({ id: "", title: "", recipes: uncategorized });
   return chapters;
 }
+/** Without a fixed day a chore stays available until it is done, and returns a period later. */
+function availableAgain(chore: Item, day: string, following: (last: string) => string) {
+  const completed = ((chore.completed || []) as string[]).map(value => value.length > 10 ? iso(new Date(value)) : value).filter(value => value <= day).sort();
+  const last = completed.at(-1);
+  // On the day itself it is still shown, as done.
+  return !last || day === last || day >= following(last);
+}
 export function choreDue(chore: Item, day: string, paused = false) {
   const created = String(chore.created || chore.due_date || day).slice(0, 10);
   if (day < created) return false;
@@ -152,14 +159,10 @@ export function choreDue(chore: Item, day: string, paused = false) {
   if (chore.schedule === "weekly") {
     const weekdayList = (chore.weekdays || []).map(Number);
     if (weekdayList.length) return weekdayList.includes((date.getDay() + 6) % 7);
-    const completed = ((chore.completed || []) as string[]).map(value => String(value).slice(0, 10)).filter(value => value <= day);
-    if (!completed.length) return true;
-    const anchor = completed.reduce((a, b) => (a > b ? a : b));
-    const elapsedWeekly = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(dayDate(anchor).getFullYear(), dayDate(anchor).getMonth(), dayDate(anchor).getDate())) / 86400000);
-    return elapsedWeekly >= 7;
+    return availableAgain(chore, day, last => shift(last, 7));
   }
   if (String(chore.schedule).startsWith("weekly:")) return String(chore.schedule).split(":")[1].split(",").includes(date.toLocaleDateString("en", { weekday: "long" }).toLowerCase());
-  if (chore.schedule === "monthly") return date.getDate() === Number(chore.month_day || dayDate(created).getDate());
+  if (chore.schedule === "monthly") return chore.month_day ? date.getDate() === Number(chore.month_day) : availableAgain(chore, day, last => moveDate(last, "month", 1));
   const interval = Math.max(1, Number(chore.interval_days || String(chore.schedule).split(":")[1]) || 1);
   const elapsed = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(dayDate(created).getFullYear(), dayDate(created).getMonth(), dayDate(created).getDate())) / 86400000);
   return elapsed % interval === 0;

@@ -104,3 +104,14 @@ def test_leaderboard_uses_who_did_the_chore_and_ignores_purchases():
     ]
     assert leaderboard(chores, "week", date(2026, 9, 30), completions) == {"a": 5, "b": 2}
     assert leaderboard(chores, "week", date(2026, 9, 30), []) == {}
+
+
+def test_chores_without_a_day_return_after_a_period():
+    monthly = {"schedule": "monthly", "month_day": None, "created": "2026-01-01"}
+    assert chore_due(monthly, date(2026, 1, 1)) and chore_due(monthly, date(2026, 1, 20))
+    monthly["completed"] = ["2026-01-31T10:00:00"]
+    assert chore_due(monthly, date(2026, 1, 31))  # shown as done
+    assert not chore_due(monthly, date(2026, 2, 27))
+    assert chore_due(monthly, date(2026, 2, 28)) and chore_due(monthly, date(2026, 3, 9))
+    weekly = {"schedule": "weekly", "weekdays": [], "created": "2026-01-01", "completed": ["2026-12-25T22:30:00+00:00"]}
+    assert [chore_due(weekly, date(2026, 12, 25)), chore_due(weekly, date(2026, 12, 31)), chore_due(weekly, date(2027, 1, 1))] == [True, False, True]
