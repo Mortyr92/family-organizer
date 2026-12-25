@@ -2,6 +2,8 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # The "Run workflow" button on GitHub releases the version that is on main.
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -22,7 +24,8 @@ jobs:
           import os
           from pathlib import Path
           version = json.loads(Path("custom_components/family_organizer/manifest.json").read_text())["version"]
-          assert os.environ["GITHUB_REF_NAME"] == f"v{version}", "Tag must match integration version"
+          expected = "main" if os.environ["GITHUB_REF_TYPE"] == "branch" else f"v{version}"
+          assert os.environ["GITHUB_REF_NAME"] == expected, "Release from main, or push a tag that matches the integration version"
           assert json.loads(Path("frontend/package.json").read_text())["version"] == version
           lock = json.loads(Path("frontend/package-lock.json").read_text())
           assert lock["version"] == lock["packages"][""]["version"] == version
@@ -35,6 +38,9 @@ jobs:
           cd custom_components/family_organizer
           zip -r ../../family_organizer.zip . -x '__pycache__/*' '*.pyc'
           unzip -l ../../family_organizer.zip panel/family-organizer-panel.js manifest.json
-      - run: gh release create "$GITHUB_REF_NAME" family_organizer.zip --notes-file "docs/release-${GITHUB_REF_NAME#v}.txt"
+      - name: Publish
+        run: |
+          version=$(python -c 'import json; print(json.load(open("custom_components/family_organizer/manifest.json"))["version"])')
+          gh release create "v$version" family_organizer.zip --target "$GITHUB_SHA" --title "v$version" --notes-file "docs/release-$version.txt"
         env:
           GH_TOKEN: ${{ github.token }}
