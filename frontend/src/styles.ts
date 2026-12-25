@@ -582,6 +582,18 @@ export const panelStyles = css`
   .meal-choices { display:grid; gap:12px; }
   .idle-choice { display:grid; gap:6px; margin-top:16px; }
   .device-row .check { flex:1; }
+  .folder-path { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+  .folder-list { display:grid; gap:8px; max-height:40vh; overflow:auto; }
+  .folder-list button { text-align:left; justify-content:flex-start; border-radius:12px; }
+  dialog.photo-frame { width:100vw; height:100vh; max-width:none; max-height:none; margin:0; padding:0; border:0; border-radius:0; background:#111; color:#fff; overflow:hidden; cursor:pointer; animation:none; }
+  .photo-frame img { position:absolute; inset:0; width:100%; height:100%; }
+  .frame-back { object-fit:cover; filter:blur(30px) brightness(.5); transform:scale(1.1); }
+  .frame-photo { object-fit:contain; }
+  .frame-info { position:absolute; inset:auto 0 0; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px 40px; padding:80px 32px 28px; background:linear-gradient(transparent,#000c); font-size:20px; text-shadow:0 1px 4px #000; }
+  .frame-info>div { display:grid; gap:4px; }
+  .frame-clock { font-size:clamp(48px,9vw,96px); line-height:1; font-weight:600; font-variant-numeric:tabular-nums; }
+  .frame-info ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  .frame-info li { display:flex; align-items:center; gap:10px; }
   .device-row { grid-column:1 / -1; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
   .device-row strong { flex:1 1 110px; min-width:0; }
   .device-row select { flex:2 1 190px; min-width:0; }

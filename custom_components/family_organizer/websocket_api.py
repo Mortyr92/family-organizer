@@ -32,6 +32,7 @@ from .recipe_images import (
     unused_images,
 )
 from .notifications import async_send, notify_devices, texts
+from .photo_scan import ScanError, ai_entities, async_scan
 from .pin_guard import PinGuard
 from .timeutil import local_day, local_now
 from .travel import TravelError, preparation
@@ -208,6 +209,10 @@ def _validate_settings(values: dict) -> dict:
         result["default_reminder_minutes"] = vol.All(vol.Coerce(int), vol.Range(min=-1, max=10080))(
             result["default_reminder_minutes"]
         )
+    if result.get("ai_task_entity"):
+        vol.Match(r"^ai_task\.[a-z0-9_]+$")(str(result["ai_task_entity"]))
+    if result.get("photo_folder"):
+        vol.Match(r"^media-source://")(str(result["photo_folder"]))
     if "travel_prep_minutes" in result:
         result["travel_prep_minutes"] = vol.All(vol.Coerce(int), vol.Range(min=0, max=240))(
             result["travel_prep_minutes"]
@@ -1092,6 +1097,32 @@ async def ws_travel_time(hass, connection, msg):
     connection.send_result(msg["id"], {"minutes": minutes, "preparation": preparation(msg["item"], settings)})
 
 
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ai_entities"})
+@callback
+def ws_ai_entities(hass, connection, msg):
+    """List the AI services that can look at a photo."""
+    manager = _manager(hass)
+    check_capability(
+        _user(connection), "settings", "manage_settings", _settings(manager), people=_people(manager),
+    )
+    connection.send_result(msg["id"], ai_entities(hass))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/scan_photo", vol.Required("image"): str})
+@websocket_api.async_response
+async def ws_scan_photo(hass, connection, msg):
+    """Propose events from a photo; nothing is added to the calendar yet."""
+    manager = _manager(hass)
+    settings = _settings(manager)
+    check_capability(
+        _user(connection), "calendar", "manage_calendar_own", settings, people=_people(manager),
+    )
+    try:
+        connection.send_result(msg["id"], await async_scan(hass, msg["image"], settings))
+    except ScanError as err:
+        connection.send_error(msg["id"], err.code, str(err))
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tags"})
 @callback
 def ws_tags(hass, connection, msg):
@@ -1212,7 +1243,7 @@ def async_register(hass):
         ws_list, ws_create, ws_update, ws_delete, ws_clear_checked_groceries, ws_recipe_to_groceries,
         ws_complete_chore, ws_uncomplete_chore, ws_adjust_points, ws_buy_reward, ws_subscribe, ws_settings,
         ws_verify_pin, ws_lock_pin, ws_import_recipe, ws_ha_users,
-        ws_notify_devices, ws_test_notification, ws_change_occurrence, ws_ha_calendars, ws_ha_event, ws_tags, ws_travel_time,
+        ws_notify_devices, ws_test_notification, ws_change_occurrence, ws_ha_calendars, ws_ha_event, ws_tags, ws_travel_time, ws_ai_entities, ws_scan_photo,
         ws_meals_to_groceries, ws_staples_to_groceries,
     ):
         websocket_api.async_register_command(hass, command)
