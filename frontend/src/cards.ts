@@ -1,5 +1,5 @@
-import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { activeAssignee, assigneeIds, choreCompletion, choreDue, choreForPerson, eventsOnDay, iso, dayDate, localeName, occurrences, shift, type Item } from "./helpers";
+import { LitElement, css, html, nothing, type CSSResultGroup, type TemplateResult } from "lit";
+import { activeAssignee, assigneeIds, choreCompletion, choreDue, choreForPerson, eventCategories, eventsOnDay, iso, dayDate, LIST_DAYS, localeName, occurrences, shift, type Item } from "./helpers";
 
 type Hass = {
   language?: string;
@@ -107,7 +107,7 @@ abstract class FamilyCard extends LitElement {
     try { await this.shared!.hass.callWS(message); this.shared!.error = ""; await this.shared!.load("chores"); }
     catch (error) { this.shared!.error = String((error as Item)?.message || error); this.requestUpdate(); }
   }
-  private open(page: string) {
+  protected open(page: string) {
     history.pushState(null, "", `/family-organizer#fo/${page}`);
     window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
   }
@@ -117,7 +117,7 @@ abstract class FamilyCard extends LitElement {
       ${this.shared?.error ? html`<p class="error" role="alert">${this.shared.error}</p>` : nothing}
       ${ready ? content() : this.shared?.error ? nothing : html`<p class="muted">…</p>`}</ha-card>`;
   }
-  static styles = css`
+  static styles: CSSResultGroup = css`
     ha-card { padding:16px; display:block; }
     .title { all:unset; cursor:pointer; display:block; width:100%; font-size:1.2em; font-weight:500; margin-bottom:10px; color:var(--primary-text-color); }
     .title:focus-visible { outline:2px solid var(--primary-color, #03a9f4); }
@@ -156,6 +156,75 @@ export class FamilyTodayCard extends FamilyCard {
       })}`;
     });
   }
+}
+
+/** The list view of the calendar page as a card. */
+export class FamilyListCard extends FamilyCard {
+  static resources = ["calendar"];
+  getCardSize() { return 8; }
+  // In a sections dashboard the card can be made any size; the list then scrolls.
+  getGridOptions() { return { columns: 12, rows: "auto", min_columns: 6, min_rows: 3 }; }
+  private avatar(id: string) {
+    const person = this.person(id), picture = person?.profile_picture || person?.avatar_url;
+    if (!person) return nothing;
+    return picture ? html`<img class="avatar" src=${picture} alt=${person.name} title=${person.name} style=${`--person-color:${this.color(person.color)}`} loading="lazy" referrerpolicy="no-referrer">`
+      : html`<span class="avatar" title=${person.name} style=${`--person-color:${this.color(person.color)}`}>${person.initials || person.name?.[0] || "?"}</span>`;
+  }
+  protected render() {
+    return this.card(this.s("Family calendar", "Gezinsagenda"), "calendar", () => {
+      const days = this.days(LIST_DAYS), now = new Date(), calendar = this.data.calendar;
+      const categories = eventCategories(calendar.categories, (en, nl) => this.s(en, nl));
+      const all = occurrences(calendar.items || [], days[0], days.at(-1)!)
+        .filter(event => !this.config.person || !(event.person_ids || []).length || event.person_ids.includes(this.config.person));
+      // Same choice as on the calendar page: every day, or only days with events.
+      const showAll = this.settings.calendar_list_mode === "all";
+      return html`<div class="list" tabindex="0" role="region" aria-label=${this.s("Events", "Afspraken")}>${days.map((day, i) => {
+        const events = eventsOnDay(all, day), date = dayDate(day);
+        if (!events.length && i && !showAll) return nothing;
+        return html`<section><h3 class=${i ? "" : "today"}><span>${i < 2 ? this.dayName(day) : date.toLocaleDateString(this.locale, { weekday: "long" })}</span><small>${date.toLocaleDateString(this.locale, { day: "numeric", month: "long" })}</small></h3>
+          ${events.length ? events.map(event => {
+            const category = categories.find(value => value.id === (event.category || "other")) || categories.at(-1)!;
+            const own = this.person(event.person_ids?.[0])?.color || (calendar.sources || []).find((source: Item) => source.id === event.source_id)?.color;
+            const color = category.id !== "other" ? category.color : own || category.color;
+            const past = !event.all_day && new Date(event.occurrence_end) < now;
+            return html`<button class=${`event ${past ? "past" : ""}`} style=${`--event-color:${this.color(color)}`} @click=${() => this.open("calendar")}>
+              <span class="time">${event.all_day ? this.s("All day", "Hele dag") : html`${this.time(event.occurrence_start)}<small>${this.time(event.occurrence_end)}</small>`}</span>
+              <span class="icon" aria-hidden="true">${category.icon}</span>
+              <span class="copy"><strong>${event.title}</strong>${event.location ? html`<small>${event.location}</small>` : nothing}</span>
+              <span class="people">${(event.person_ids || []).map((id: string) => this.avatar(id))}</span></button>`;
+          }) : html`<p class="muted">${this.s("Nothing planned.", "Niets gepland.")}</p>`}</section>`;
+      })}</div>`;
+    });
+  }
+  static styles: CSSResultGroup = [FamilyCard.styles, css`
+    :host { display:block; height:100%; }
+    ha-card { display:flex; flex-direction:column; height:100%; box-sizing:border-box; padding:0; overflow:hidden; }
+    .title { box-sizing:border-box; padding:16px 16px 12px; margin:0; }
+    ha-card>p { padding:0 16px 12px; }
+    .list { flex:1 1 auto; min-height:0; overflow-y:auto; container-type:inline-size; }
+    h3 { position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:0; padding:8px 16px; font-size:1.05em; font-weight:600; background:var(--secondary-background-color, #f1f1f1); color:var(--primary-text-color); }
+    h3 span::first-letter { text-transform:uppercase; }
+    h3.today span { color:var(--primary-color, #03a9f4); }
+    h3 small { font-weight:400; color:var(--secondary-text-color); }
+    section p { padding:8px 16px; }
+    .event { all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px 16px; color:var(--primary-text-color); border-top:1px solid var(--divider-color, #e0e0e0); }
+    h3 + .event { border-top:0; }
+    .event:hover { background:var(--secondary-background-color, #f1f1f1); }
+    .event:focus-visible, .list:focus-visible { outline:2px solid var(--primary-color, #03a9f4); outline-offset:-2px; }
+    .past { opacity:.55; }
+    .time { flex:0 0 58px; font-variant-numeric:tabular-nums; }
+    .event small { display:block; color:var(--secondary-text-color); }
+    .icon { flex:0 0 32px; height:32px; display:grid; place-items:center; border-radius:10px; background:var(--event-color); font-size:17px; }
+    .copy { flex:1; min-width:0; overflow-wrap:anywhere; }
+    .copy strong { font-weight:600; }
+    .people { display:flex; gap:6px; }
+    .avatar { width:26px; height:26px; box-sizing:border-box; display:grid; place-items:center; border-radius:50%; object-fit:cover; border:2px solid var(--person-color); background:var(--person-color); color:#fff; font-size:10px; font-weight:600; }
+    @container (max-width:380px) {
+      .event { gap:8px; padding:8px 12px; }
+      .time { flex-basis:46px; }
+      .people { gap:0; }
+      .avatar + .avatar { margin-left:-10px; }
+    }`];
 }
 
 export class FamilyMealsCard extends FamilyCard {
@@ -227,13 +296,14 @@ export class FamilyCardEditor extends LitElement {
     const type = String(this.config.type || ""), s = (en: string, nl: string) => this.dutch ? nl : en;
     return html`<label>${s("Title (optional)", "Titel (optioneel)")}<input .value=${this.config.title || ""} @change=${(e: Event) => this.change("title", (e.target as HTMLInputElement).value.trim())}></label>
       ${type.endsWith("meals") ? nothing : html`<label>${s("Family member", "Familielid")}<select @change=${(e: Event) => this.change("person", (e.target as HTMLSelectElement).value)}><option value="">${s("Everyone", "Iedereen")}</option>${this.people.map(person => html`<option value=${person.id} ?selected=${person.id === this.config.person}>${person.name}</option>`)}</select></label>`}
-      ${type.endsWith("chores") ? nothing : html`<label>${s("Number of days", "Aantal dagen")}<input type="number" min="1" max="14" .value=${String(this.config.days || (type.endsWith("meals") ? 3 : 1))} @change=${(e: Event) => this.change("days", Number((e.target as HTMLInputElement).value))}></label>`}`;
+      ${type.endsWith("chores") ? nothing : html`<label>${s("Number of days", "Aantal dagen")}<input type="number" min="1" max="14" .value=${String(this.config.days || (type.endsWith("list") ? LIST_DAYS : type.endsWith("meals") ? 3 : 1))} @change=${(e: Event) => this.change("days", Number((e.target as HTMLInputElement).value))}></label>`}`;
   }
   static styles = css`:host { display:grid; gap:14px; } label { display:grid; gap:5px; } input, select { font:inherit; padding:10px; border-radius:6px; border:1px solid var(--divider-color, #ccc); background:var(--card-background-color, #fff); color:var(--primary-text-color, #111); }`;
 }
 
 const definitions: [string, CustomElementConstructor, string, string][] = [
   ["family-organizer-today", FamilyTodayCard, "Family Organizer: calendar", "Events of today or the coming days, for everyone or one person."],
+  ["family-organizer-list", FamilyListCard, "Family Organizer: calendar list", "The list view of the calendar, for everyone or one person."],
   ["family-organizer-meals", FamilyMealsCard, "Family Organizer: meals", "What is planned to eat in the coming days."],
   ["family-organizer-chores", FamilyChoresCard, "Family Organizer: chores", "Today’s chores to check off, for everyone or one child."],
 ];

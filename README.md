@@ -251,10 +251,11 @@ actions:
 ## Dashboard cards
 
 Add them from the card picker, or in YAML. `person` (ID) and `days` are optional; the
-visual editor lists the family members.
+visual editor lists the family members. `family-organizer-list` is the list view of the
+calendar; in a sections dashboard it scrolls when you give it a fixed height.
 
 ```yaml
-type: custom:family-organizer-chores   # or family-organizer-today, family-organizer-meals
+type: custom:family-organizer-list   # or family-organizer-today, -meals, -chores
 person: 1a2b3c
 ```
 

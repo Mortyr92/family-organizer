@@ -2,7 +2,7 @@ import { LitElement, html, nothing, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 import { live } from "lit/directives/live.js";
-import { activeAssignee, assigneeIds, calendarDates, calendarPayload, choreCompletion, choreDue, choreForPerson, choreNotifyTime, choreStatus, DEFAULT_DAYPARTS, dayDate, duplicateEvent, eventLayout, eventsOnDay, fraction, iso, latestRecipes, localeName, moveDate, nextBirthday, occurrences, organizerRoute, presetCapability, recipeChapters, reminderLead, RECIPE_BOOK_ROUTE, resolveGroceryList, shift, unsupportedRecurrence, weekStart, weekStartIndex, type Item } from "./helpers";
+import { activeAssignee, assigneeIds, calendarDates, calendarPayload, choreCompletion, choreDue, choreForPerson, choreNotifyTime, choreStatus, DEFAULT_DAYPARTS, dayDate, duplicateEvent, eventCategories, eventLayout, eventsOnDay, fraction, iso, latestRecipes, localeName, moveDate, nextBirthday, occurrences, organizerRoute, presetCapability, recipeChapters, reminderLead, RECIPE_BOOK_ROUTE, resolveGroceryList, shift, unsupportedRecurrence, weekStart, weekStartIndex, type Item } from "./helpers";
 import { convertIngredient, parseImportedIngredients } from "./recipe-units";
 import { registerCards } from "./cards";
 import { aisleIds, aisleName, aisleOf, byAisle } from "./aisles";
@@ -1031,18 +1031,7 @@ export class FamilyOrganizerPanel extends LitElement {
     } catch (error) { this.error = this.message(error); }
     finally { this.saving = false; }
   }
-  private calendarCategories(): { id: string; label: string; icon: string; color: string }[] {
-    const stored = this.data.calendar.categories || [];
-    if (stored.length) return stored.map((category: Item) => ({ id: category.id, label: category.name, icon: category.icon || "🗒", color: category.color || "#64748b" }));
-    return [
-      { id: "work", label: this.s("Work", "Werk"), icon: "💼", color: "#f59e0b" },
-      { id: "school", label: this.s("School", "School"), icon: "🎒", color: "#3b82f6" },
-      { id: "sport", label: this.s("Sport", "Sport"), icon: "🏋", color: "#10b981" },
-      { id: "family", label: this.s("Family", "Gezin"), icon: "👪", color: "#ec4899" },
-      { id: "home", label: this.s("Home", "Thuis"), icon: "🏠", color: "#8b5cf6" },
-      { id: "other", label: this.s("Other", "Overig"), icon: "🗒", color: "#64748b" },
-    ];
-  }
+  private calendarCategories() { return eventCategories(this.data.calendar.categories, (en, nl) => this.s(en, nl)); }
   private calendarCategory(category?: string) { return this.calendarCategories().find((entry) => entry.id === (category || "other")) || this.calendarCategories().at(-1)!; }
   private calendarSourceSource(source?: Item) { return source?.source_type === "ics" ? "ics" : source?.source_type || "calendar"; }
   private toggleCalendarSource(id: string) { const next = new Set(this.hiddenCalendarSources); next.has(id) ? next.delete(id) : next.add(id); this.hiddenCalendarSources = next; saveSet("family-organizer-hidden-calendar-sources", next); }

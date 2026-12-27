@@ -309,6 +309,18 @@ export function occurrences(events: Item[], from: string, to: string): Item[] {
   }
   return result.sort((a, b) => a.occurrence_start.localeCompare(b.occurrence_start));
 }
+/** The family's own event categories, or the standard ones. */
+export function eventCategories(stored: Item[] | undefined, s: (en: string, nl: string) => string): { id: string; label: string; icon: string; color: string }[] {
+  if (stored?.length) return stored.map(category => ({ id: category.id, label: category.name, icon: category.icon || "🗒", color: category.color || "#64748b" }));
+  return [
+    { id: "work", label: s("Work", "Werk"), icon: "💼", color: "#f59e0b" },
+    { id: "school", label: s("School", "School"), icon: "🎒", color: "#3b82f6" },
+    { id: "sport", label: s("Sport", "Sport"), icon: "🏋", color: "#10b981" },
+    { id: "family", label: s("Family", "Gezin"), icon: "👪", color: "#ec4899" },
+    { id: "home", label: s("Home", "Thuis"), icon: "🏠", color: "#8b5cf6" },
+    { id: "other", label: s("Other", "Overig"), icon: "🗒", color: "#64748b" },
+  ];
+}
 export function eventsOnDay(events: Item[], day: string) {
   const start = new Date(`${day}T00:00:00`).getTime(), end = new Date(`${shift(day, 1)}T00:00:00`).getTime();
   return events.filter(event => {
