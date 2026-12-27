@@ -931,6 +931,51 @@ function J(e, t, n) {
 	}
 	return a.sort((e, t) => e.occurrence_start.localeCompare(t.occurrence_start));
 }
+function ct(e, t) {
+	return e?.length ? e.map((e) => ({
+		id: e.id,
+		label: e.name,
+		icon: e.icon || "🗒",
+		color: e.color || "#64748b"
+	})) : [
+		{
+			id: "work",
+			label: t("Work", "Werk"),
+			icon: "💼",
+			color: "#f59e0b"
+		},
+		{
+			id: "school",
+			label: t("School", "School"),
+			icon: "🎒",
+			color: "#3b82f6"
+		},
+		{
+			id: "sport",
+			label: t("Sport", "Sport"),
+			icon: "🏋",
+			color: "#10b981"
+		},
+		{
+			id: "family",
+			label: t("Family", "Gezin"),
+			icon: "👪",
+			color: "#ec4899"
+		},
+		{
+			id: "home",
+			label: t("Home", "Thuis"),
+			icon: "🏠",
+			color: "#8b5cf6"
+		},
+		{
+			id: "other",
+			label: t("Other", "Overig"),
+			icon: "🗒",
+			color: "#64748b"
+		}
+	];
+}
 function Y(e, t) {
 	let n = (/* @__PURE__ */ new Date(`${t}T00:00:00`)).getTime(), r = (/* @__PURE__ */ new Date(`${V(t, 1)}T00:00:00`)).getTime();
 	return e.filter((e) => {
@@ -938,7 +983,7 @@ function Y(e, t) {
 		return t < r && (i > n || t >= n && t === i);
 	});
 }
-function ct(e) {
+function lt(e) {
 	let t = [...e].sort((e, t) => e.occurrence_start.localeCompare(t.occurrence_start)), n = [], r = [], i = [], a = 0, o = () => {
 		r.forEach((e) => e.columns = i.length), n.push(...r), r = [], i = [], a = 0;
 	};
@@ -956,7 +1001,7 @@ function ct(e) {
 }
 //#endregion
 //#region src/recipe-units.ts
-var lt = [
+var ut = [
 	{
 		aliases: [
 			"g",
@@ -1135,9 +1180,9 @@ var lt = [
 		dimension: "volume",
 		factor: 3785.411784
 	}
-], ut = (e) => lt.find((t) => t.aliases.includes(e.toLowerCase().replace(/\.$/, "")));
-function X(e, t) {
-	let n = ut(String(e.unit || "").trim());
+], dt = (e) => ut.find((t) => t.aliases.includes(e.toLowerCase().replace(/\.$/, "")));
+function ft(e, t) {
+	let n = dt(String(e.unit || "").trim());
 	if (!n || n.system === t || !Number.isFinite(Number(e.amount))) return { ...e };
 	let r = t === "imperial" ? n.dimension === "mass" ? {
 		name: "oz",
@@ -1158,7 +1203,7 @@ function X(e, t) {
 		unit: r.name
 	};
 }
-var dt = {
+var pt = {
 	"¼": .25,
 	"½": .5,
 	"¾": .75,
@@ -1168,18 +1213,18 @@ var dt = {
 	"⅜": .375,
 	"⅝": .625,
 	"⅞": .875
-}, ft = /^(\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\/\d+|\s*[¼½¾⅓⅔⅛⅜⅝⅞])?|[¼½¾⅓⅔⅛⅜⅝⅞])(?=\s|[a-zA-Z]|$)\s*/;
-function pt(e) {
+}, mt = /^(\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\/\d+|\s*[¼½¾⅓⅔⅛⅜⅝⅞])?|[¼½¾⅓⅔⅛⅜⅝⅞])(?=\s|[a-zA-Z]|$)\s*/;
+function ht(e) {
 	let t = e.match(/^(\d+)\s+(\d+)\/(\d+)$/);
 	if (t && Number(t[3])) return Number(t[1]) + Number(t[2]) / Number(t[3]);
 	let n = e.match(/^(\d+)\/(\d+)$/);
 	if (n && Number(n[2])) return Number(n[1]) / Number(n[2]);
 	let r = e.match(/^(\d+)?\s*([¼½¾⅓⅔⅛⅜⅝⅞])$/);
-	return r ? Number(r[1] || 0) + dt[r[2]] : Number(e.replace(",", "."));
+	return r ? Number(r[1] || 0) + pt[r[2]] : Number(e.replace(",", "."));
 }
-function mt(e, t) {
+function gt(e, t) {
 	let n = [
-		...lt.flatMap((e) => e.aliases),
+		...ut.flatMap((e) => e.aliases),
 		"x",
 		"st",
 		"stuk",
@@ -1218,20 +1263,20 @@ function mt(e, t) {
 		"pakken"
 	].sort((e, t) => t.length - e.length);
 	return e.map((e) => {
-		let r = e.trim(), i = r.match(ft);
+		let r = e.trim(), i = r.match(mt);
 		if (!i) return {
 			amount: 1,
 			unit: "",
 			name: r
 		};
-		let a = pt(i[1]), o = r.slice(i[0].length).trim();
+		let a = ht(i[1]), o = r.slice(i[0].length).trim();
 		if (!Number.isFinite(a) || !o || /^(?:[\/\-–—]|to\b|tot\b)\s*\d/i.test(o)) return {
 			amount: 1,
 			unit: "",
 			name: r
 		};
 		let s = o.toLowerCase(), c = n.find((e) => s.startsWith(e) && (s.length === e.length || /^[\s.]/.test(s.slice(e.length)))), l = c ? o.slice(0, c.length) : "", u = c ? o.slice(c.length).replace(/^\.?\s*/, "") : o;
-		return u ? X({
+		return u ? ft({
 			amount: a,
 			unit: l,
 			name: u
@@ -1244,13 +1289,13 @@ function mt(e, t) {
 }
 //#endregion
 //#region src/cards.ts
-var ht = [
+var _t = [
 	"people",
 	"settings",
 	"calendar",
 	"groceries",
 	"chores"
-], gt = class e {
+], vt = class e {
 	constructor() {
 		this.data = {}, this.error = "", this.cards = /* @__PURE__ */ new Map(), this.loading = /* @__PURE__ */ new Map();
 	}
@@ -1263,7 +1308,7 @@ var ht = [
 	}
 	add(e, t) {
 		this.cards.set(e, new Set(t)), this.unsubscribe ??= this.hass.connection.subscribeMessage((e) => {
-			let t = ht.includes(e?.resource) ? [e.resource] : ht;
+			let t = _t.includes(e?.resource) ? [e.resource] : _t;
 			for (let e of t) this.wanted(e) && this.load(e);
 		}, { type: "family_organizer/subscribe" }).catch((e) => (this.fail(e), this.unsubscribe = void 0, () => {}));
 		for (let e of t) this.data[e] || this.load(e);
@@ -1289,7 +1334,7 @@ var ht = [
 		}).catch((e) => this.fail(e));
 		return this.loading.set(e, t), t;
 	}
-}, _t = class extends I {
+}, X = class extends I {
 	constructor(...e) {
 		super(...e), this.config = {}, this.refresh = () => this.requestUpdate();
 	}
@@ -1301,7 +1346,7 @@ var ht = [
 	}
 	set hass(e) {
 		let t = !this.shared;
-		this.shared = gt.for(e), t && this.isConnected && this.shared.add(this.refresh, this.resources);
+		this.shared = vt.for(e), t && this.isConnected && this.shared.add(this.refresh, this.resources);
 	}
 	get resources() {
 		return [
@@ -1403,7 +1448,7 @@ var ht = [
     .error { color:var(--error-color, #b91c1c); }
     p { margin:4px 0; }`;
 	}
-}, vt = class extends _t {
+}, yt = class extends X {
 	static {
 		this.resources = ["calendar"];
 	}
@@ -1419,7 +1464,77 @@ var ht = [
 			})}`;
 		});
 	}
-}, yt = class extends _t {
+}, bt = class extends X {
+	static {
+		this.resources = ["calendar"];
+	}
+	getCardSize() {
+		return 8;
+	}
+	getGridOptions() {
+		return {
+			columns: 12,
+			rows: "auto",
+			min_columns: 6,
+			min_rows: 3
+		};
+	}
+	avatar(e) {
+		let t = this.person(e), n = t?.profile_picture || t?.avatar_url;
+		return t ? n ? k`<img class="avatar" src=${n} alt=${t.name} title=${t.name} style=${`--person-color:${this.color(t.color)}`} loading="lazy" referrerpolicy="no-referrer">` : k`<span class="avatar" title=${t.name} style=${`--person-color:${this.color(t.color)}`}>${t.initials || t.name?.[0] || "?"}</span>` : j;
+	}
+	render() {
+		return this.card(this.s("Family calendar", "Gezinsagenda"), "calendar", () => {
+			let e = this.days(14), t = /* @__PURE__ */ new Date(), n = this.data.calendar, r = ct(n.categories, (e, t) => this.s(e, t)), i = J(n.items || [], e[0], e.at(-1)).filter((e) => !this.config.person || !(e.person_ids || []).length || e.person_ids.includes(this.config.person)), a = this.settings.calendar_list_mode === "all";
+			return k`<div class="list" tabindex="0" role="region" aria-label=${this.s("Events", "Afspraken")}>${e.map((e, o) => {
+				let s = Y(i, e), c = B(e);
+				return !s.length && o && !a ? j : k`<section><h3 class=${o ? "" : "today"}><span>${o < 2 ? this.dayName(e) : c.toLocaleDateString(this.locale, { weekday: "long" })}</span><small>${c.toLocaleDateString(this.locale, {
+					day: "numeric",
+					month: "long"
+				})}</small></h3>
+          ${s.length ? s.map((e) => {
+					let i = r.find((t) => t.id === (e.category || "other")) || r.at(-1), a = this.person(e.person_ids?.[0])?.color || (n.sources || []).find((t) => t.id === e.source_id)?.color, o = i.id === "other" && a || i.color;
+					return k`<button class=${`event ${!e.all_day && new Date(e.occurrence_end) < t ? "past" : ""}`} style=${`--event-color:${this.color(o)}`} @click=${() => this.open("calendar")}>
+              <span class="time">${e.all_day ? this.s("All day", "Hele dag") : k`${this.time(e.occurrence_start)}<small>${this.time(e.occurrence_end)}</small>`}</span>
+              <span class="icon" aria-hidden="true">${i.icon}</span>
+              <span class="copy"><strong>${e.title}</strong>${e.location ? k`<small>${e.location}</small>` : j}</span>
+              <span class="people">${(e.person_ids || []).map((e) => this.avatar(e))}</span></button>`;
+				}) : k`<p class="muted">${this.s("Nothing planned.", "Niets gepland.")}</p>`}</section>`;
+			})}</div>`;
+		});
+	}
+	static {
+		this.styles = [X.styles, o`
+    :host { display:block; height:100%; }
+    ha-card { display:flex; flex-direction:column; height:100%; box-sizing:border-box; padding:0; overflow:hidden; }
+    .title { box-sizing:border-box; padding:16px 16px 12px; margin:0; }
+    ha-card>p { padding:0 16px 12px; }
+    .list { flex:1 1 auto; min-height:0; overflow-y:auto; container-type:inline-size; }
+    h3 { position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:0; padding:8px 16px; font-size:1.05em; font-weight:600; background:var(--secondary-background-color, #f1f1f1); color:var(--primary-text-color); }
+    h3 span::first-letter { text-transform:uppercase; }
+    h3.today span { color:var(--primary-color, #03a9f4); }
+    h3 small { font-weight:400; color:var(--secondary-text-color); }
+    section p { padding:8px 16px; }
+    .event { all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px 16px; color:var(--primary-text-color); border-top:1px solid var(--divider-color, #e0e0e0); }
+    h3 + .event { border-top:0; }
+    .event:hover { background:var(--secondary-background-color, #f1f1f1); }
+    .event:focus-visible, .list:focus-visible { outline:2px solid var(--primary-color, #03a9f4); outline-offset:-2px; }
+    .past { opacity:.55; }
+    .time { flex:0 0 58px; font-variant-numeric:tabular-nums; }
+    .event small { display:block; color:var(--secondary-text-color); }
+    .icon { flex:0 0 32px; height:32px; display:grid; place-items:center; border-radius:10px; background:var(--event-color); font-size:17px; }
+    .copy { flex:1; min-width:0; overflow-wrap:anywhere; }
+    .copy strong { font-weight:600; }
+    .people { display:flex; gap:6px; }
+    .avatar { width:26px; height:26px; box-sizing:border-box; display:grid; place-items:center; border-radius:50%; object-fit:cover; border:2px solid var(--person-color); background:var(--person-color); color:#fff; font-size:10px; font-weight:600; }
+    @container (max-width:380px) {
+      .event { gap:8px; padding:8px 12px; }
+      .time { flex-basis:46px; }
+      .people { gap:0; }
+      .avatar + .avatar { margin-left:-10px; }
+    }`];
+	}
+}, xt = class extends X {
 	static {
 		this.resources = ["groceries"];
 	}
@@ -1440,7 +1555,7 @@ var ht = [
 			})}`;
 		});
 	}
-}, bt = class extends _t {
+}, St = class extends X {
 	constructor(...e) {
 		super(...e), this.busy = "";
 	}
@@ -1477,7 +1592,7 @@ var ht = [
 			}) : k`<p class="muted">${this.s("Nothing to do today.", "Niets te doen vandaag.")}</p>`}`;
 		});
 	}
-}, xt = class extends I {
+}, Ct = class extends I {
 	constructor(...e) {
 		super(...e), this.config = {}, this.people = [], this.dutch = !1, this.loaded = !1;
 	}
@@ -1509,35 +1624,41 @@ var ht = [
 		let e = String(this.config.type || ""), t = (e, t) => this.dutch ? t : e;
 		return k`<label>${t("Title (optional)", "Titel (optioneel)")}<input .value=${this.config.title || ""} @change=${(e) => this.change("title", e.target.value.trim())}></label>
       ${e.endsWith("meals") ? j : k`<label>${t("Family member", "Familielid")}<select @change=${(e) => this.change("person", e.target.value)}><option value="">${t("Everyone", "Iedereen")}</option>${this.people.map((e) => k`<option value=${e.id} ?selected=${e.id === this.config.person}>${e.name}</option>`)}</select></label>`}
-      ${e.endsWith("chores") ? j : k`<label>${t("Number of days", "Aantal dagen")}<input type="number" min="1" max="14" .value=${String(this.config.days || (e.endsWith("meals") ? 3 : 1))} @change=${(e) => this.change("days", Number(e.target.value))}></label>`}`;
+      ${e.endsWith("chores") ? j : k`<label>${t("Number of days", "Aantal dagen")}<input type="number" min="1" max="14" .value=${String(this.config.days || (e.endsWith("list") ? 14 : e.endsWith("meals") ? 3 : 1))} @change=${(e) => this.change("days", Number(e.target.value))}></label>`}`;
 	}
 	static {
 		this.styles = o`:host { display:grid; gap:14px; } label { display:grid; gap:5px; } input, select { font:inherit; padding:10px; border-radius:6px; border:1px solid var(--divider-color, #ccc); background:var(--card-background-color, #fff); color:var(--primary-text-color, #111); }`;
 	}
-}, St = [
+}, wt = [
 	[
 		"family-organizer-today",
-		vt,
+		yt,
 		"Family Organizer: calendar",
 		"Events of today or the coming days, for everyone or one person."
 	],
 	[
+		"family-organizer-list",
+		bt,
+		"Family Organizer: calendar list",
+		"The list view of the calendar, for everyone or one person."
+	],
+	[
 		"family-organizer-meals",
-		yt,
+		xt,
 		"Family Organizer: meals",
 		"What is planned to eat in the coming days."
 	],
 	[
 		"family-organizer-chores",
-		bt,
+		St,
 		"Family Organizer: chores",
 		"Today’s chores to check off, for everyone or one child."
 	]
 ];
-function Ct() {
-	customElements.get("family-organizer-card-editor") || customElements.define("family-organizer-card-editor", xt);
+function Tt() {
+	customElements.get("family-organizer-card-editor") || customElements.define("family-organizer-card-editor", Ct);
 	let e = window.customCards ??= [];
-	for (let [t, n, r, i] of St) customElements.get(t) || customElements.define(t, n), e.some((e) => e.type === t) || e.push({
+	for (let [t, n, r, i] of wt) customElements.get(t) || customElements.define(t, n), e.some((e) => e.type === t) || e.push({
 		type: t,
 		name: r,
 		description: i,
@@ -1546,7 +1667,7 @@ function Ct() {
 }
 //#endregion
 //#region src/aisles.ts
-var wt = [
+var Et = [
 	[
 		"produce",
 		"Fruit & vegetables",
@@ -1607,31 +1728,31 @@ var wt = [
 		"Verzorging",
 		"shampoo conditioner douchegel zeep handzeep tandpasta tandenborstel tandenborstels deodorant scheermesjes luiers billendoekjes maandverband tampons pleisters paracetamol zonnebrand wattenschijfjes zakdoekjes soap toothpaste toothbrush diapers wipes razors sunscreen tissues"
 	]
-], Tt = "other", Et = [...wt.map(([e]) => e), Tt], Dt = new Map(wt.flatMap(([e, , , t]) => t.split(" ").map((t) => [t, e]))), Ot = [...Dt].filter(([e]) => e.length >= 4).sort((e, t) => t[0].length - e[0].length);
-function kt(e, t) {
-	let n = wt.find((t) => t[0] === e);
+], Dt = "other", Ot = [...Et.map(([e]) => e), Dt], kt = new Map(Et.flatMap(([e, , , t]) => t.split(" ").map((t) => [t, e]))), At = [...kt].filter(([e]) => e.length >= 4).sort((e, t) => t[0].length - e[0].length);
+function jt(e, t) {
+	let n = Et.find((t) => t[0] === e);
 	return n ? n[t ? 2 : 1] : t ? "Overig" : "Other";
 }
-function At(e, t = {}) {
+function Mt(e, t = {}) {
 	let n = String(e.name || "").trim().toLowerCase(), r = e.aisle || t[n];
-	if (r && Et.includes(r)) return r;
+	if (r && Ot.includes(r)) return r;
 	let i = n.split(/[\s,()/+&]+/).filter(Boolean);
-	for (let e of [n.replaceAll(" ", "-"), ...[...i].reverse()]) if (Dt.has(e)) return Dt.get(e);
+	for (let e of [n.replaceAll(" ", "-"), ...[...i].reverse()]) if (kt.has(e)) return kt.get(e);
 	for (let e of [...i].reverse()) {
-		let t = Ot.find(([t]) => e.endsWith(t));
+		let t = At.find(([t]) => e.endsWith(t));
 		if (t) return t[1];
 	}
-	return Tt;
+	return Dt;
 }
-function jt(e, t = {}) {
-	return Et.map((n) => ({
+function Nt(e, t = {}) {
+	return Ot.map((n) => ({
 		id: n,
-		items: e.filter((e) => At(e, t) === n)
+		items: e.filter((e) => Mt(e, t) === n)
 	})).filter((e) => e.items.length);
 }
 //#endregion
 //#region src/styles.ts
-var Mt = o`
+var Pt = o`
   :host { display:block; min-height:100vh; font:14px/1.5 Inter, "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--primary-text-color,#2f2a24); }
   * { box-sizing:border-box; }
   .app { --bg:var(--primary-background-color,#f6f0e8); --surface:var(--card-background-color,#fffaf4); --text:var(--primary-text-color,#2f2a24); --muted:var(--secondary-text-color,#71665d); --line:var(--divider-color,#e8ddd1); --soft:var(--secondary-background-color,#f4e9dd); --orange:#c85a23; --orange-soft:color-mix(in srgb,var(--orange) 12%,var(--surface)); --green:#3f7654; --shadow:0 16px 48px rgba(45, 28, 12, .08); display:flex; position:relative; min-height:100vh; background:radial-gradient(circle at top left, rgba(255,255,255,.72), transparent 34%), radial-gradient(circle at top right, rgba(232, 187, 146, .2), transparent 28%), var(--bg); color:var(--text); }
@@ -2361,17 +2482,17 @@ function Z(e, t, n, r) {
 }
 //#endregion
 //#region src/family-organizer-panel.ts
-function Nt(e) {
+function Ft(e) {
 	try {
 		return new Set(JSON.parse(localStorage.getItem(e) || "[]"));
 	} catch {
 		return /* @__PURE__ */ new Set();
 	}
 }
-function Pt(e, t) {
+function It(e, t) {
 	localStorage.setItem(e, JSON.stringify([...t]));
 }
-var Ft = [
+var Lt = [
 	"people",
 	"calendar",
 	"groceries",
@@ -2379,7 +2500,7 @@ var Ft = [
 	"recipes",
 	"contacts",
 	"settings"
-], It = [
+], Rt = [
 	"manage_people",
 	"manage_calendar_all",
 	"manage_calendar_own",
@@ -2442,7 +2563,7 @@ var Ft = [
 		icon: "⚙",
 		subtitle: "Make your organizer feel like home."
 	}
-], Lt = {
+], zt = {
 	en: {
 		settings: "Settings",
 		shopping: "Shopping",
@@ -2539,7 +2660,7 @@ var Ft = [
 		unassigned: "Niet toegewezen",
 		unknown_error: "Onverwachte fout"
 	}
-}, Rt = {
+}, Bt = {
 	en: {},
 	nl: {
 		"This recipe link is malformed. Showing your cookbook instead.": "Deze receptenlink is ongeldig. Je kookboek wordt getoond.",
@@ -2578,7 +2699,7 @@ var Ft = [
 		"The image is larger than": "De afbeelding is groter dan",
 		"No recipe data was found on that page. Try copying it in manually.": "Er is geen receptdata gevonden op die pagina. Voeg het recept handmatig toe."
 	}
-}, zt = {
+}, Vt = {
 	Saved: "Opgeslagen",
 	Edit: "Bewerken",
 	Delete: "Verwijderen",
@@ -2939,7 +3060,7 @@ var Ft = [
 	"manage journal": "dagboek beheren",
 	"manage settings": "instellingen beheren",
 	"manage calendar sync": "agendasynchronisatie beheren"
-}, Bt = {
+}, Ht = {
 	today: {
 		en: ["Today", "Everything your family has going on, at a glance."],
 		nl: ["Vandaag", "Alles wat je gezin gepland heeft, in één oogopslag."]
@@ -2984,7 +3105,7 @@ var Ft = [
 	constructor(...e) {
 		super(...e), this.page = "today", this.data = {}, this.selectedDay = z(/* @__PURE__ */ new Date()), this.calendarView = "list", this.personFilter = /* @__PURE__ */ new Set(), this.listId = "default", this.groceryAssignee = "", this.groupAisles = localStorage.getItem("family-organizer-group-aisles") !== "false", this.idleMinutes = Number(localStorage.getItem("family-organizer-idle-minutes")) || 0, this.contactQuery = "", this.travelResult = "", this.scanning = !1, this.idlePhotos = localStorage.getItem("family-organizer-idle-photos") === "true", this.folderPath = [], this.lastActivity = Date.now(), this.noteActivity = () => {
 			this.lastActivity = Date.now();
-		}, this.mealWeek = 0, this.scorePeriod = "week", this.recipeSearch = "", this.recipeCategory = "", this.recipeId = "", this.recipeBook = !1, this.recipeFromBook = !1, this.bookPage = 0, this.bookSingle = !1, this.servings = {}, this.selectedIngredients = {}, this.routes = {}, this.theme = localStorage.getItem("family-organizer-theme") || "auto", this.error = "", this.calendarOverlay = null, this.hiddenCalendarSources = Nt("family-organizer-hidden-calendar-sources"), this.hiddenCalendarCategories = Nt("family-organizer-hidden-calendar-categories"), this.notice = "", this.pinPersonId = localStorage.getItem("family-organizer-person-id") || "", this.todayPersonId = localStorage.getItem("family-organizer-today-person-id") || "", this.settingsPinPersonId = localStorage.getItem("family-organizer-settings-person-id") || "", this.settingsUnlocked = !1, this.loading = !0, this.saving = !1, this.ingredientDraft = [], this.mealTitleQuery = "", this.haUsers = [], this.calendarSearch = "", this.celebrate = !1, this.coinCelebration = !1, this.choresManageOpen = !1, this.choresManageUnlocked = !1, this.choresPinPersonId = localStorage.getItem("family-organizer-chores-person-id") || "", this.treasuryManageOpen = !1, this.treasuryManageUnlocked = !1, this.treasuryPersonId = "", this.subscribing = !1, this.initialized = !1, this.loadSequence = 0, this.bookTurn = "", this.bookPageCount = 0, this.bookMedia = window.matchMedia("(max-width:900px)"), this.syncBookLayout = () => {
+		}, this.mealWeek = 0, this.scorePeriod = "week", this.recipeSearch = "", this.recipeCategory = "", this.recipeId = "", this.recipeBook = !1, this.recipeFromBook = !1, this.bookPage = 0, this.bookSingle = !1, this.servings = {}, this.selectedIngredients = {}, this.routes = {}, this.theme = localStorage.getItem("family-organizer-theme") || "auto", this.error = "", this.calendarOverlay = null, this.hiddenCalendarSources = Ft("family-organizer-hidden-calendar-sources"), this.hiddenCalendarCategories = Ft("family-organizer-hidden-calendar-categories"), this.notice = "", this.pinPersonId = localStorage.getItem("family-organizer-person-id") || "", this.todayPersonId = localStorage.getItem("family-organizer-today-person-id") || "", this.settingsPinPersonId = localStorage.getItem("family-organizer-settings-person-id") || "", this.settingsUnlocked = !1, this.loading = !0, this.saving = !1, this.ingredientDraft = [], this.mealTitleQuery = "", this.haUsers = [], this.calendarSearch = "", this.celebrate = !1, this.coinCelebration = !1, this.choresManageOpen = !1, this.choresManageUnlocked = !1, this.choresPinPersonId = localStorage.getItem("family-organizer-chores-person-id") || "", this.treasuryManageOpen = !1, this.treasuryManageUnlocked = !1, this.treasuryPersonId = "", this.subscribing = !1, this.initialized = !1, this.loadSequence = 0, this.bookTurn = "", this.bookPageCount = 0, this.bookMedia = window.matchMedia("(max-width:900px)"), this.syncBookLayout = () => {
 			this.bookTurn = "", this.bookSingle = this.bookMedia.matches;
 		}, this.bookTouchStart = {
 			passive: !0,
@@ -3237,26 +3358,26 @@ var Ft = [
 		return this.settingsData.language === "nl" ? "nl" : "en";
 	}
 	t(e) {
-		return Lt[this.languageCode][e] || Lt.en[e] || e;
+		return zt[this.languageCode][e] || zt.en[e] || e;
 	}
 	s(e, t) {
 		return this.languageCode === "nl" ? t : e;
 	}
 	x(e) {
-		return this.languageCode === "nl" ? zt[e] ?? e : e;
+		return this.languageCode === "nl" ? Vt[e] ?? e : e;
 	}
 	tm(e) {
 		if (!e) return e;
-		let t = Rt[this.languageCode] || {};
+		let t = Bt[this.languageCode] || {};
 		if (t[e]) return t[e];
 		for (let [n, r] of Object.entries(t)) if (e.includes(n)) return e.replace(n, r);
 		return e;
 	}
 	pageName(e, t) {
-		return Bt[e]?.[this.languageCode]?.[0] || t;
+		return Ht[e]?.[this.languageCode]?.[0] || t;
 	}
 	pageSubtitle(e, t) {
-		return Bt[e]?.[this.languageCode]?.[1] || t;
+		return Ht[e]?.[this.languageCode]?.[1] || t;
 	}
 	get people() {
 		return this.data.people?.items || [];
@@ -3338,12 +3459,12 @@ var Ft = [
 		if (!this._hass) return;
 		let e = ++this.loadSequence;
 		try {
-			let t = await Promise.all(Ft.map((e) => this._hass.callWS({
+			let t = await Promise.all(Lt.map((e) => this._hass.callWS({
 				type: "family_organizer/list",
 				resource: e
 			})));
 			if (e !== this.loadSequence) return;
-			this.data = Object.fromEntries(Ft.map((e, n) => [e, t[n]]));
+			this.data = Object.fromEntries(Lt.map((e, n) => [e, t[n]]));
 			let n = this.settingsData;
 			this.listId = qe(this.data.groceries.lists || [], this.listId, n.default_grocery_list_id, !this.initialized), this.initialized ||= (this.calendarView = this.normalizedCalendarView(n.default_calendar_view || "list", n), this.scorePeriod = n.competition_default || "week", this.theme = localStorage.getItem("family-organizer-theme") || n.theme || "auto", !0), this.error = "", !this.pinPersonId && !this.pinUnlocked && (this.pinPersonId = this.settingsData.current_user?.person_id || "");
 			let r = this.pinPersonId || this.me?.id || this.people[0]?.id || "";
@@ -3447,7 +3568,7 @@ var Ft = [
 			resource: n,
 			collection: r
 		}, e === "recipe" && (this.ingredientDraft = (t.ingredients || []).map((e) => ({
-			...X(e, this.settingsData.recipe_unit_system || "metric"),
+			...ft(e, this.settingsData.recipe_unit_system || "metric"),
 			_originalIngredient: e
 		}))), this.mealTitleQuery = "", this.travelResult = "", this.scanned = void 0, e === "photo-frame" && this.browse(), e === "ai" && this.loadList("ai_entities").then((e) => this.aiEntities = e), e === "person" && this.loadHaUsers(), e === "ha-calendars" && this.loadList("ha_calendars").then((e) => this.haCalendars = e), e === "chore" && this.loadList("tags").then((e) => this.tags = e), e === "notifications" && (this.notice = "", this.loadNotifyDevices()), this.updateComplete.then(() => {
 			let e = this.renderRoot.querySelector("dialog");
@@ -3642,7 +3763,7 @@ var Ft = [
 					cook_time: t.cook_time,
 					tags: t.tags,
 					steps: t.steps,
-					ingredients: mt(t.ingredient_lines || [], this.settingsData.recipe_unit_system || "metric"),
+					ingredients: gt(t.ingredient_lines || [], this.settingsData.recipe_unit_system || "metric"),
 					source_url: t.source_url
 				});
 			} catch (e) {
@@ -3863,7 +3984,7 @@ var Ft = [
 					amount: Number(t.amount),
 					unit: String(t.unit || "").trim(),
 					name: String(t.name || "").trim()
-				}, r = e && X(e, this.settingsData.recipe_unit_system || "metric");
+				}, r = e && ft(e, this.settingsData.recipe_unit_system || "metric");
 				return r && n.amount === Number(r.amount) && n.unit === (r.unit || "") && n.name === r.name ? e : n;
 			});
 			if (e.some((e) => !e.name || !Number.isFinite(e.amount) || e.amount < 0)) {
@@ -3918,7 +4039,7 @@ var Ft = [
 		} else if (i === "person") {
 			o = "people";
 			let e = {}, t = u("role"), n = t === "parent" || t === "parent_admin";
-			It.forEach((t) => {
+			Rt.forEach((t) => {
 				let n = u(t);
 				n !== "default" && (e[t] = n === "allow");
 			}), c = {
@@ -4222,50 +4343,7 @@ var Ft = [
 		}
 	}
 	calendarCategories() {
-		let e = this.data.calendar.categories || [];
-		return e.length ? e.map((e) => ({
-			id: e.id,
-			label: e.name,
-			icon: e.icon || "🗒",
-			color: e.color || "#64748b"
-		})) : [
-			{
-				id: "work",
-				label: this.s("Work", "Werk"),
-				icon: "💼",
-				color: "#f59e0b"
-			},
-			{
-				id: "school",
-				label: this.s("School", "School"),
-				icon: "🎒",
-				color: "#3b82f6"
-			},
-			{
-				id: "sport",
-				label: this.s("Sport", "Sport"),
-				icon: "🏋",
-				color: "#10b981"
-			},
-			{
-				id: "family",
-				label: this.s("Family", "Gezin"),
-				icon: "👪",
-				color: "#ec4899"
-			},
-			{
-				id: "home",
-				label: this.s("Home", "Thuis"),
-				icon: "🏠",
-				color: "#8b5cf6"
-			},
-			{
-				id: "other",
-				label: this.s("Other", "Overig"),
-				icon: "🗒",
-				color: "#64748b"
-			}
-		];
+		return ct(this.data.calendar.categories, (e, t) => this.s(e, t));
 	}
 	calendarCategory(e) {
 		return this.calendarCategories().find((t) => t.id === (e || "other")) || this.calendarCategories().at(-1);
@@ -4275,11 +4353,11 @@ var Ft = [
 	}
 	toggleCalendarSource(e) {
 		let t = new Set(this.hiddenCalendarSources);
-		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarSources = t, Pt("family-organizer-hidden-calendar-sources", t);
+		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarSources = t, It("family-organizer-hidden-calendar-sources", t);
 	}
 	toggleCalendarCategory(e) {
 		let t = new Set(this.hiddenCalendarCategories);
-		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarCategories = t, Pt("family-organizer-hidden-calendar-categories", t);
+		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarCategories = t, It("family-organizer-hidden-calendar-categories", t);
 	}
 	togglePersonFilter(e) {
 		let t = new Set(this.personFilter);
@@ -4439,7 +4517,7 @@ var Ft = [
 			day: e,
 			start_time: `${String(t).padStart(2, "0")}:00`,
 			end_time: `${String(Math.min(t + 1, 23)).padStart(2, "0")}:${t === 23 ? "59" : "00"}`
-		})}></button>`)}<div class="positioned-events">${ct(Y(t, e).filter((e) => !e.all_day)).map(({ event: t, lane: n, columns: r }, i) => {
+		})}></button>`)}<div class="positioned-events">${lt(Y(t, e).filter((e) => !e.all_day)).map(({ event: t, lane: n, columns: r }, i) => {
 			let a = new Date(t.occurrence_start), o = new Date(t.occurrence_end), s = z(a) < e ? 0 : a.getHours() * 60 + a.getMinutes(), c = z(o) > e ? 1440 : o.getHours() * 60 + o.getMinutes();
 			return this.eventChip(t, `top:${s / 60 * 60}px;height:${Math.max(22, (c - s) / 60 * 60 - 2)}px;left:calc(${n / r * 100}% + 2px);width:calc(${100 / r}% - 4px);z-index:${i + 1}`);
 		})}</div>${e === z(r) ? k`<div class="now-line" style=${`top:${(r.getHours() + r.getMinutes() / 60) * 60}px`} aria-label=${this.s("Current time", "Huidige tijd")}></div>` : j}</div>`)}</div></div></div>`;
@@ -4470,7 +4548,7 @@ var Ft = [
 				type: "family_organizer/clear_checked_groceries",
 				list_id: t.id
 			}), this.s("Checked items removed", "Afgevinkte boodschappen verwijderd"))}><ha-icon icon="mdi:delete-sweep-outline" aria-hidden="true"></ha-icon></button>` : j}<button class="icon-button" aria-label=${`${this.x("Edit list")} ${t.name}`} @click=${() => this.openEditor("list", t)}>✎</button><button class="icon-button" ?disabled=${t.id === "default"} aria-label=${`${this.x("Delete list")} ${t.name}`} @click=${() => this.confirmDelete("groceries", t, "lists")}>×</button></div>` : j}</div>
-          <div class="list-card-items">${f.length ? a && this.groupAisles ? k`${jt(c, s).map((e) => k`<h4 class="aisle">${kt(e.id, this.languageCode === "nl")}</h4>${e.items.map(d)}`)}${l.length ? k`<h4 class="aisle">${this.s("In the basket", "In de mand")}</h4>${l.map(d)}` : j}` : f.map(d) : k`<p class="muted list-card-empty">${this.x("Nothing here yet.")}</p>`}</div>
+          <div class="list-card-items">${f.length ? a && this.groupAisles ? k`${Nt(c, s).map((e) => k`<h4 class="aisle">${jt(e.id, this.languageCode === "nl")}</h4>${e.items.map(d)}`)}${l.length ? k`<h4 class="aisle">${this.s("In the basket", "In de mand")}</h4>${l.map(d)}` : j}` : f.map(d) : k`<p class="muted list-card-empty">${this.x("Nothing here yet.")}</p>`}</div>
           ${n ? k`<button class="text-button" @click=${() => this.openEditor("grocery", {
 				list_id: t.id,
 				list_type: r
@@ -4939,7 +5017,7 @@ var Ft = [
     </section>`;
 	}
 	ingredientParts(e, t = 1) {
-		let n = X(e, this.settingsData.recipe_unit_system || "metric");
+		let n = ft(e, this.settingsData.recipe_unit_system || "metric");
 		return k`<span class="ingredient-parts"><strong>${U(Number(n.amount ?? 0) * t)}</strong><span>${n.unit || ""}</span><span>${n.name}</span></span>`;
 	}
 	recipeDetail(e) {
@@ -5561,7 +5639,7 @@ var Ft = [
 			return (t.list_type || e?.list_type || "groceries") === "todo" ? k`${this.field("What needs doing?", "name", t.name, "text", !0, { autofocus: !0 })}${this.select("List", "list_id", t.list_id || this.listId, (this.data.groceries.lists || []).map((e) => [e.id, e.name]))}${this.field("Deadline", "deadline", t.deadline, "date")}<label>${this.x("Assigned to")}<select name="assignee_id"><option value="">${this.x("Anyone")}</option>${this.peopleOptions(t.assignee_id)}</select></label>${this.textarea("Notes", "notes", t.notes)}${this.shared(t)}` : k`${this.field("Item name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Quantity", "quantity", t.quantity ?? 1, "number", !0, {
 				min: .001,
 				step: "any"
-			})}${this.select(this.s("Aisle", "Schap"), "aisle", t.aisle || "", [["", t.name ? `${this.s("Automatic", "Automatisch")} (${kt(At({ name: t.name }, this.data.groceries.aisle_memory || {}), this.languageCode === "nl")})` : this.s("Automatic", "Automatisch")], ...Et.map((e) => [e, kt(e, this.languageCode === "nl")])])}`;
+			})}${this.select(this.s("Aisle", "Schap"), "aisle", t.aisle || "", [["", t.name ? `${this.s("Automatic", "Automatisch")} (${jt(Mt({ name: t.name }, this.data.groceries.aisle_memory || {}), this.languageCode === "nl")})` : this.s("Automatic", "Automatisch")], ...Ot.map((e) => [e, jt(e, this.languageCode === "nl")])])}`;
 		}
 		if (e === "list") {
 			let e = (e) => e === "todo" ? this.s("To-Do", "Taken") : e === "shopping" ? this.s("Winkelen", "Winkelen") : this.s("Boodschappen", "Boodschappen");
@@ -5693,7 +5771,7 @@ var Ft = [
 		})}
       ${t.id && t.has_pin ? k`<label class="check full"><input name="clear_pin" type="checkbox">${this.x("Remove existing PIN for this family member")}</label>` : j}` : j}
       <p class="muted full">${this.x("The user ID links this person’s Home Assistant account. Permission overrides take priority over their role preset.")}</p>
-      <fieldset class="full permissions"><legend>${this.x("Permission overrides")}</legend>${It.map((e) => this.select(this.x(e.replaceAll("_", " ")), e, typeof t.permissions?.[e] == "boolean" ? t.permissions[e] ? "allow" : "deny" : "default", [
+      <fieldset class="full permissions"><legend>${this.x("Permission overrides")}</legend>${Rt.map((e) => this.select(this.x(e.replaceAll("_", " ")), e, typeof t.permissions?.[e] == "boolean" ? t.permissions[e] ? "allow" : "deny" : "default", [
 			["default", "Use role preset"],
 			["allow", "Allow"],
 			["deny", "Deny"]
@@ -5755,11 +5833,11 @@ var Ft = [
       </fieldset>` : j;
 	}
 	static {
-		this.styles = Mt;
+		this.styles = Pt;
 	}
 };
 Z([L()], $.prototype, "page", void 0), Z([L()], $.prototype, "data", void 0), Z([L()], $.prototype, "selectedDay", void 0), Z([L()], $.prototype, "calendarView", void 0), Z([L()], $.prototype, "personFilter", void 0), Z([L()], $.prototype, "listId", void 0), Z([L()], $.prototype, "groceryAssignee", void 0), Z([L()], $.prototype, "groupAisles", void 0), Z([L()], $.prototype, "idleMinutes", void 0), Z([L()], $.prototype, "haCalendars", void 0), Z([L()], $.prototype, "contactQuery", void 0), Z([L()], $.prototype, "travelResult", void 0), Z([L()], $.prototype, "scanned", void 0), Z([L()], $.prototype, "scanning", void 0), Z([L()], $.prototype, "aiEntities", void 0), Z([L()], $.prototype, "folder", void 0), Z([L()], $.prototype, "frame", void 0), Z([L()], $.prototype, "idlePhotos", void 0), Z([L()], $.prototype, "tags", void 0), Z([L()], $.prototype, "mealWeek", void 0), Z([L()], $.prototype, "scorePeriod", void 0), Z([L()], $.prototype, "recipeSearch", void 0), Z([L()], $.prototype, "recipeCategory", void 0), Z([L()], $.prototype, "recipeId", void 0), Z([L()], $.prototype, "recipeBook", void 0), Z([L()], $.prototype, "recipeFromBook", void 0), Z([L()], $.prototype, "bookPage", void 0), Z([L()], $.prototype, "bookSingle", void 0), Z([L()], $.prototype, "servings", void 0), Z([L()], $.prototype, "selectedIngredients", void 0), Z([L()], $.prototype, "routes", void 0), Z([L()], $.prototype, "theme", void 0), Z([L()], $.prototype, "error", void 0), Z([L()], $.prototype, "calendarOverlay", void 0), Z([L()], $.prototype, "hiddenCalendarSources", void 0), Z([L()], $.prototype, "hiddenCalendarCategories", void 0), Z([L()], $.prototype, "notice", void 0), Z([L()], $.prototype, "pinPersonId", void 0), Z([L()], $.prototype, "todayPersonId", void 0), Z([L()], $.prototype, "settingsPinPersonId", void 0), Z([L()], $.prototype, "settingsUnlocked", void 0), Z([L()], $.prototype, "pinCapabilites", void 0), Z([L()], $.prototype, "loading", void 0), Z([L()], $.prototype, "saving", void 0), Z([L()], $.prototype, "editor", void 0), Z([L()], $.prototype, "mealTitleQuery", void 0), Z([L()], $.prototype, "haUsers", void 0), Z([L()], $.prototype, "notifyDevices", void 0), Z([L()], $.prototype, "calendarSearch", void 0), Z([L()], $.prototype, "celebrate", void 0), Z([L()], $.prototype, "coinCelebration", void 0), Z([L()], $.prototype, "choresManageOpen", void 0), Z([L()], $.prototype, "choresManageUnlocked", void 0), Z([L()], $.prototype, "choresPinPersonId", void 0), Z([L()], $.prototype, "treasuryManageOpen", void 0), Z([L()], $.prototype, "treasuryManageUnlocked", void 0), Z([L()], $.prototype, "treasuryPersonId", void 0), Z([L()], $.prototype, "pendingFreeCompletion", void 0), Z([L()], $.prototype, "pointsCelebration", void 0), customElements.get("family-organizer-panel") || customElements.define("family-organizer-panel", $);
-var Vt = class extends HTMLElement {
+var Ut = class extends HTMLElement {
 	setConfig(e) {
 		this._panel || (this._panel = document.createElement("family-organizer-panel"), this._panel.style.display = "block", this._panel.style.minHeight = "100vh", this.appendChild(this._panel), this._hass && (this._panel.hass = this._hass));
 	}
@@ -5770,12 +5848,12 @@ var Vt = class extends HTMLElement {
 		return 12;
 	}
 };
-customElements.get("family-organizer-card") || customElements.define("family-organizer-card", Vt), Ct();
-var Ht = window.customCards ??= [];
-Ht.some((e) => e.type === "family-organizer-card") || Ht.push({
+customElements.get("family-organizer-card") || customElements.define("family-organizer-card", Ut), Tt();
+var Wt = window.customCards ??= [];
+Wt.some((e) => e.type === "family-organizer-card") || Wt.push({
 	type: "family-organizer-card",
 	name: "Family Organizer",
 	description: "Full Family Organizer experience as a dashboard card."
 });
 //#endregion
-export { Vt as FamilyOrganizerCard, $ as FamilyOrganizerPanel };
+export { Ut as FamilyOrganizerCard, $ as FamilyOrganizerPanel };

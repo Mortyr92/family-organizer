@@ -1,0 +1,1 @@
+- New dashboard card: the list view of the calendar ("Family Organizer: calendar list"), for everyone or one person, for 1 to 14 days. It follows the choice to show every day or only days with events, and scrolls when you give it a fixed height.
