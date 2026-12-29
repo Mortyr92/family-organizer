@@ -57,6 +57,8 @@ def test_theme_palette_and_layout_are_validated():
     chosen = {"theme": "dark", "palette": "winter", "layout": "sweethome"}
     assert validate()(chosen) == chosen
     assert validate()({"theme": "sweethome"}) == {"theme": "sweethome"}  # Saved by 0.14.
+    for menu in ("left", "right", "top", "bottom"):
+        assert validate()({"layout": menu}) == {"layout": menu}
     for invalid in ({"layout": "invalid"}, {"palette": "invalid"}, {"theme": "invalid"}):
         with pytest.raises(vol.Invalid):
             validate()(invalid)

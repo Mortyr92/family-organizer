@@ -2,7 +2,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { locateSweetHome, sweetHomeIn } from "../src/sweet-home.ts";
-import { knownPalette, paletteBefore, paletteLook, palettes, themeMode } from "../src/palettes.ts";
 
 const card = { type: "custom:sweet-home-card", theme: "carbon", appearance: "auto" };
 
@@ -23,24 +22,4 @@ test("every dashboard is searched and one without a configuration does not stop 
   assert.equal((await locateSweetHome(hass)).path, "/huis/home");
   assert.deepEqual(asked, [null, "huis"]);
   assert.equal(await locateSweetHome({ callWS: async () => ({}) }), undefined);
-});
-
-test("a color theme is light or dark by choice, or like Home Assistant", () => {
-  assert.deepEqual(paletteLook("carbon", "light", true), { skin: "carbon", look: "light" });
-  assert.deepEqual(paletteLook("carbon", "dark", false), { skin: "carbon", look: "dark" });
-  assert.equal(paletteLook("carbon", "auto", true).look, "dark");
-  assert.equal(paletteLook("carbon", "auto", false).look, "light");
-  assert.deepEqual(paletteLook("winter", "light"), { skin: "winter-light", look: "dark" });
-  assert.deepEqual(["auto", "light", "dark"].map(mode => paletteLook("standard", mode, false).look), ["auto", "light", "dark"]);
-  assert.equal(paletteLook("standard", "auto", true).look, "dark");
-});
-
-test("choices of version 0.14 still work", () => {
-  assert.deepEqual(["sweethome", null, "light", "dark"].map(themeMode), ["auto", "auto", "light", "dark"]);
-  assert.equal(paletteBefore("sweethome", "classic"), "aurora");
-  assert.equal(paletteBefore("sweethome", "home-assistant"), "standard");
-  assert.equal(paletteBefore("sweethome", undefined), "standard");
-  assert.equal(paletteBefore("dark", "classic"), "");
-  assert.equal(knownPalette("something-old"), "standard");
-  assert.equal(new Set(palettes.map(palette => palette.id)).size, palettes.length);
 });

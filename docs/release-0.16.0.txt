@@ -1,0 +1,5 @@
+The menu goes where you want it, and Family Organizer works together with Family House.
+
+- New: Settings > Appearance > Menu. Choose Left, Right, Top or Bottom. It takes the place of the two layouts: Side menu is now Left, Tabs at the top is now Top. A device keeps what it had.
+- New: the menu at the bottom also has Today and Quick add. Its place no longer depends on the position of the day overview, once a place is chosen.
+- New: when Family House is installed too, light or dark, the color theme and the place of the menu are the same in both, and the House button opens Family House.

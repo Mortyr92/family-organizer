@@ -66,6 +66,7 @@ export const panelStyles = css`
   .workspace { width:calc(100% - 280px); min-width:0; overflow-x:hidden; position:relative; }
   .app[data-bottom-nav=true] .sidebar { display:none; }
   .app[data-bottom-nav=true] .workspace { width:100%; }
+  .app[data-menu=right] .sidebar { order:2; border-right:0; border-left:1px solid var(--line); box-shadow:-12px 0 40px rgba(33, 23, 13, .05); }
   .topbar { padding:28px 32px 18px; display:flex; align-items:center; justify-content:space-between; gap:20px; max-width:1400px; margin:0 auto; }
   .topbar h1 { margin-top:4px; }
   .topbar p { color:var(--muted); margin-bottom:0; font-size:13px; }
@@ -77,6 +78,9 @@ export const panelStyles = css`
   .floating-nav::-webkit-scrollbar { display:none; }
   .floating-nav button { border-radius:999px; min-height:54px; padding:10px 14px; gap:4px; flex-direction:column; font-size:11px; line-height:1.05; white-space:nowrap; background:transparent; border-color:transparent; box-shadow:none; }
   .floating-nav button>span:first-child { font-size:24px; line-height:1; }
+  .app .floating-nav { justify-content:safe center; gap:4px; max-width:min(calc(100vw - 24px),1200px); }
+  .app .floating-nav button { flex:none; padding:8px 11px; margin:0; }
+  .floating-nav .floating-add { color:var(--orange); }
   .floating-nav button.active { color:var(--orange); background:var(--orange-soft); border-color:color-mix(in srgb,var(--orange) 18%,var(--line)); box-shadow:0 10px 20px rgba(200,90,35,.12); }
   .floating-nav .ha-shell-menu { gap:5px; }
   .floating-nav .ha-shell-menu>span:last-child { font-size:11px; line-height:1.05; }
