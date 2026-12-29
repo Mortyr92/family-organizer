@@ -191,7 +191,8 @@ def _validate_settings(values: dict) -> dict:
     enums = {
         "theme": {"auto", "light", "dark", "sweethome"},  # "sweethome": saved by 0.14, now the same as "auto"
         "palette": {"standard", "aurora", "terracotta", "winter", "parchment", "carbon"},
-        "layout": {"classic", "sweethome"},
+        # The place of the menu. "classic" and "sweethome": saved up to 0.15.
+        "layout": {"left", "right", "top", "bottom", "classic", "sweethome"},
         "overview_position": {"left", "right", "bottom"},
         "week_start": {"monday", "sunday"},
         "time_format": {"12", "24"},
