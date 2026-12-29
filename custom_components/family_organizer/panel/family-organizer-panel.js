@@ -4866,7 +4866,11 @@ var gn = [
 		return O`<nav class="floating-nav" aria-label=${this.x("Navigation")}><button class="floating-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><span aria-hidden="true">+</span><span>${this.t("quick_add")}</span></button>${Z.map((e) => O`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : A} @click=${() => this.navigate(e.id)}><span aria-hidden="true">${e.icon}</span><span>${this.pageName(e.id, e.name)}</span></button>`)}${this.houseButton()}${this.haMenuButton()}</nav>`;
 	}
 	get housePath() {
-		return this._hass?.panels?.["family-house"] ? "/family-house" : this.sweetHome?.path;
+		let e = this.homePanel;
+		return e ? `/${e}` : this.sweetHome?.path;
+	}
+	get homePanel() {
+		return ["family-home", "family-house"].find((e) => this._hass?.panels?.[e]);
 	}
 	houseButton(e = "") {
 		let t = this.housePath;
@@ -5752,7 +5756,7 @@ var gn = [
 			layout: this.look.menu
 		})}</article>
       <article class="surface"><span class="eyebrow">${this.s("ON TIME", "OP TIJD")}</span><h3>${this.titleIcon("mdi:bell-outline", "var(--amber)")}${this.s("Notifications", "Meldingen")}</h3><dl>${this.people.map((e) => O`<div><dt>${e.name}</dt><dd>${e.notify_service ? this.deviceName(e.notify_service) : this.s("No device", "Geen apparaat")}</dd></div>`)}<div><dt>${this.s("Family", "Gezin")}</dt><dd>${(e.family_notify_services || []).map((e) => this.deviceName(e)).join(", ") || this.s("No device", "Geen apparaat")}</dd></div></dl>${this.addButton(this.s("Choose devices", "Apparaten kiezen"), "notifications", this.can("manage_settings"), { ...e })}</article>
-      <article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "MAAK HET EIGEN" : "MAKE YOURSELF AT HOME"}</span><h3>${this.titleIcon("mdi:palette-outline", "var(--pink)")}${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}</h3><p class="muted">${this.s("Choose a look for this device.", "Kies een uiterlijk voor dit apparaat.")}${this._hass?.panels?.["family-house"] ? ` ${this.s("Family House follows it.", "Family House volgt dit.")}` : ""}</p>
+      <article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "MAAK HET EIGEN" : "MAKE YOURSELF AT HOME"}</span><h3>${this.titleIcon("mdi:palette-outline", "var(--pink)")}${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}</h3><p class="muted">${this.s("Choose a look for this device.", "Kies een uiterlijk voor dit apparaat.")}${this.homePanel ? ` ${this.s("Family Home follows it.", "Family Home volgt dit.")}` : ""}</p>
         ${this.lookChoice(this.s("Light or dark", "Licht of donker"), "theme", Ut)}
         <h4 class="layout-title">${this.s("Color theme", "Kleurthema")}</h4><div class="theme-options layout-options palette-options" role="group" aria-label=${this.s("Color theme", "Kleurthema")}>${J.map((e) => O`<button class=${this.look.palette === e.id ? "active" : ""} aria-pressed=${this.look.palette === e.id} @click=${() => en({ palette: e.id })}><span class="palette-colors" aria-hidden="true">${e.colors.map((e) => O`<i style=${`background:${e}`}></i>`)}</span>${this.s(e.en, e.nl)}</button>`)}</div>
         ${this.lookChoice(this.s("Menu", "Menu"), "menu", Wt)}<label class="idle-choice">${this.s("Tablet on the wall: back to Today when nobody uses this device", "Tablet aan de muur: terug naar Vandaag als niemand dit apparaat gebruikt")}<select @change=${(e) => this.setIdleMinutes(Number(e.target.value))}>${[

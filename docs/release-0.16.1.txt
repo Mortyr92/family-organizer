@@ -1,0 +1,3 @@
+Family House is now called Family Home.
+
+- Changed: the House button opens Family Home (0.0.3 or newer), and Settings use the new name. The button also still works with the older Family House.

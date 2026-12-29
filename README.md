@@ -47,7 +47,7 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
 - Per-person capability overrides plus creator/assignee ownership checks
 - Live websocket updates after UI, service, todo-entity, and calendar-sync changes
 - Light, dark or the same as Home Assistant, six color themes, and the menu at the left, right, top or bottom
-- Shares its look with Family House, the house side of Home Assistant, when both are installed
+- Shares its look with [Family Home](https://github.com/Mortyr92/family-home), the house side of Home Assistant, when both are installed
 - Works together with [Sweet Home](https://github.com/mousawm/sweet-home), the 3D house dashboard: buttons to go from
   one to the other when it is installed
 - Cozi-inspired navigation, warm quick-add controls and family-color calendars,
