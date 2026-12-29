@@ -10,6 +10,9 @@ export const sweetHomeStyles = css`
   .house-button ha-icon { --mdc-icon-size:20px; }
   .layout-title { margin:4px 0 0; font-size:13px; }
   .layout-options { margin-top:10px; }
+  .palette-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); }
+  .theme-options>button>.palette-colors { display:flex; padding:3px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font-size:0; }
+  .palette-colors i { width:16px; height:16px; border-radius:50%; } .palette-colors i+i { margin-left:-4px; }
 
   /* Themes: the colors of each theme of Sweet Home; its drawings (frost, flowers, gold frames, paper) are left out */
   .app[data-skin=classic][data-theme=dark] { --bg:#060a14; --surface:#0f172a; --panel:rgba(17,24,43,.62); --row:rgba(255,255,255,.04); --text:#e7ecf6; --muted:#a0abc2; --line:rgba(255,255,255,.1); --soft:#18213a; --orange:#2dd4bf; --orange-soft:#123640; --green:#34d399; --pink:#f472b6; --amber:#fbbf24; --violet:#a78bfa; --blue:#60a5fa; --button-bg:color-mix(in srgb,#2dd4bf 18%,transparent); --button-text:#2dd4bf; --button-line:color-mix(in srgb,#2dd4bf 45%,transparent); --today:#0f766e; --sky:radial-gradient(1200px 700px at 15% -10%,#17305e 0%,transparent 60%),radial-gradient(900px 600px at 100% 10%,#3b1b52 0%,transparent 55%),radial-gradient(900px 700px at 50% 120%,#0d3b44 0%,transparent 60%); --clock:linear-gradient(120deg,#fff 30%,#a5b4fc 70%,#5eead4); --radius:24px; --shadow:0 20px 50px -20px rgba(0,0,0,.6); }
@@ -43,6 +46,11 @@ export const sweetHomeStyles = css`
   .app[data-skin=frieren][data-theme=light] :is(.sweet-top,.topbar,main) { --text:#fffaf0; --muted:#e6ebe6; --green:#a5ebbf; --blue:#cfe0fa; --amber:#ffe08a; --pink:#ffc2ca; --violet:#dcd7ff; color:var(--text); }
   .app[data-skin=frieren][data-theme=light] main :is(.surface,.calendar-surface,.calendar-header,.agenda,.list-view,.meal-day,.recipe-card,.reward-tile,.today-member-strip,.book-page,.calendar-popup,.banner,button,input,select,textarea) { --text:#3a2e22; --muted:#6b5c48; --green:#2c6f49; --blue:#3b5f97; --amber:#7f590f; --pink:#943343; --violet:#564cab; }
   .app[data-skin=frieren][data-theme=light] main :is(.surface,.calendar-surface,.calendar-header,.agenda,.list-view,.meal-day,.recipe-card,.reward-tile,.today-member-strip,.book-page:not(.book-cover),.calendar-popup,.banner) { color:var(--text); }
+  .app[data-skin=frieren][data-theme=light][data-layout=classic] main .section-toolbar { --text:#3a2e22; --muted:#6b5c48; color:var(--text); }
+  .app[data-skin] .person-task-header :is(.points-badge,.coin-badge) { color:var(--amber); }
+  .app[data-skin][data-layout=classic] .recipe-placeholder span { color:var(--text); }
+  .app[data-skin][data-layout=classic] main .calendar-header { --text:#fff; --muted:#fff; color:#fff; }
+  .app[data-skin][data-layout=classic] :is(.calendar-header-filter,.calendar-header-add,.calendar-header-nav button,.calendar-header-nav button.icon-button,.list-hero-filter,.list-hero-add) { background:rgba(0,0,0,.16); color:#fff; }
   .app[data-skin=frieren][data-theme=light] main :is(input,select,textarea) { color:var(--text); }
   .app[data-skin=frieren][data-theme=light] main .list-type-chips .chip { color:#fffaf0; background:rgba(20,35,55,.45); }
   .app[data-skin=frieren][data-theme=light] .sweet-top :is(.sweet-chip:not(.sweet-add),.ha-shell-menu) { background:rgba(20,35,55,.45); color:var(--text); }

@@ -1,29 +1,25 @@
 // Works together with Sweet Home (https://github.com/mousawm/sweet-home), the 3D house dashboard card.
 // Nothing of Sweet Home is changed, so it keeps its own updates. When its dashboard ever changes so much that something
-// here no longer fits, the button or the theme is left out and both keep working on their own.
+// here no longer fits, the button is left out and both keep working on their own.
 
 type Item = Record<string, any>;
 type HassLike = {
   callWS: <T>(message: Item) => Promise<T>;
   panels?: Record<string, { component_name?: string; url_path?: string } | undefined>;
-  themes?: { darkMode?: boolean };
   locale?: { language?: string };
   language?: string;
 };
 
-export type SweetHome = { path: string; theme: string; appearance: string };
-export type SweetHomeLook = { skin: string; look: "dark" | "light"; followHomeAssistant: boolean };
+export type SweetHome = { path: string; theme: string };
 
 const PANEL = "family-organizer";
 const CARD = "custom:sweet-home-card";
 const STRATEGY = "custom:sweet-home";
-const SKINS = ["classic", "terracotta", "winter", "frieren", "carbon"];
 const STORED = "family-organizer-sweet-home";
 
 const describe = (path: string, config: Item): SweetHome => ({
   path,
   theme: typeof config.theme === "string" ? config.theme : "classic",
-  appearance: typeof config.appearance === "string" ? config.appearance : "dark",
 });
 
 function findCard(node: unknown): Item | undefined {
@@ -62,16 +58,7 @@ export async function locateSweetHome(hass: HassLike): Promise<SweetHome | undef
   return found.find(Boolean);
 }
 
-/** The look of Sweet Home. A theme that is not known here (yet) gets the look of the classic one. */
-export function sweetHomeLook(home: SweetHome, darkMode?: boolean): SweetHomeLook {
-  const light = home.appearance === "light" || (home.appearance === "auto" && darkMode === false);
-  const skin = SKINS.includes(home.theme) ? home.theme : "classic", followHomeAssistant = home.theme === "home-assistant";
-  // The light version of winter is a blue-grey sky with white text, so it needs the rules for a dark page.
-  if (skin === "winter" && light) return { skin: "winter-light", look: "dark", followHomeAssistant };
-  return { skin, look: light ? "light" : "dark", followHomeAssistant };
-}
-
-/** The last known place and theme, so the page does not first show in another look. */
+/** The last known place, so the button is there at once. */
 export function storedSweetHome(): SweetHome | undefined {
   try {
     const value = JSON.parse(localStorage.getItem(STORED) || "null");

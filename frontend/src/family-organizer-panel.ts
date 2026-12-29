@@ -5,7 +5,8 @@ import { live } from "lit/directives/live.js";
 import { activeAssignee, assigneeIds, calendarDates, calendarPayload, choreCompletion, choreDue, choreForPerson, choreNotifyTime, choreStatus, DEFAULT_DAYPARTS, dayDate, duplicateEvent, eventCategories, eventLayout, eventsOnDay, fraction, iso, latestRecipes, localeName, moveDate, nextBirthday, occurrences, organizerRoute, presetCapability, recipeChapters, reminderLead, RECIPE_BOOK_ROUTE, resolveGroceryList, shift, unsupportedRecurrence, weekStart, weekStartIndex, type Item } from "./helpers";
 import { convertIngredient, parseImportedIngredients } from "./recipe-units";
 import { registerCards } from "./cards";
-import { connectSweetHome, locateSweetHome, openPath, storedSweetHome, storeSweetHome, sweetHomeLook } from "./sweet-home";
+import { connectSweetHome, locateSweetHome, openPath, storedSweetHome, storeSweetHome } from "./sweet-home";
+import { knownPalette, paletteBefore, paletteLook, palettes, themeMode } from "./palettes";
 import { sweetHomeStyles } from "./sweet-home-styles";
 import { aisleIds, aisleName, aisleOf, byAisle } from "./aisles";
 import { panelStyles } from "./styles";
@@ -193,7 +194,8 @@ export class FamilyOrganizerPanel extends LitElement {
   @state() private servings: Record<string, number> = {};
   @state() private selectedIngredients: Record<string, Set<number>> = {};
   @state() private routes: Record<string, Record<string, string>> = {};
-  @state() private theme = localStorage.getItem("family-organizer-theme") || "auto";
+  @state() private theme: string = themeMode(localStorage.getItem("family-organizer-theme"));
+  @state() private palette = this.devicePalette() || "standard";
   @state() private layout = localStorage.getItem("family-organizer-layout") || "classic";
   @state() private sweetHome = storedSweetHome();
   @state() private error = "";
@@ -265,7 +267,15 @@ export class FamilyOrganizerPanel extends LitElement {
     this.readRoute();
     if (this._hass) { void this.load(); void this.findSweetHome(); }
   }
-  /** Where Sweet Home is and which theme it has; looked up each time the page opens, so a new theme is followed. */
+  /** The color theme chosen on this device, if there is one. */
+  private devicePalette() {
+    const stored = localStorage.getItem("family-organizer-palette");
+    if (stored) return knownPalette(stored);
+    const before = paletteBefore(localStorage.getItem("family-organizer-theme"), storedSweetHome()?.theme);
+    if (before && before !== "standard") localStorage.setItem("family-organizer-palette", before);
+    return before;
+  }
+  /** Where the dashboard of the house is; looked up each time the page opens. */
   private async findSweetHome() {
     const home = await locateSweetHome(this._hass!);
     this.sweetHome = home;
@@ -520,7 +530,8 @@ export class FamilyOrganizerPanel extends LitElement {
       if (!this.initialized) {
         this.calendarView = this.normalizedCalendarView(settings.default_calendar_view || "list", settings);
         this.scorePeriod = settings.competition_default || "week";
-        this.theme = localStorage.getItem("family-organizer-theme") || settings.theme || "auto";
+        this.theme = themeMode(localStorage.getItem("family-organizer-theme") || settings.theme);
+        this.palette = this.devicePalette() || knownPalette(settings.palette);
         this.layout = localStorage.getItem("family-organizer-layout") || settings.layout || "classic";
         this.initialized = true;
       }
@@ -925,7 +936,7 @@ export class FamilyOrganizerPanel extends LitElement {
       return;
     } else if (kind === "preferences") {
       const settings: Item = {};
-      ["overview_position", "week_start", "time_format", "default_calendar_view", "calendar_list_mode", "default_grocery_list_id", "competition_default", "language", "theme", "layout", "recipe_unit_system"].forEach(key => settings[key] = text(key));
+      ["overview_position", "week_start", "time_format", "default_calendar_view", "calendar_list_mode", "default_grocery_list_id", "competition_default", "language", "theme", "palette", "layout", "recipe_unit_system"].forEach(key => settings[key] = text(key));
       settings.overview_collapsed = checked("overview_collapsed");
       settings.show_calendar_day_view = checked("show_calendar_day_view");
       settings.show_calendar_week_view = checked("show_calendar_week_view");
@@ -947,6 +958,7 @@ export class FamilyOrganizerPanel extends LitElement {
         this.localOverview = undefined;
         this.calendarView = this.normalizedCalendarView(settings.default_calendar_view || this.calendarView, settings);
         this.theme = settings.theme; localStorage.setItem("family-organizer-theme", this.theme);
+        this.palette = settings.palette; localStorage.setItem("family-organizer-palette", this.palette);
         this.layout = settings.layout; localStorage.setItem("family-organizer-layout", this.layout);
       }
       return;
@@ -961,10 +973,7 @@ export class FamilyOrganizerPanel extends LitElement {
 
   render() {
     const current = pages.find(p => p.id === this.page)!;
-    // "Follow Sweet Home" without Sweet Home, or with its Home Assistant theme, follows Home Assistant.
-    const look = this.theme === "sweethome" && this.sweetHome ? sweetHomeLook(this.sweetHome, this._hass?.themes?.darkMode) : undefined;
-    const skin = look && !look.followHomeAssistant ? look.skin : nothing;
-    const effective = look && !look.followHomeAssistant ? look.look : this.theme === "auto" || this.theme === "sweethome" ? (this._hass?.themes?.darkMode ? "dark" : "auto") : this.theme;
+    const { skin, look: effective } = paletteLook(this.palette, this.theme, this._hass?.themes?.darkMode);
     const sweet = this.layout === "sweethome";
     const bottomNavigation = !sweet && this.settingsData.overview_position === "bottom";
     const bottomNavPages = pages.filter(page => page.id !== "today");
@@ -973,7 +982,7 @@ export class FamilyOrganizerPanel extends LitElement {
       { label: this.x("Household"), description: this.s("Lists, chores and rewards.", "Lijstjes, klussen en beloningen."), pages: ["lists", "chores", "treasury"] },
       { label: this.x("Keep in touch"), description: this.s("Contacts and settings.", "Contacten en instellingen."), pages: ["contacts", "settings"] },
     ] as const;
-    return html`<div class="app" data-theme=${effective} data-skin=${skin} data-layout=${sweet ? "sweethome" : "classic"} data-bottom-nav=${bottomNavigation}>
+    return html`<div class="app" data-theme=${effective} data-skin=${skin || nothing} data-layout=${sweet ? "sweethome" : "classic"} data-bottom-nav=${bottomNavigation}>
       <a class="skip-link" href="#main" @click=${(e: Event) => { e.preventDefault(); (this.renderRoot.querySelector("main") as HTMLElement).focus(); }}>${this.t("skip_content")}</a>
       ${sweet ? this.sweetHeader() : html`<aside class="sidebar"><a class="brand" href="#fo/today" @click=${() => this.navigate("today")}><span class="brand-symbol">⌂</span><span>Family<br><strong>Planner</strong></span></a><p class="eyebrow">${this.x("Daily planning made calm")}</p>
         <button class="quick-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><span aria-hidden="true">+</span> ${this.t("quick_add")}</button>
@@ -1010,20 +1019,20 @@ export class FamilyOrganizerPanel extends LitElement {
   private floatingNavigationBar(navPages = pages) {
     return html`<nav class="floating-nav" aria-label=${this.x("Navigation")}>${navPages.map(page => html`<button class=${this.page === page.id ? "active" : ""} aria-current=${this.page === page.id ? "page" : nothing} @click=${() => this.navigate(page.id)}><span aria-hidden="true">${page.icon}</span><span>${this.pageName(page.id, page.name)}</span></button>`)}${this.houseButton()}${this.haMenuButton()}</nav>`;
   }
-  /** Back to the house: only there when Sweet Home is installed. */
+  /** Back to the house: only there when the dashboard with the 3D house is installed. */
   private houseButton(extra = "") {
     const path = this.sweetHome?.path;
     return path ? html`<button type="button" class=${`ha-shell-menu house-button ${extra}`} @click=${() => openPath(path)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : nothing;
   }
-  /** The colored icon in front of a title; only in the Sweet Home layout. */
+  /** The colored icon in front of a title; only in the layout with tabs. */
   private titleIcon(icon: string, color: string) {
     return this.layout === "sweethome" ? html`<span class="list-card-icon" style=${`--list-color:${color}`}><ha-icon icon=${icon} aria-hidden="true"></ha-icon></span>` : nothing;
   }
-  /** The heading of a card on Today: in the Sweet Home layout an icon, the name and how many there are. */
+  /** The heading of a card on Today: in the layout with tabs an icon, the name and how many there are. */
   private todayHeading(icon: string, color: string, name: string, count: number, eyebrow: string, title: string) {
     return this.layout === "sweethome" ? html`<div class="title-row">${this.titleIcon(icon, color)}<h3>${name}</h3>${count ? html`<span class="list-card-count" style=${`--list-color:${color}`}>${count}</span>` : nothing}</div>` : html`<div><span class="eyebrow">${eyebrow}</span><h3>${title}</h3></div>`;
   }
-  /** The top of the page in the Sweet Home layout: the clock, what is next and a tab for every page. */
+  /** The top of the page in the layout with tabs: the clock, what is next and a tab for every page. */
   private sweetHeader() {
     const now = new Date(), today = iso(now), hour = now.getHours(), path = this.sweetHome?.path;
     const greeting = this.x(hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening");
@@ -1812,8 +1821,10 @@ export class FamilyOrganizerPanel extends LitElement {
       <div class="people-grid">${this.people.length ? this.people.map((person: Item) => html`<article class="surface person-card">${this.avatar(person.id)}<div class="row-copy"><h3>${person.name}</h3><p class="muted">${person.role === "parent_admin" ? this.t("role_admin") : person.role === "parent" ? this.t("role_parent") : this.t("role_child")} · ${person.user_id || person.ha_user_id ? this.t("ha_linked") : this.t("ha_not_linked")}</p><small class="muted">${Object.keys(person.permissions || {}).length} ${this.t("permission_overrides")}</small></div>${this.can("manage_people") ? html`<button @click=${() => this.openEditor("person", person)}>${this.languageCode === "nl" ? "Bewerken" : "Edit"}</button><button class="icon-button danger" aria-label=${`${this.languageCode === "nl" ? "Verwijder" : "Remove"} ${person.name}`} @click=${() => this.confirmDelete("people", person)}>×</button>` : nothing}</article>`) : this.empty(this.languageCode === "nl" ? "Welkom in je gezinsomgeving" : "Welcome to your family space", this.languageCode === "nl" ? "Voeg je eerste familielid toe en koppel het Home Assistant-account." : "Add your first family member and link their Home Assistant user ID.", this.addButton(this.languageCode === "nl" ? "Persoon toevoegen" : "Add a person", "person", this.can("manage_people")))}</div>
       <div class="settings-grid"><article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "WEERGAVE & STANDAARDEN" : "DISPLAY & DEFAULTS"}</span><h3>${this.titleIcon("mdi:tune", "var(--blue)")}${this.languageCode === "nl" ? "Stel jullie dagritme in" : "Set your everyday rhythm"}</h3><dl><div><dt>${this.languageCode === "nl" ? "Agenda" : "Calendar"}</dt><dd>${settings.default_calendar_view || "list"} ${this.languageCode === "nl" ? "weergave" : "view"} · ${this.languageCode === "nl" ? "week start" : "week starts"} ${settings.week_start || (this.languageCode === "nl" ? "volgens taal" : "by locale")}</dd></div><div><dt>${this.languageCode === "nl" ? "Dagoverzicht" : "Day overview"}</dt><dd>${settings.overview_position || "right"} · ${settings.overview_collapsed ? (this.languageCode === "nl" ? "ingeklapt" : "collapsed") : (this.languageCode === "nl" ? "uitgeklapt" : "expanded")}</dd></div><div><dt>${this.languageCode === "nl" ? "Tijd & taal" : "Time & language"}</dt><dd>${settings.time_format || "24"} ${this.languageCode === "nl" ? "uur" : "hour"} · ${settings.language || this.locale}</dd></div><div><dt>${this.languageCode === "nl" ? "Maaltijdvakken" : "Meal slots"}</dt><dd>${(settings.meal_slots || []).join(", ")}</dd></div><div><dt>${this.languageCode === "nl" ? "Winkels" : "Stores"}</dt><dd>${(settings.stores || []).join(", ") || (this.languageCode === "nl" ? "Nog geen winkels" : "No stores yet")}</dd></div><div><dt>${this.languageCode === "nl" ? "Boodschappen standaard" : "Grocery default"}</dt><dd>${this.groceryDefaultLabel(settings.default_grocery_list_id)}</dd></div><div><dt>${this.languageCode === "nl" ? "Competitie" : "Competition"}</dt><dd>${settings.competition_default || "week"}</dd></div><div><dt>${this.languageCode === "nl" ? "Sync-interval" : "Sync interval"}</dt><dd>${settings.sync_interval || 30} ${this.languageCode === "nl" ? "minuten" : "minutes"}</dd></div></dl>${this.addButton(this.languageCode === "nl" ? "Voorkeuren bewerken" : "Edit preferences", "preferences", this.can("manage_settings"), { ...settings, theme: this.theme, layout: this.layout })}</article>
       <article class="surface"><span class="eyebrow">${this.s("ON TIME", "OP TIJD")}</span><h3>${this.titleIcon("mdi:bell-outline", "var(--amber)")}${this.s("Notifications", "Meldingen")}</h3><dl>${this.people.map((person: Item) => html`<div><dt>${person.name}</dt><dd>${person.notify_service ? this.deviceName(person.notify_service) : this.s("No device", "Geen apparaat")}</dd></div>`)}<div><dt>${this.s("Family", "Gezin")}</dt><dd>${(settings.family_notify_services || []).map((service: string) => this.deviceName(service)).join(", ") || this.s("No device", "Geen apparaat")}</dd></div></dl>${this.addButton(this.s("Choose devices", "Apparaten kiezen"), "notifications", this.can("manage_settings"), { ...settings })}</article>
-      <article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "MAAK HET EIGEN" : "MAKE YOURSELF AT HOME"}</span><h3>${this.titleIcon("mdi:palette-outline", "var(--pink)")}${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}</h3><p class="muted">${this.languageCode === "nl" ? "Kies een uiterlijk voor dit apparaat. Auto volgt je Home Assistant-thema, Sweet Home volgt het thema van je Sweet Home-dashboard." : "Choose a look for this device. Auto follows your Home Assistant theme, Sweet Home follows the theme of your Sweet Home dashboard."}</p><div class="theme-options" role="group" aria-label=${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}>${["auto", "light", "dark", "sweethome"].map(theme => html`<button class=${this.theme === theme ? "active" : ""} aria-pressed=${this.theme === theme} @click=${() => { this.theme = theme; localStorage.setItem("family-organizer-theme", theme); }}><span aria-hidden="true">${theme === "auto" ? "◐" : theme === "light" ? "☼" : theme === "dark" ? "☾" : "⌂"}</span>${theme === "auto" ? (this.languageCode === "nl" ? "Auto" : "Auto") : theme === "light" ? (this.languageCode === "nl" ? "Licht" : "Light") : theme === "dark" ? (this.languageCode === "nl" ? "Donker" : "Dark") : "Sweet Home"}</button>`)}</div>${this.theme === "sweethome" && !this.sweetHome ? html`<p class="muted">${this.s("Sweet Home was not found on your dashboards, so this follows Home Assistant for now.", "Sweet Home is niet gevonden op je dashboards. Tot die tijd volgt dit Home Assistant.")}</p>` : this.theme === "sweethome" && this.sweetHome ? html`<p class="muted">${this.s("Theme now in Sweet Home", "Thema nu in Sweet Home")}: <strong>${this.sweetHome.theme}</strong></p>` : nothing}
-        <h4 class="layout-title">${this.s("Layout", "Indeling")}</h4><div class="theme-options layout-options" role="group" aria-label=${this.s("Layout", "Indeling")}>${[["classic", "Family Organizer", "▤"], ["sweethome", "Sweet Home", "▦"]].map(([id, name, icon]) => html`<button class=${this.layout === id ? "active" : ""} aria-pressed=${this.layout === id} @click=${() => { this.layout = id; localStorage.setItem("family-organizer-layout", id); }}><span aria-hidden="true">${icon}</span>${name}</button>`)}</div><label class="idle-choice">${this.s("Tablet on the wall: back to Today when nobody uses this device", "Tablet aan de muur: terug naar Vandaag als niemand dit apparaat gebruikt")}<select @change=${(e: Event) => this.setIdleMinutes(Number((e.target as HTMLSelectElement).value))}>${[0, 1, 2, 5, 10].map(minutes => html`<option value=${minutes} ?selected=${minutes === this.idleMinutes}>${minutes ? this.s(`After ${minutes} min`, `Na ${minutes} min`) : this.s("Off", "Uit")}</option>`)}</select></label>${this.idleMinutes ? html`<label class="check"><input type="checkbox" .checked=${this.idlePhotos} @change=${(e: Event) => { this.idlePhotos = (e.target as HTMLInputElement).checked; localStorage.setItem("family-organizer-idle-photos", String(this.idlePhotos)); }}>${this.s("Then show the photo frame", "Toon dan de fotolijst")}</label>` : nothing}
+      <article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "MAAK HET EIGEN" : "MAKE YOURSELF AT HOME"}</span><h3>${this.titleIcon("mdi:palette-outline", "var(--pink)")}${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}</h3><p class="muted">${this.s("Choose a look for this device.", "Kies een uiterlijk voor dit apparaat.")}</p>
+        <h4 class="layout-title">${this.s("Light or dark", "Licht of donker")}</h4><div class="theme-options layout-options" role="group" aria-label=${this.s("Light or dark", "Licht of donker")}>${[["auto", this.s("System", "Systeem"), "◐"], ["light", this.s("Light", "Licht"), "☼"], ["dark", this.s("Dark", "Donker"), "☾"]].map(([id, name, icon]) => html`<button class=${this.theme === id ? "active" : ""} aria-pressed=${this.theme === id} @click=${() => { this.theme = id; localStorage.setItem("family-organizer-theme", id); }}><span aria-hidden="true">${icon}</span>${name}</button>`)}</div>
+        <h4 class="layout-title">${this.s("Color theme", "Kleurthema")}</h4><div class="theme-options layout-options palette-options" role="group" aria-label=${this.s("Color theme", "Kleurthema")}>${palettes.map(item => html`<button class=${this.palette === item.id ? "active" : ""} aria-pressed=${this.palette === item.id} @click=${() => { this.palette = item.id; localStorage.setItem("family-organizer-palette", item.id); }}><span class="palette-colors" aria-hidden="true">${item.colors.map(color => html`<i style=${`background:${color}`}></i>`)}</span>${this.s(item.en, item.nl)}</button>`)}</div>
+        <h4 class="layout-title">${this.s("Layout", "Indeling")}</h4><div class="theme-options layout-options" role="group" aria-label=${this.s("Layout", "Indeling")}>${[["classic", this.s("Side menu", "Menu opzij"), "◧"], ["sweethome", this.s("Tabs at the top", "Tabbladen boven"), "⬒"]].map(([id, name, icon]) => html`<button class=${this.layout === id ? "active" : ""} aria-pressed=${this.layout === id} @click=${() => { this.layout = id; localStorage.setItem("family-organizer-layout", id); }}><span aria-hidden="true">${icon}</span>${name}</button>`)}</div><label class="idle-choice">${this.s("Tablet on the wall: back to Today when nobody uses this device", "Tablet aan de muur: terug naar Vandaag als niemand dit apparaat gebruikt")}<select @change=${(e: Event) => this.setIdleMinutes(Number((e.target as HTMLSelectElement).value))}>${[0, 1, 2, 5, 10].map(minutes => html`<option value=${minutes} ?selected=${minutes === this.idleMinutes}>${minutes ? this.s(`After ${minutes} min`, `Na ${minutes} min`) : this.s("Off", "Uit")}</option>`)}</select></label>${this.idleMinutes ? html`<label class="check"><input type="checkbox" .checked=${this.idlePhotos} @change=${(e: Event) => { this.idlePhotos = (e.target as HTMLInputElement).checked; localStorage.setItem("family-organizer-idle-photos", String(this.idlePhotos)); }}>${this.s("Then show the photo frame", "Toon dan de fotolijst")}</label>` : nothing}
         <div class="toolbar-actions">${this.addButton(settings.photo_folder ? `${this.s("Photo folder", "Fotomap")}: ${settings.photo_folder_name}` : this.s("Choose photo folder", "Fotomap kiezen"), "photo-frame", this.can("manage_settings"))}<button @click=${() => void this.startFrame()}>${this.s("Show now", "Nu bekijken")}</button></div>
         <hr><span class="eyebrow">AI</span><h3>${this.titleIcon("mdi:image-text", "var(--violet)")}${this.s("AI for photos", "AI voor foto’s")}</h3><p class="muted">${this.s("Turns a photo of a letter into events. Works with a local AI too.", "Maakt van een foto van een brief afspraken. Werkt ook met een lokale AI.")}</p>${this.addButton(this.s("Choose AI", "AI kiezen"), "ai", this.can("manage_settings"), { ...settings })}<hr><span class="eyebrow">${this.languageCode === "nl" ? "AGENDA-KOPPELINGEN" : "CALENDAR CONNECTIONS"}</span><h3>${this.titleIcon("mdi:calendar-sync", "var(--green)")}${this.languageCode === "nl" ? "Houd agenda’s in sync" : "Keep calendars in sync"}</h3><p class="muted">${this.s("Show the calendars that Home Assistant already has, such as Google, iCloud or your waste calendar.", "Toon de agenda’s die Home Assistant al heeft, zoals Google, iCloud of je afvalkalender.")}</p>${this.addButton(this.s("Choose calendars", "Agenda’s kiezen"), "ha-calendars", this.can("manage_settings"))}<p class="muted">${this.languageCode === "nl" ? "Bronnen en inloggegevens worden veilig in Home Assistant beheerd, nooit in dit paneel." : "Sources and credentials are managed securely in Home Assistant, never in this panel."}</p><a class="button-link" href="/config/integrations/integration/family_organizer">${this.languageCode === "nl" ? "Open integratie-instellingen" : "Open integration settings"} →</a><p class="muted">${this.languageCode === "nl" ? "Instellingen → Apparaten & diensten → Family Organizer → Configureren." : "Settings → Devices & services → Family Organizer → Configure."}</p>${(this.data.calendar.sources || []).map((source: Item) => html`<div class="compact-row"><span class="event-dot" style=${`background:${this.color(source.color)}`}></span><strong>${source.name}</strong><span class="muted">${source.enabled === false ? (this.languageCode === "nl" ? "Uitgeschakeld" : "Disabled") : source.failed ? this.s("Not reachable", "Niet bereikbaar") : (this.languageCode === "nl" ? "Verbonden" : "Connected")}</span>${this.can("manage_calendar_all") && source.source_type !== "ha" ? html`<button class="icon-button" aria-label=${`${this.languageCode === "nl" ? "Bewerk" : "Edit"} ${source.name}`} @click=${() => this.openEditor("calendar-source", source)}>✎</button>` : nothing}</div>`)}</article></div></section>`;
   }
@@ -2120,8 +2131,9 @@ export class FamilyOrganizerPanel extends LitElement {
       : html`<p class="full">${this.s("No suitable AI found. For a local AI, install Ollama with a model that can look at images. Then add the Ollama integration in Home Assistant and create an AI task in it.", "Geen geschikte AI gevonden. Voor een lokale AI installeer je Ollama met een model dat afbeeldingen kan bekijken. Voeg daarna in Home Assistant de integratie Ollama toe en maak daarin een AI-taak aan.")}</p>`;
     if (kind === "week-groceries") return this.weekGroceryFields(item);
     if (kind === "staples") return this.stapleFields(item);
-    if (kind === "preferences") return html`${this.select("Appearance default", "theme", item.theme || "auto", [["auto", "Follow Home Assistant"], ["light", "Light"], ["dark", "Dark"], ["sweethome", this.s("Follow Sweet Home", "Sweet Home volgen")]])}
-      ${this.select(this.s("Layout default", "Standaard indeling"), "layout", item.layout || "classic", [["classic", "Family Organizer"], ["sweethome", "Sweet Home"]])}
+    if (kind === "preferences") return html`${this.select("Appearance default", "theme", themeMode(item.theme), [["auto", "Follow Home Assistant"], ["light", "Light"], ["dark", "Dark"]])}
+      ${this.select(this.s("Color theme default", "Standaard kleurthema"), "palette", knownPalette(item.palette), palettes.map((palette): [string, string] => [palette.id, this.s(palette.en, palette.nl)]))}
+      ${this.select(this.s("Layout default", "Standaard indeling"), "layout", item.layout || "classic", [["classic", this.s("Side menu", "Menu opzij")], ["sweethome", this.s("Tabs at the top", "Tabbladen boven")]])}
       ${this.select("Day overview position", "overview_position", item.overview_position || "right", [["left", "Left"], ["right", "Right"], ["bottom", this.languageCode === "nl" ? "Onderin" : "Bottom"]])}
       <label class="check full"><input name="overview_collapsed" type="checkbox" ?checked=${!!item.overview_collapsed}>${this.x("Collapse day overview by default")}</label>
       <label class="check full"><input name="show_calendar_day_view" type="checkbox" ?checked=${item.show_calendar_day_view !== false}>${this.s("Show day view option in Calendar", "Toon dagweergave-optie in agenda")}</label>
