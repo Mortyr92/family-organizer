@@ -46,9 +46,9 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
 - Home Assistant users mapped to `parent_admin`, `parent`, or `child`
 - Per-person capability overrides plus creator/assignee ownership checks
 - Live websocket updates after UI, service, todo-entity, and calendar-sync changes
-- Home Assistant theme following or a persistent local light/dark preference
+- Light, dark or the same as Home Assistant, six color themes, and a layout with a side menu or with tabs at the top
 - Works together with [Sweet Home](https://github.com/mousawm/sweet-home), the 3D house dashboard: buttons to go from
-  one to the other, and an optional layout and theme that match it
+  one to the other when it is installed
 - Cozi-inspired navigation, warm quick-add controls and family-color calendars,
   with original code and Family Organizer identity (not affiliated with Cozi)
 
@@ -66,7 +66,11 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
 | --- | --- |
 | ![Recipe demo](docs/screenshots/fixture-recipes.png) | ![Settings demo](docs/screenshots/fixture-settings.png) |
 
-![Lists in the Sweet Home layout and theme](docs/screenshots/sweet-home-lists.png)
+![Today with tabs at the top and the Northern lights colors](docs/screenshots/sweet-home-today.png)
+
+![Other color themes](docs/screenshots/sweet-home-themes.png)
+
+![Lists with tabs at the top](docs/screenshots/sweet-home-lists.png)
 
 Screenshots are labeled demonstration fixtures, not a live Home Assistant
 installation or real family data.

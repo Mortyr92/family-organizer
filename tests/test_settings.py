@@ -51,9 +51,12 @@ def test_reminder_settings_are_validated():
         validate()({"family_notify_services": ["notify.bad name"]})
 
 
-def test_sweet_home_theme_and_layout_are_validated():
+def test_theme_palette_and_layout_are_validated():
     vol = pytest.importorskip("voluptuous")
-    assert DEFAULT_SETTINGS["theme"] == "auto" and DEFAULT_SETTINGS["layout"] == "classic"
-    assert validate()({"theme": "sweethome", "layout": "sweethome"}) == {"theme": "sweethome", "layout": "sweethome"}
-    with pytest.raises(vol.Invalid):
-        validate()({"layout": "invalid"})
+    assert [DEFAULT_SETTINGS[key] for key in ("theme", "palette", "layout")] == ["auto", "standard", "classic"]
+    chosen = {"theme": "dark", "palette": "winter", "layout": "sweethome"}
+    assert validate()(chosen) == chosen
+    assert validate()({"theme": "sweethome"}) == {"theme": "sweethome"}  # Saved by 0.14.
+    for invalid in ({"layout": "invalid"}, {"palette": "invalid"}, {"theme": "invalid"}):
+        with pytest.raises(vol.Invalid):
+            validate()(invalid)
