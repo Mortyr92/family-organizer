@@ -1,0 +1,7 @@
+The Sweet Home layout now covers every page, and follows every theme of Sweet Home (https://github.com/mousawm/sweet-home).
+
+- New: Today, Calendar, Meals, Tasks & Routines, Treasure Room, Contacts and Settings are redesigned for the Sweet Home layout, on a computer, a tablet and a phone. Turn it on with Settings > Appearance > Layout. The current layout stays the default.
+- New: Settings > Appearance > Sweet Home follows the colors of the terracotta, winter, frieren and carbon themes too, dark and light. Drawings of those themes, such as snow and gold frames, are left out. A theme that Family Organizer does not know yet gets the classic colors.
+- New: Settings shows which Sweet Home theme is being followed.
+- Fixed: links to addresses and phone numbers in Contacts were hard to read in the dark theme.
+- Fixed: a second check mark under the icon of a chore.

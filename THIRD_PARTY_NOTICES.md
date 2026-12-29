@@ -2,7 +2,7 @@
 
 ## Sweet Home
 
-The Sweet Home layout and theme (`frontend/src/sweet-home-styles.ts`) use colors, sizes and shapes of the classic theme of
+The Sweet Home layout and theme (`frontend/src/sweet-home-styles.ts`) use colors, sizes and shapes of the themes of
 [Sweet Home](https://github.com/mousawm/sweet-home).
 
 ```text

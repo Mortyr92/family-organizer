@@ -12,11 +12,12 @@ type HassLike = {
 };
 
 export type SweetHome = { path: string; theme: string; appearance: string };
-export type SweetHomeLook = { look: "dark" | "light"; followHomeAssistant: boolean };
+export type SweetHomeLook = { skin: string; look: "dark" | "light"; followHomeAssistant: boolean };
 
 const PANEL = "family-organizer";
 const CARD = "custom:sweet-home-card";
 const STRATEGY = "custom:sweet-home";
+const SKINS = ["classic", "terracotta", "winter", "frieren", "carbon"];
 const STORED = "family-organizer-sweet-home";
 
 const describe = (path: string, config: Item): SweetHome => ({
@@ -61,10 +62,13 @@ export async function locateSweetHome(hass: HassLike): Promise<SweetHome | undef
   return found.find(Boolean);
 }
 
-/** The look of Sweet Home. Its other themes use the look of the classic one for now. */
+/** The look of Sweet Home. A theme that is not known here (yet) gets the look of the classic one. */
 export function sweetHomeLook(home: SweetHome, darkMode?: boolean): SweetHomeLook {
   const light = home.appearance === "light" || (home.appearance === "auto" && darkMode === false);
-  return { look: light ? "light" : "dark", followHomeAssistant: home.theme === "home-assistant" };
+  const skin = SKINS.includes(home.theme) ? home.theme : "classic", followHomeAssistant = home.theme === "home-assistant";
+  // The light version of winter is a blue-grey sky with white text, so it needs the rules for a dark page.
+  if (skin === "winter" && light) return { skin: "winter-light", look: "dark", followHomeAssistant };
+  return { skin, look: light ? "light" : "dark", followHomeAssistant };
 }
 
 /** The last known place and theme, so the page does not first show in another look. */

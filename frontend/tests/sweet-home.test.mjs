@@ -26,9 +26,17 @@ test("every dashboard is searched and one without a configuration does not stop 
 
 test("the look follows Sweet Home, light or dark", () => {
   const home = (theme, appearance) => ({ path: "/huis", theme, appearance });
-  assert.deepEqual(sweetHomeLook(home("classic", "dark"), false), { look: "dark", followHomeAssistant: false });
+  assert.deepEqual(sweetHomeLook(home("classic", "dark"), false), { skin: "classic", look: "dark", followHomeAssistant: false });
   assert.equal(sweetHomeLook(home("classic", "light"), true).look, "light");
   assert.equal(sweetHomeLook(home("carbon", "auto"), false).look, "light");
   assert.equal(sweetHomeLook(home("carbon", "auto"), true).look, "dark");
   assert.equal(sweetHomeLook(home("home-assistant", "dark"), true).followHomeAssistant, true);
+});
+
+test("every theme of Sweet Home has its own look and a new one falls back to classic", () => {
+  const look = (theme, appearance = "dark") => sweetHomeLook({ path: "/huis", theme, appearance });
+  for (const theme of ["classic", "terracotta", "winter", "frieren", "carbon"]) assert.equal(look(theme).skin, theme);
+  assert.deepEqual([look("carbon", "light").skin, look("carbon", "light").look], ["carbon", "light"]);
+  assert.deepEqual([look("winter", "light").skin, look("winter", "light").look], ["winter-light", "dark"]);
+  assert.equal(look("something-new").skin, "classic");
 });

@@ -1667,7 +1667,13 @@ function Dt() {
 }
 //#endregion
 //#region src/sweet-home.ts
-var Ot = "family-organizer", kt = "custom:sweet-home-card", At = "custom:sweet-home", jt = "family-organizer-sweet-home", Mt = (e, t) => ({
+var Ot = "family-organizer", kt = "custom:sweet-home-card", At = "custom:sweet-home", jt = [
+	"classic",
+	"terracotta",
+	"winter",
+	"frieren",
+	"carbon"
+], Mt = "family-organizer-sweet-home", Nt = (e, t) => ({
 	path: e,
 	theme: typeof t.theme == "string" ? t.theme : "classic",
 	appearance: typeof t.appearance == "string" ? t.appearance : "dark"
@@ -1684,20 +1690,20 @@ function Y(e) {
 	let t = e;
 	return t.type === kt ? t : Y(t.cards) || Y(t.sections) || Y(t.card);
 }
-function Nt(e, t) {
+function Pt(e, t) {
 	if (!t) return;
-	if (t.strategy?.type === At) return Mt(`/${e}`, t.strategy);
+	if (t.strategy?.type === At) return Nt(`/${e}`, t.strategy);
 	let n = Array.isArray(t.views) ? t.views : [];
 	for (let t = 0; t < n.length; t++) {
 		let r = Y(n[t]);
-		if (r) return Mt(`/${e}/${n[t].path || t}`, r);
+		if (r) return Nt(`/${e}/${n[t].path || t}`, r);
 	}
 }
-async function Pt(e) {
+async function Ft(e) {
 	let t = Object.entries(e.panels || {}).filter(([, e]) => e?.component_name === "lovelace").map(([e, t]) => t?.url_path || e);
 	return (await Promise.all(t.map(async (t) => {
 		try {
-			return Nt(t, await e.callWS({
+			return Pt(t, await e.callWS({
 				type: "lovelace/config",
 				url_path: t === "lovelace" ? null : t,
 				force: !1
@@ -1707,33 +1713,39 @@ async function Pt(e) {
 		}
 	}))).find(Boolean);
 }
-function Ft(e, t) {
-	return {
-		look: e.appearance === "light" || e.appearance === "auto" && t === !1 ? "light" : "dark",
-		followHomeAssistant: e.theme === "home-assistant"
+function It(e, t) {
+	let n = e.appearance === "light" || e.appearance === "auto" && t === !1, r = jt.includes(e.theme) ? e.theme : "classic", i = e.theme === "home-assistant";
+	return r === "winter" && n ? {
+		skin: "winter-light",
+		look: "dark",
+		followHomeAssistant: i
+	} : {
+		skin: r,
+		look: n ? "light" : "dark",
+		followHomeAssistant: i
 	};
 }
-function It() {
+function Lt() {
 	try {
-		let e = JSON.parse(localStorage.getItem(jt) || "null");
-		return e && typeof e.path == "string" ? Mt(e.path, e) : void 0;
+		let e = JSON.parse(localStorage.getItem(Mt) || "null");
+		return e && typeof e.path == "string" ? Nt(e.path, e) : void 0;
 	} catch {
 		return;
 	}
 }
-function Lt(e) {
-	e ? localStorage.setItem(jt, JSON.stringify(e)) : localStorage.removeItem(jt);
-}
 function Rt(e) {
-	history.pushState(null, "", e), window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: !1 } }));
+	e ? localStorage.setItem(Mt, JSON.stringify(e)) : localStorage.removeItem(Mt);
 }
 function zt(e) {
-	let t = document.createElement("button"), n = document.createElement("span"), r = document.createElement("ha-icon"), i = document.createElement("span");
-	return t.type = "button", t.className = "tb", t.dataset.gezin = "", t.title = e, t.setAttribute("aria-label", e), n.className = "ti", r.setAttribute("icon", "mdi:account-group"), n.append(r), i.className = "tl", i.textContent = e, t.append(n, i), t.addEventListener("click", (e) => {
-		e.stopPropagation(), Rt(`/${Ot}`);
-	}), t;
+	history.pushState(null, "", e), window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: !1 } }));
 }
 function Bt(e) {
+	let t = document.createElement("button"), n = document.createElement("span"), r = document.createElement("ha-icon"), i = document.createElement("span");
+	return t.type = "button", t.className = "tb", t.dataset.gezin = "", t.title = e, t.setAttribute("aria-label", e), n.className = "ti", r.setAttribute("icon", "mdi:account-group"), n.append(r), i.className = "tl", i.textContent = e, t.append(n, i), t.addEventListener("click", (e) => {
+		e.stopPropagation(), zt(`/${Ot}`);
+	}), t;
+}
+function Vt(e) {
 	let t = e.shadowRoot?.getElementById("tabs");
 	if (!t) return;
 	let n = t.querySelector("[data-gezin]");
@@ -1743,14 +1755,14 @@ function Bt(e) {
 	}
 	let r = t.querySelector("[data-tab=\"calendar\"]");
 	if (r && r.style.display !== "none" && (r.style.display = "none"), n) return;
-	let i = zt((e.hass.locale?.language || e.hass.language || "").startsWith("nl") ? "Gezin" : "Family"), a = t.querySelector("[data-tab=\"home\"]");
+	let i = Bt((e.hass.locale?.language || e.hass.language || "").startsWith("nl") ? "Gezin" : "Family"), a = t.querySelector("[data-tab=\"home\"]");
 	a ? a.after(i) : t.prepend(i);
 }
-function Vt() {
+function Ht() {
 	let e = /* @__PURE__ */ new WeakMap(), t = (t) => {
 		try {
 			let n = t.shadowRoot?.getElementById("tabs");
-			n && e.get(t) !== n && (e.set(t, n), new MutationObserver(() => Bt(t)).observe(n, { childList: !0 })), Bt(t);
+			n && e.get(t) !== n && (e.set(t, n), new MutationObserver(() => Vt(t)).observe(n, { childList: !0 })), Vt(t);
 		} catch (e) {
 			console.warn("Family Organizer could not add its button to Sweet Home", e);
 		}
@@ -1769,29 +1781,49 @@ function Vt() {
 }
 //#endregion
 //#region src/sweet-home-styles.ts
-var Ht = o`
+var Ut = o`
   .app { --pink:#be185d; --amber:#a16207; --violet:#6d28d9; --blue:#1d4ed8; }
   .app[data-theme=dark] { --pink:#f472b6; --amber:#fbbf24; --violet:#a78bfa; --blue:#60a5fa; }
+  .app main a:not([class]) { color:var(--orange); }
   .house-button ha-icon { --mdc-icon-size:20px; }
   .layout-title { margin:4px 0 0; font-size:13px; }
   .layout-options { margin-top:10px; }
 
-  /* Theme */
-  .app[data-skin=classic][data-theme=dark] { --bg:#060a14; --surface:#0f172a; --panel:rgba(17,24,43,.62); --row:rgba(255,255,255,.04); --text:#e7ecf6; --muted:#a0abc2; --line:rgba(255,255,255,.1); --soft:#18213a; --orange:#2dd4bf; --orange-soft:#123640; --green:#34d399; --button-bg:rgba(45,212,191,.18); --button-text:#2dd4bf; --button-line:rgba(45,212,191,.45); --shadow:0 20px 50px -20px rgba(0,0,0,.6); background:#060a14; }
-  .app[data-skin=classic][data-theme=light] { --bg:#eef2f7; --surface:#fff; --panel:rgba(255,255,255,.82); --row:rgba(15,23,42,.035); --text:#0f172a; --muted:#566074; --line:rgba(15,23,42,.12); --soft:#e6ebf2; --orange:#0f766e; --orange-soft:#d5f0ec; --green:#047857; --button-bg:#0f766e; --button-text:#fff; --button-line:#0f766e; --shadow:0 10px 30px -18px rgba(15,23,42,.35); background:#eef2f7; }
-  .app[data-skin=classic]::before { z-index:0; background:radial-gradient(1200px 700px at 15% -10%,#17305e 0%,transparent 60%),radial-gradient(900px 600px at 100% 10%,#3b1b52 0%,transparent 55%),radial-gradient(900px 700px at 50% 120%,#0d3b44 0%,transparent 60%); }
-  .app[data-skin=classic][data-theme=light]::before { background:radial-gradient(1200px 700px at 15% -10%,#dbeafe 0%,transparent 60%),radial-gradient(900px 600px at 100% 10%,#ede9fe 0%,transparent 55%),radial-gradient(900px 700px at 50% 120%,#ccfbf1 0%,transparent 60%); }
-  .app[data-skin=classic] .workspace,.app[data-skin=classic] .sweet-header { z-index:1; }
-  .app[data-skin=classic] .surface,.app[data-skin=classic] .calendar-surface,.app[data-skin=classic] .agenda,.app[data-skin=classic] .section-toolbar,.app[data-skin=classic] .list-view { background:var(--panel); }
-  .app[data-skin=classic] button:not(.primary):not(.quick-add):not(.sweet-add):not(.danger-primary) { box-shadow:none; }
-  .app[data-skin=classic] .primary,.app[data-skin=classic] .quick-add,.app[data-skin=classic] .sweet-add { background:var(--button-bg); color:var(--button-text); border-color:var(--button-line); box-shadow:none; }
-  .app[data-skin=classic] .primary:hover:not(:disabled),.app[data-skin=classic] .quick-add:hover:not(:disabled) { background:color-mix(in srgb,var(--orange) 85%,#000); color:#fff; border-color:var(--button-line); }
-  .app[data-skin=classic] .brand-symbol { background:linear-gradient(135deg,#6366f1,#14b8a6); box-shadow:none; }
-  .app[data-skin=classic] .day-number.today,.app[data-skin=classic] .time-header .today { background:#0f766e; }
-  .app[data-skin=classic] .book-page.book-cover { background:linear-gradient(150deg,#1e3a8a,#0f766e); border-color:#0f766e; }
-
-  .app[data-skin=classic] .agenda-event,.app[data-skin=classic] .quick-menu button { border-radius:14px; background:var(--row); }
+  /* Themes: the colors of each theme of Sweet Home; its drawings (frost, flowers, gold frames, paper) are left out */
+  .app[data-skin=classic][data-theme=dark] { --bg:#060a14; --surface:#0f172a; --panel:rgba(17,24,43,.62); --row:rgba(255,255,255,.04); --text:#e7ecf6; --muted:#a0abc2; --line:rgba(255,255,255,.1); --soft:#18213a; --orange:#2dd4bf; --orange-soft:#123640; --green:#34d399; --pink:#f472b6; --amber:#fbbf24; --violet:#a78bfa; --blue:#60a5fa; --button-bg:color-mix(in srgb,#2dd4bf 18%,transparent); --button-text:#2dd4bf; --button-line:color-mix(in srgb,#2dd4bf 45%,transparent); --today:#0f766e; --sky:radial-gradient(1200px 700px at 15% -10%,#17305e 0%,transparent 60%),radial-gradient(900px 600px at 100% 10%,#3b1b52 0%,transparent 55%),radial-gradient(900px 700px at 50% 120%,#0d3b44 0%,transparent 60%); --clock:linear-gradient(120deg,#fff 30%,#a5b4fc 70%,#5eead4); --radius:24px; --shadow:0 20px 50px -20px rgba(0,0,0,.6); }
+  .app[data-skin=classic][data-theme=light] { --bg:#eef2f7; --surface:#fff; --panel:rgba(255,255,255,.82); --row:rgba(15,23,42,.035); --text:#0f172a; --muted:#566074; --line:rgba(15,23,42,.12); --soft:#e6ebf2; --orange:#0f766e; --orange-soft:#d5f0ec; --green:#047857; --pink:#be185d; --amber:#a16207; --violet:#6d28d9; --blue:#1d4ed8; --button-bg:#0f766e; --button-text:#fff; --button-line:#0f766e; --today:#0f766e; --sky:radial-gradient(1200px 700px at 15% -10%,#dbeafe 0%,transparent 60%),radial-gradient(900px 600px at 100% 10%,#ede9fe 0%,transparent 55%),radial-gradient(900px 700px at 50% 120%,#ccfbf1 0%,transparent 60%); --clock:linear-gradient(120deg,#0f172a 30%,#4f46e5 70%,#0d9488); --radius:24px; --shadow:0 10px 30px -18px rgba(15,23,42,.35); }
+  .app[data-skin=terracotta][data-theme=dark] { --bg:#19212d; --surface:#222c3a; --panel:#222c3a; --row:rgba(255,240,222,.045); --text:#f1e7d8; --muted:#b3ab9f; --line:rgba(255,236,214,.12); --soft:#2b3646; --orange:#93c19d; --orange-soft:#2f4440; --green:#93c19d; --pink:#e97a5c; --amber:#e6a94d; --violet:#c99bb9; --blue:#92b2cf; --button-bg:color-mix(in srgb,#93c19d 18%,transparent); --button-text:#93c19d; --button-line:color-mix(in srgb,#93c19d 45%,transparent); --today:#4c7657; --sky:radial-gradient(900px 600px at 0% -10%,rgba(201,87,62,.14),transparent 60%),radial-gradient(800px 600px at 100% 100%,rgba(95,138,105,.12),transparent 60%); --clock:linear-gradient(#fbf3e7,#fbf3e7); --radius:22px; --shadow:0 14px 30px -18px rgba(0,0,0,.75); }
+  .app[data-skin=terracotta][data-theme=light] { --bg:#efe4d3; --surface:#f8f0e4; --panel:#f8f0e4; --row:rgba(92,62,40,.05); --text:#3a2d25; --muted:#6a5c51; --line:rgba(92,62,40,.16); --soft:#eee1cf; --orange:#33633f; --orange-soft:#d5e5d2; --green:#33633f; --pink:#b04330; --amber:#8f5714; --violet:#7d4d6e; --blue:#3b648a; --button-bg:#33633f; --button-text:#fff; --button-line:#33633f; --today:#33633f; --sky:radial-gradient(900px 600px at 0% -10%,rgba(201,87,62,.12),transparent 60%),radial-gradient(800px 600px at 100% 100%,rgba(95,138,105,.12),transparent 60%); --clock:linear-gradient(#2e231c,#2e231c); --radius:22px; --shadow:0 12px 26px -18px rgba(92,62,40,.45); }
+  .app[data-skin=carbon][data-theme=dark] { --bg:#131418; --surface:#1c1d22; --panel:#1c1d22; --row:#232429; --text:#f4f5f7; --muted:#a0a4ad; --line:rgba(255,255,255,.075); --soft:#26282d; --orange:#45bf6c; --orange-soft:#1f3a2a; --green:#45bf6c; --pink:#f0776a; --amber:#f7a43b; --violet:#8c95f5; --blue:#4fa3d9; --button-bg:color-mix(in srgb,#45bf6c 18%,transparent); --button-text:#45bf6c; --button-line:color-mix(in srgb,#45bf6c 45%,transparent); --today:#1f7f42; --sky:linear-gradient(transparent,transparent); --clock:linear-gradient(#fff,#fff); --radius:20px; --shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 24px -12px rgba(0,0,0,.85); }
+  .app[data-skin=carbon][data-theme=light] { --bg:#e9eaed; --surface:#f6f7f9; --panel:#f6f7f9; --row:#eeeff2; --text:#1b1d22; --muted:#5f636d; --line:rgba(20,22,28,.1); --soft:#e6e8ec; --orange:#126a31; --orange-soft:#d3eadb; --green:#126a31; --pink:#b93526; --amber:#935a0b; --violet:#4f55db; --blue:#1f6296; --button-bg:#126a31; --button-text:#fff; --button-line:#126a31; --today:#126a31; --sky:linear-gradient(transparent,transparent); --clock:linear-gradient(#0e0f12,#0e0f12); --radius:20px; --shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 22px -14px rgba(20,22,28,.4); }
+  .app[data-skin=winter][data-theme=dark] { --bg:#08182a; --surface:#0f2639; --panel:rgba(22,46,70,.6); --row:rgba(190,225,255,.05); --text:#e8f2fb; --muted:#a3b9ce; --line:rgba(190,225,255,.16); --soft:#16324a; --orange:#5fd8ee; --orange-soft:#133f54; --green:#5eead4; --pink:#fb7185; --amber:#fbbf24; --violet:#b4b4fb; --blue:#7cc4fa; --button-bg:color-mix(in srgb,#5fd8ee 18%,transparent); --button-text:#5fd8ee; --button-line:color-mix(in srgb,#5fd8ee 45%,transparent); --today:#0e7490; --sky:radial-gradient(900px 520px at 50% -12%,rgba(56,189,248,.2),transparent 62%),radial-gradient(700px 520px at 100% 35%,rgba(45,212,191,.1),transparent 60%),radial-gradient(800px 620px at 0% 100%,rgba(37,78,140,.34),transparent 62%); --clock:linear-gradient(#fff,#fff); --radius:22px; --shadow:0 20px 50px -20px rgba(0,0,0,.6); }
+  .app[data-skin=winter-light][data-theme=dark] { --bg:#3d5a73; --surface:#3e5b74; --panel:rgba(28,52,74,.42); --row:rgba(255,255,255,.07); --text:#fff; --muted:#dbe7f1; --line:rgba(255,255,255,.24); --soft:#486882; --orange:#a4f5f8; --orange-soft:#2f566c; --green:#7ef0b0; --pink:#ffb3be; --amber:#fde047; --violet:#dcd2ff; --blue:#cfe3ff; --button-bg:rgba(16,42,62,.42); --button-text:#a4f5f8; --button-line:color-mix(in srgb,#a4f5f8 45%,transparent); --today:#155e75; --sky:radial-gradient(520px 360px at 100% 0%,rgba(190,222,242,.2),transparent 70%),radial-gradient(700px 520px at 0% 40%,rgba(18,40,62,.35),transparent 65%),linear-gradient(180deg,#44627c 0%,#3b5870 45%,#4a6983 100%); --clock:linear-gradient(#fff,#fff); --radius:22px; --shadow:0 14px 30px -18px rgba(10,25,40,.6); }
+  .app[data-skin=frieren][data-theme=dark] { --bg:#0b1429; --surface:#151e37; --panel:#151e37; --row:#1b2543; --text:#efe6d2; --muted:#b3ac9a; --line:rgba(201,170,110,.32); --soft:#1f2947; --orange:#4fd1b5; --orange-soft:#18403f; --green:#45c486; --pink:#ec8494; --amber:#e3b443; --violet:#aba4f2; --blue:#86a9e0; --button-bg:color-mix(in srgb,#4fd1b5 18%,transparent); --button-text:#4fd1b5; --button-line:color-mix(in srgb,#4fd1b5 45%,transparent); --today:#1f7a6a; --sky:radial-gradient(900px 520px at 70% -10%,rgba(74,98,160,.35),transparent 65%),radial-gradient(800px 600px at 0% 100%,rgba(30,60,90,.4),transparent 62%); --clock:linear-gradient(#f6ecd6,#f6ecd6); --radius:12px; --shadow:0 14px 24px -12px rgba(3,8,20,.75); }
+  .app[data-skin=frieren][data-theme=light] { --bg:#4a6b7c; --surface:#f4ecda; --panel:#f2e8d3; --row:#f8f2e3; --text:#3a2e22; --muted:#6b5c48; --line:rgba(150,118,70,.38); --soft:#e9dcc0; --orange:#20695e; --orange-soft:#d3e2d3; --green:#2c6f49; --pink:#943343; --amber:#7f590f; --violet:#564cab; --blue:#3b5f97; --button-bg:#20695e; --button-text:#fff; --button-line:#20695e; --today:#20695e; --sky:radial-gradient(700px 420px at 95% 80%,rgba(220,235,225,.12),transparent 65%),linear-gradient(180deg,#4d7079 0,#486b77 45%,#3f6171 75%,#395b6b 100%); --clock:linear-gradient(#fffaf0,#fffaf0); --radius:12px; --shadow:0 14px 24px -12px rgba(10,22,35,.7); }
+  .app[data-skin] { background:var(--bg); }
+  .app[data-skin]::before { z-index:0; background:var(--sky); }
+  .app[data-skin] :is(input,select,textarea) { box-shadow:none; }
+  .app[data-skin] .workspace,.app[data-skin] .sweet-header { z-index:1; }
+  .app[data-skin] :is(.surface,.calendar-surface,.agenda,.section-toolbar,.list-view,.meal-day,.recipe-card,.reward-tile,.today-member-strip) { background:var(--panel); }
+  .app[data-skin] button:not(.primary):not(.quick-add):not(.sweet-add):not(.danger-primary) { box-shadow:none; }
+  .app[data-skin] :is(.primary,.quick-add,.sweet-add) { background:var(--button-bg); color:var(--button-text); border-color:var(--button-line); box-shadow:none; }
+  .app[data-skin] :is(.primary,.quick-add,.sweet-add):hover:not(:disabled) { background:color-mix(in srgb,var(--today) 88%,#000); color:#fff; border-color:var(--button-line); }
+  .app[data-skin] .brand-symbol { background:var(--today); box-shadow:none; }
+  .app[data-skin] :is(.day-number.today,.time-header .today) { background:var(--today); color:#fff; }
+  .app[data-skin] .now-line { border-color:var(--pink); }
+  .app[data-skin] .book-page.book-cover { background:linear-gradient(150deg,color-mix(in srgb,var(--today) 80%,#1e3a8a),var(--today)); border-color:var(--today); }
+  .app[data-skin] :is(.agenda-event,.quick-menu button) { border-radius:14px; background:var(--row); }
+  .app[data-skin] :is(.calendar-header,.list-hero) { background:color-mix(in srgb,var(--today) 88%,#1e3a8a); }
+  .app[data-skin] .reward-image { background:var(--row); }
   .app[data-skin=classic] .calendar-header,.app[data-skin=classic] .list-hero { background:linear-gradient(135deg,#3b4fa8,#0f766e); }
+  .app[data-skin=frieren] :is(h1,h2,h3,.sweet-clock time) { font-family:'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif; font-weight:600; letter-spacing:0; }
+  /* Frieren, light: cream words on the painted sky, brown ones on the parchment cards */
+  .app[data-skin=frieren][data-theme=light] :is(.sweet-top,.topbar,main) { --text:#fffaf0; --muted:#e6ebe6; --green:#a5ebbf; --blue:#cfe0fa; --amber:#ffe08a; --pink:#ffc2ca; --violet:#dcd7ff; color:var(--text); }
+  .app[data-skin=frieren][data-theme=light] main :is(.surface,.calendar-surface,.calendar-header,.agenda,.list-view,.meal-day,.recipe-card,.reward-tile,.today-member-strip,.book-page,.calendar-popup,.banner,button,input,select,textarea) { --text:#3a2e22; --muted:#6b5c48; --green:#2c6f49; --blue:#3b5f97; --amber:#7f590f; --pink:#943343; --violet:#564cab; }
+  .app[data-skin=frieren][data-theme=light] main :is(.surface,.calendar-surface,.calendar-header,.agenda,.list-view,.meal-day,.recipe-card,.reward-tile,.today-member-strip,.book-page:not(.book-cover),.calendar-popup,.banner) { color:var(--text); }
+  .app[data-skin=frieren][data-theme=light] main :is(input,select,textarea) { color:var(--text); }
+  .app[data-skin=frieren][data-theme=light] main .list-type-chips .chip { color:#fffaf0; background:rgba(20,35,55,.45); }
+  .app[data-skin=frieren][data-theme=light] .sweet-top :is(.sweet-chip:not(.sweet-add),.ha-shell-menu) { background:rgba(20,35,55,.45); color:var(--text); }
 
   /* Fixed light colors of the chores and prizes that were hard to read on a dark background */
   .app[data-theme=dark] .group-title { color:var(--text); }
@@ -1804,9 +1836,6 @@ var Ht = o`
   .app[data-layout=sweethome][data-theme=dark]:not([data-skin]) { background:var(--bg); }
   .app[data-layout=sweethome][data-theme=dark]:not([data-skin])::before { background:none; }
   .app[data-layout=sweethome] .workspace { width:100%; }
-  .app[data-layout=sweethome] .topbar { padding:0 26px 14px; max-width:1600px; }
-  .app[data-layout=sweethome] .topbar .eyebrow,.app[data-layout=sweethome] .topbar p { display:none; }
-  .app[data-layout=sweethome] .topbar h1 { margin:0; font-size:24px; font-weight:700; letter-spacing:-.3px; }
   .app[data-layout=sweethome] main { padding:0 26px 40px; max-width:1600px; }
   .sweet-header { position:relative; max-width:1600px; margin:0 auto; padding:22px 26px 18px; }
   .sweet-top { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:14px 20px; margin-bottom:18px; }
@@ -1814,8 +1843,7 @@ var Ht = o`
   .sweet-clock { display:flex; align-items:baseline; flex-wrap:wrap; gap:0 14px; }
   .sweet-clock time { font-size:52px; line-height:1.1; font-weight:700; letter-spacing:-2px; font-variant-numeric:tabular-nums; }
   .sweet-clock span { font-size:16px; font-weight:500; color:var(--muted); }
-  .app[data-skin=classic] .sweet-clock time { color:transparent; background:linear-gradient(120deg,#fff 30%,#a5b4fc 70%,#5eead4); -webkit-background-clip:text; background-clip:text; }
-  .app[data-skin=classic][data-theme=light] .sweet-clock time { background-image:linear-gradient(120deg,#0f172a 30%,#4f46e5 70%,#0d9488); }
+  .app[data-skin] .sweet-clock time { color:transparent; background:var(--clock); -webkit-background-clip:text; background-clip:text; }
   .sweet-chips { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
   .sweet-chip { min-height:44px; max-width:280px; padding:0 15px 0 8px; gap:8px; font-size:14px; font-weight:500; background:var(--panel,var(--surface)); }
   .sweet-chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -1861,9 +1889,132 @@ var Ht = o`
   .app[data-layout=sweethome] .list-card>.text-button { min-height:44px; margin-top:6px; padding:0 14px; justify-content:center; font-size:14px; font-weight:600; border:1px solid var(--line); border-radius:12px; background:var(--row,var(--soft)); }
   .app[data-layout=sweethome] .list-card-items+.text-button { color:var(--orange); background:color-mix(in srgb,var(--orange) 16%,transparent); border-color:color-mix(in srgb,var(--orange) 45%,transparent); }
 
+  /* Layout: every page. Titles stand on the page with an icon, cards hold the content */
+  .app[data-layout=sweethome] main { font-size:14px; }
+  .app[data-layout=sweethome] :is(.surface,.calendar-surface,.agenda,.list-view,.today-member-strip.person-day-strip) { border-radius:var(--radius,24px); }
+  .app[data-layout=sweethome] :is(.section-toolbar,.settings-intro) { padding:0; margin:0 0 16px; border:0; border-radius:0; background:none; box-shadow:none; }
+  .app[data-layout=sweethome] :is(.section-toolbar,.settings-intro,.surface,.agenda,.recipe-hero) .eyebrow { display:none; }
+  .app[data-layout=sweethome] :is(.section-toolbar h2,.settings-intro h2) { display:flex; align-items:center; gap:10px; margin:0; font-size:24px; font-weight:700; letter-spacing:-.3px; }
+  .app[data-layout=sweethome] .settings-intro p { margin:8px 0 0; }
+  .app[data-layout=sweethome] .section-toolbar button,.app[data-layout=sweethome] .surface-heading>button { min-height:44px; padding:0 15px; border-radius:14px; font-size:14px; font-weight:600; }
+  .app[data-layout=sweethome] .section-toolbar .icon-button { min-width:44px; padding:0; }
+  .app[data-layout=sweethome] .section-toolbar .manage-toggle { padding:0 16px; background:var(--panel,var(--surface)); border-color:var(--line); color:var(--text); }
+  .app[data-layout=sweethome] .section-toolbar .pause-toggle { background:var(--panel,var(--surface)); border-color:var(--line); color:var(--text); }
+  .app[data-layout=sweethome] .surface-heading>button { flex:none; white-space:nowrap; padding:0 12px; }
+  .app[data-layout=sweethome] .surface-heading { margin-bottom:12px; }
+  .app[data-layout=sweethome] .surface-heading>div { display:flex; align-items:center; min-width:0; }
+  .app[data-layout=sweethome] :is(.surface-heading h2,.surface-heading h3,.settings-grid h3) { display:flex; align-items:center; gap:10px; margin:0; font-size:17px; font-weight:600; }
+  .title-row { gap:10px; }
+  .app[data-layout=sweethome] .list-card-count { color:color-mix(in srgb,var(--list-color) 68%,var(--text)); }
+  .app[data-layout=sweethome] .list-card>.text-button { color:color-mix(in srgb,var(--list-color,var(--orange)) 72%,var(--text)); }
+  .app[data-layout=sweethome] .compact-row { min-height:48px; padding:6px 12px; margin:0 0 6px; border:1px solid var(--line); border-radius:12px; background:var(--row,var(--soft)); font-size:15px; }
+  .app[data-layout=sweethome] .compact-row strong { font-size:15px; font-weight:500; }
+  .app[data-layout=sweethome] .empty { padding:28px 16px; }
+  .app[data-layout=sweethome] hr { border:0; border-top:1px solid var(--line); margin:26px 0; }
+
+  /* Today */
+  .app[data-layout=sweethome] .today-member-strip.person-day-strip { flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:12px 18px; }
+  .app[data-layout=sweethome] .person-day-head { display:flex; align-items:baseline; gap:8px; }
+  .app[data-layout=sweethome] .person-day-head .eyebrow { margin:0; font-size:14px; font-weight:500; letter-spacing:0; text-transform:none; color:var(--muted); }
+  .app[data-layout=sweethome] .person-day-head h3 { margin:0; font-size:17px; }
+  .app[data-layout=sweethome] .person-day-grid .agenda-event,.app[data-layout=sweethome] .agenda .agenda-event { gap:3px; margin:0 0 6px; padding:10px 12px; border-radius:12px; font-size:15px; background:var(--row,var(--soft)); }
+  .app[data-layout=sweethome] .agenda-event strong { font-weight:600; }
+  .app[data-layout=sweethome] .agenda-event .event-time { font-size:13px; }
+  .app[data-layout=sweethome] .person-day-grid .surface>.primary { align-self:stretch; min-height:44px; border-radius:12px; font-size:14px; }
+
+  /* Calendar */
+  .app[data-layout=sweethome] :is(.calendar-header,.list-hero) { border:1px solid var(--line); background:var(--panel,var(--surface)); color:var(--text); }
+  .app[data-layout=sweethome] .calendar-header { border-radius:var(--radius,24px); padding:14px 18px; box-shadow:var(--shadow); }
+  .app[data-layout=sweethome] :is(.calendar-header-actions,.list-hero-actions) { flex-direction:row; flex-wrap:wrap; justify-content:flex-end; align-items:center; }
+  .app[data-layout=sweethome] :is(.calendar-header-filter,.calendar-header-nav button,.calendar-header-nav button.icon-button,.list-hero-filter) { min-height:44px; width:auto; border:1px solid var(--line); border-radius:14px; background:var(--row,var(--soft)); color:var(--text); font-size:14px; }
+  .app[data-layout=sweethome] :is(.calendar-header-add,.list-hero-add) { min-height:44px; width:auto; border:1px solid var(--button-line,var(--orange)); border-radius:14px; background:var(--button-bg,var(--orange-soft)); color:var(--button-text,var(--orange)); font-size:14px; }
+  .app[data-layout=sweethome] .calendar-header-people { flex-wrap:nowrap; }
+  .app[data-layout=sweethome] .list-hero { border-width:0 0 1px; border-radius:0; padding:18px 20px; }
+  .app[data-layout=sweethome] .list-hero-date p { font-size:15px; } .app[data-layout=sweethome] .list-hero-date strong { font-size:40px; } .app[data-layout=sweethome] .list-hero-date span { font-size:20px; }
+  .app[data-layout=sweethome] .list-hero-weather strong { font-size:32px; } .app[data-layout=sweethome] .list-hero-weather span { font-size:17px; } .app[data-layout=sweethome] .list-hero-weather small { font-size:14px; }
+  .app[data-layout=sweethome] .list-day { padding:0 14px 8px; background:none; }
+  .app[data-layout=sweethome] .list-day h3 { padding:14px 4px 8px; border:0; background:none; font-size:18px; font-weight:600; text-transform:none; }
+  .app[data-layout=sweethome] .list-day h3 span:first-child::first-letter { text-transform:uppercase; }
+  .app[data-layout=sweethome] .list-day.is-today h3 span:first-child { color:var(--orange); }
+  .app[data-layout=sweethome] .list-day h3 small { font-size:14px; font-weight:500; color:var(--muted); }
+  .app[data-layout=sweethome] .list-day-icon { display:none; }
+  .app[data-layout=sweethome] .list-day .muted.empty-day { margin:0; padding:4px; font-size:14px; }
+  .app[data-layout=sweethome] .list-event { grid-template-columns:128px 36px minmax(0,1fr) auto; gap:12px; min-height:52px; margin:0 0 6px; padding:8px 14px; border:1px solid var(--line); border-radius:12px; background:var(--row,var(--soft)); font-size:17px; }
+  .app[data-layout=sweethome] .list-event .event-time { font-size:15px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .app[data-layout=sweethome] .list-event .event-type { color:#fff; width:32px; height:32px; font-size:17px; }
+  .app[data-layout=sweethome] .list-event .event-copy .muted { font-size:13px; }
+  .app[data-layout=sweethome] .list-event .event-people .avatar { box-shadow:none; }
+  .app[data-layout=sweethome] :is(.month-cell,.weekday-row,.time-labels) { background:transparent; }
+  .app[data-layout=sweethome] .weekday-row { border-bottom:1px solid var(--line); }
+  .app[data-layout=sweethome] .month-cell.outside { background:var(--row,var(--soft)); }
+  .app[data-layout=sweethome] .month-cell .event-chip { border-radius:7px; font-size:12px; }
+  .app[data-layout=sweethome] .time-labels { background:var(--surface); }
+  .app[data-layout=sweethome] .agenda h2 { margin-top:0; }
+  .app[data-layout=sweethome] .agenda .muted,.app[data-layout=sweethome] .agenda-toggle { font-size:13px; }
+  .app[data-layout=sweethome] .agenda>.primary { min-height:44px; border-radius:12px; font-size:14px; }
+
+  /* Meals and recipes */
+  .app[data-layout=sweethome] .meal-day { border-radius:18px; background:var(--panel,var(--surface)); }
+  .app[data-layout=sweethome] .meal-day>header { background:none; } .app[data-layout=sweethome] .meal-today>header { background:var(--orange-soft); }
+  .app[data-layout=sweethome] .meal-day>header>span { font-size:12px; }
+  .app[data-layout=sweethome] .meal-slot { min-height:112px; }
+  .app[data-layout=sweethome] .meal-slot>.eyebrow { font-size:11px; letter-spacing:.06em; }
+  .app[data-layout=sweethome] .meal-title { font-size:14px; } .app[data-layout=sweethome] .meal-title small { font-size:12px; }
+  .app[data-layout=sweethome] .meal-slot .text-button { font-size:12px; }
+  .app[data-layout=sweethome] .meal-empty { margin-top:0; width:100%; min-height:40px; border-radius:10px; font-size:12px; }
+  .app[data-layout=sweethome] :is(.recipe-card,.reward-tile) { border-radius:18px; background:var(--panel,var(--surface)); }
+  .app[data-layout=sweethome] .recipe-card h3 { font-size:17px; } .app[data-layout=sweethome] .recipe-card .eyebrow { font-size:11px; }
+  .app[data-layout=sweethome] .recipe-placeholder,.app[data-layout=sweethome] .recipe-card:nth-child(3n+2) .recipe-placeholder { background:var(--row,var(--soft)); }
+  .app[data-layout=sweethome] :is(.recipe-placeholder,.recipe-card>img) { height:140px; }
+  .app[data-layout=sweethome] .recipe-placeholder span { display:none; }
+  .app[data-layout=sweethome] .recipe-toolbar :is(input,select,button) { min-height:44px; border-radius:12px; font-size:14px; }
+  .app[data-layout=sweethome] .ingredient-row { font-size:15px; }
+
+  /* Chores and prizes */
+  .app[data-layout=sweethome] .person-task-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:18px; margin-top:0; }
+  .app[data-layout=sweethome] .person-task-card { min-height:0; padding:18px; border-color:var(--line); border-radius:var(--radius,24px); background:var(--panel,var(--surface)); box-shadow:var(--shadow); }
+  .app[data-layout=sweethome] .person-task-header .avatar,.app[data-layout=sweethome] .free-icon { width:36px; height:36px; min-width:36px; }
+  .app[data-layout=sweethome] .free-icon { border-radius:12px; background:color-mix(in srgb,var(--violet) 16%,transparent); }
+  .app[data-layout=sweethome] .person-task-header .row-copy strong { font-size:17px; font-weight:600; }
+  .app[data-layout=sweethome] .person-task-header :is(.points-badge,.coin-badge) { padding:3px 10px; border-radius:999px; font-size:13px; font-weight:600; color:color-mix(in srgb,var(--amber) 68%,var(--text)); background:color-mix(in srgb,var(--amber) 14%,transparent); }
+  .app[data-layout=sweethome] .person-task-header .points-stack { gap:6px; }
+  .app[data-layout=sweethome] .group-title { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .app[data-layout=sweethome] .task-list { min-height:0; }
+  .app[data-layout=sweethome] .task-empty { margin:0; padding:4px 0; font-size:14px; }
+  .app[data-layout=sweethome] .task-tile { --tile:var(--amber); align-items:center; min-height:56px; padding:4px 6px; border-radius:12px; border:1px solid var(--line); background:var(--row,var(--soft)); box-shadow:none; color:var(--text); }
+  .app[data-layout=sweethome] .task-tile.tile-routine { --tile:var(--blue); }
+  .app[data-layout=sweethome] .task-tile.is-available,.app[data-layout=sweethome] .task-tile.is-available.tile-task,.app[data-layout=sweethome] .task-tile.is-available.tile-routine { border-color:color-mix(in srgb,var(--tile) 45%,transparent); background:color-mix(in srgb,var(--tile) 12%,transparent); box-shadow:none; }
+  .app[data-layout=sweethome] .task-tile .task-icon { align-self:center; width:42px; min-width:42px; height:42px; border:0; border-radius:12px; color:var(--tile); background:color-mix(in srgb,var(--tile) 16%,transparent); }
+  .app[data-layout=sweethome] .task-tile .task-icon ha-icon { --mdc-icon-size:24px; width:24px; height:24px; }
+  .app[data-layout=sweethome] .task-tile .task-title { font-size:15px; font-weight:600; color:var(--text); }
+  .app[data-layout=sweethome] .task-tile .task-meta { font-size:13px; color:var(--muted); }
+  .app[data-layout=sweethome] .task-tile .task-action { min-width:44px; min-height:44px; border:0; background:none; color:var(--tile); font-size:24px; }
+  .app[data-layout=sweethome] :is(.chores-manage-panel,.manage-existing,.manage-item,.manage-item.routine) { border-color:var(--line); background:var(--row,var(--soft)); }
+  .app[data-layout=sweethome] .manage-item strong { font-size:15px; }
+  .app[data-layout=sweethome] .reward-name { font-size:17px; font-weight:600; }
+  .app[data-layout=sweethome] .reward-buy { min-height:44px; border-radius:12px; font-size:14px; }
+  .app[data-layout=sweethome] .treasury-people { margin-bottom:4px; }
+
+  /* Contacts and settings */
+  .app[data-layout=sweethome] .birthday-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr)); }
+  .app[data-layout=sweethome] .birthday-card { padding:16px 18px; }
+  .app[data-layout=sweethome] .birthday-card .icon-button+.icon-button { margin-left:-6px; }
+  .app[data-layout=sweethome] .birthday-card { border-left:1px solid var(--line); }
+  .app[data-layout=sweethome] .birthday-card :is(h3,.countdown) { font-size:16px; } .app[data-layout=sweethome] .birthday-card p { font-size:14px; margin:3px 0 0; }
+  .app[data-layout=sweethome] .person-card :is(p,small) { font-size:13px; }
+  .app[data-layout=sweethome] .person-card button { min-height:40px; border-radius:12px; font-size:13px; }
+  .app[data-layout=sweethome] .settings-grid { margin-top:18px; gap:18px; }
+  @media(min-width:951px) { .app[data-layout=sweethome] .settings-grid { grid-template-rows:auto 1fr; } .app[data-layout=sweethome] .settings-grid>article:nth-child(3) { grid-column:2; grid-row:1 / span 2; } }
+  .app[data-layout=sweethome] .settings-grid button { border-radius:12px; min-height:44px; }
+  .app[data-layout=sweethome] .settings-grid .toolbar-actions { margin-top:12px; }
+  .app[data-layout=sweethome] .settings-grid dl>div { align-items:center; min-height:44px; margin:0 0 6px; padding:8px 12px; border:1px solid var(--line); border-radius:12px; background:var(--row,var(--soft)); font-size:14px; }
+  .app[data-layout=sweethome] .settings-grid :is(dt,dd,p,label) { font-size:14px; }
+  .app[data-layout=sweethome] .settings-grid .primary { min-height:44px; border-radius:12px; font-size:14px; }
+  .app[data-layout=sweethome] .theme-options button { border-radius:16px; }
+
   /* Fingers: the touch area of 44 px stays, with the same round check mark in it */
   @media(max-width:700px),(pointer:coarse) {
-    .app[data-skin=classic] input[type=checkbox]:checked:before { background:#0f766e; border-color:#0f766e; }
+    .app[data-skin] input[type=checkbox]:checked:before { background:var(--today); border-color:var(--today); }
     .app[data-layout=sweethome] .list-item-row { padding-left:2px; }
     .app[data-layout=sweethome] .list-item-row label.check { gap:2px; }
     .app[data-layout=sweethome] .list-item-row input[type=checkbox],.app[data-layout=sweethome] .list-item-row input[type=checkbox]:checked { width:44px; height:44px; min-height:44px; border:0; background:none; }
@@ -1872,6 +2023,7 @@ var Ht = o`
     .app[data-layout=sweethome] .list-item-row input[type=checkbox]:checked:after { font-size:13px; }
     .app[data-layout=sweethome] .sweet-tabs button { min-width:0; }
   }
+  @media(max-width:1000px) and (min-width:701px) { .app[data-layout=sweethome] .calendar-header { grid-template-columns:minmax(0,1fr) auto; } .app[data-layout=sweethome] .calendar-header-actions { grid-column:1 / -1; justify-content:flex-start; justify-self:start; } }
   @media(max-width:1000px) { .sweet-tabs { justify-content:space-between; } .sweet-tabs button { padding:0 12px; } .sweet-tabs button>span { display:none; } }
   @media(max-width:700px) {
     .sweet-header { padding:20px 14px 14px; }
@@ -1887,13 +2039,24 @@ var Ht = o`
     .app[data-layout=sweethome] .list-card-menu { gap:0; }
     .app[data-layout=sweethome] .list-card-menu .icon-button { min-width:38px; }
     .app[data-layout=sweethome] .list-item-row>.icon-button { min-width:32px; }
-    .app[data-layout=sweethome] .topbar { padding:0 14px 12px; }
-    .app[data-layout=sweethome] main { padding:0 14px 32px; }
+      .app[data-layout=sweethome] main { padding:0 14px 32px; }
     .app[data-layout=sweethome] .calendar-header { grid-template-columns:minmax(0,1fr); }
+    .app[data-layout=sweethome] .list-event { grid-template-columns:auto 32px minmax(0,1fr); font-size:16px; }
+    .app[data-layout=sweethome] .list-event .event-people { grid-column:3; justify-content:flex-start; }
+    .app[data-layout=sweethome] .list-event .event-time { font-size:13px; }
+    .app[data-layout=sweethome] .list-hero { grid-template-areas:"date people" "actions actions" "weather weather"; padding:16px; }
+    .app[data-layout=sweethome] .list-hero-people { justify-content:flex-end; }
+    .app[data-layout=sweethome] .list-hero-actions { justify-self:start; justify-content:flex-start; }
+    .app[data-layout=sweethome] .treasury-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .app[data-layout=sweethome] .reward-tile { padding:12px; }
+    .app[data-layout=sweethome] .meal-heading .date-navigation { flex-wrap:wrap; }
+    .app[data-layout=sweethome] .person-day-nav { width:100%; gap:6px; }
+    .app[data-layout=sweethome] .person-day-strip-avatars { flex:1; min-width:0; }
+    .app[data-layout=sweethome] .recipe-grid { grid-template-columns:minmax(0,1fr); }
     .app[data-layout=sweethome] .calendar-header-people { justify-content:flex-start; }
     .app[data-layout=sweethome] .calendar-header-actions { flex-direction:row; flex-wrap:wrap; justify-self:start; justify-content:flex-start; }
   }
-`, Ut = [
+`, Wt = [
 	[
 		"produce",
 		"Fruit & vegetables",
@@ -1954,31 +2117,31 @@ var Ht = o`
 		"Verzorging",
 		"shampoo conditioner douchegel zeep handzeep tandpasta tandenborstel tandenborstels deodorant scheermesjes luiers billendoekjes maandverband tampons pleisters paracetamol zonnebrand wattenschijfjes zakdoekjes soap toothpaste toothbrush diapers wipes razors sunscreen tissues"
 	]
-], Wt = "other", Gt = [...Ut.map(([e]) => e), Wt], Kt = new Map(Ut.flatMap(([e, , , t]) => t.split(" ").map((t) => [t, e]))), qt = [...Kt].filter(([e]) => e.length >= 4).sort((e, t) => t[0].length - e[0].length);
-function Jt(e, t) {
-	let n = Ut.find((t) => t[0] === e);
+], Gt = "other", Kt = [...Wt.map(([e]) => e), Gt], qt = new Map(Wt.flatMap(([e, , , t]) => t.split(" ").map((t) => [t, e]))), Jt = [...qt].filter(([e]) => e.length >= 4).sort((e, t) => t[0].length - e[0].length);
+function Yt(e, t) {
+	let n = Wt.find((t) => t[0] === e);
 	return n ? n[t ? 2 : 1] : t ? "Overig" : "Other";
 }
-function Yt(e, t = {}) {
+function Xt(e, t = {}) {
 	let n = String(e.name || "").trim().toLowerCase(), r = e.aisle || t[n];
-	if (r && Gt.includes(r)) return r;
+	if (r && Kt.includes(r)) return r;
 	let i = n.split(/[\s,()/+&]+/).filter(Boolean);
-	for (let e of [n.replaceAll(" ", "-"), ...[...i].reverse()]) if (Kt.has(e)) return Kt.get(e);
+	for (let e of [n.replaceAll(" ", "-"), ...[...i].reverse()]) if (qt.has(e)) return qt.get(e);
 	for (let e of [...i].reverse()) {
-		let t = qt.find(([t]) => e.endsWith(t));
+		let t = Jt.find(([t]) => e.endsWith(t));
 		if (t) return t[1];
 	}
-	return Wt;
+	return Gt;
 }
-function Xt(e, t = {}) {
-	return Gt.map((n) => ({
+function Zt(e, t = {}) {
+	return Kt.map((n) => ({
 		id: n,
-		items: e.filter((e) => Yt(e, t) === n)
+		items: e.filter((e) => Xt(e, t) === n)
 	})).filter((e) => e.items.length);
 }
 //#endregion
 //#region src/styles.ts
-var Zt = o`
+var Qt = o`
   :host { display:block; min-height:100vh; font:14px/1.5 Inter, "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--primary-text-color,#2f2a24); }
   * { box-sizing:border-box; }
   .app { --bg:var(--primary-background-color,#f6f0e8); --surface:var(--card-background-color,#fffaf4); --text:var(--primary-text-color,#2f2a24); --muted:var(--secondary-text-color,#71665d); --line:var(--divider-color,#e8ddd1); --soft:var(--secondary-background-color,#f4e9dd); --orange:#c85a23; --orange-soft:color-mix(in srgb,var(--orange) 12%,var(--surface)); --green:#3f7654; --shadow:0 16px 48px rgba(45, 28, 12, .08); display:flex; position:relative; min-height:100vh; background:radial-gradient(circle at top left, rgba(255,255,255,.72), transparent 34%), radial-gradient(circle at top right, rgba(232, 187, 146, .2), transparent 28%), var(--bg); color:var(--text); }
@@ -2298,7 +2461,7 @@ var Zt = o`
   .chore-symbol { width:40px; height:40px; border-radius:12px; background:var(--orange-soft); color:var(--orange); display:grid; place-items:center; font-size:22px; }
   .chore-symbol ha-icon { --mdc-icon-size:22px; width:22px; height:22px; }
   .chore-symbol ha-icon:not(:defined) { display:none; }
-  .chore-symbol ha-icon:defined+.chore-icon-fallback { display:none; }
+  .chore-symbol ha-icon:defined+.chore-icon-fallback,.task-icon ha-icon:defined+.chore-icon-fallback { display:none; }
   .chore-card.done .chore-symbol { background:color-mix(in srgb,var(--green) 15%,var(--surface)); color:var(--green); }
   .chore-card.overdue .chore-symbol { color:var(--error-color,#b33930); }
   .assignee { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:11px; margin-top:4px; }
@@ -2708,17 +2871,17 @@ function X(e, t, n, r) {
 }
 //#endregion
 //#region src/family-organizer-panel.ts
-function Qt(e) {
+function $t(e) {
 	try {
 		return new Set(JSON.parse(localStorage.getItem(e) || "[]"));
 	} catch {
 		return /* @__PURE__ */ new Set();
 	}
 }
-function $t(e, t) {
+function en(e, t) {
 	localStorage.setItem(e, JSON.stringify([...t]));
 }
-var en = [
+var tn = [
 	"people",
 	"calendar",
 	"groceries",
@@ -2726,7 +2889,7 @@ var en = [
 	"recipes",
 	"contacts",
 	"settings"
-], tn = [
+], nn = [
 	"manage_people",
 	"manage_calendar_all",
 	"manage_calendar_own",
@@ -2789,7 +2952,7 @@ var en = [
 		icon: "⚙",
 		subtitle: "Make your organizer feel like home."
 	}
-], nn = {
+], rn = {
 	today: "mdi:weather-sunny",
 	calendar: "mdi:calendar-month",
 	lists: "mdi:format-list-checks",
@@ -2802,7 +2965,7 @@ var en = [
 	groceries: ["mdi:cart-outline", "var(--violet)"],
 	shopping: ["mdi:shopping-outline", "var(--blue)"],
 	todo: ["mdi:clipboard-check-outline", "var(--amber)"]
-}, rn = {
+}, an = {
 	en: {
 		settings: "Settings",
 		shopping: "Shopping",
@@ -2899,7 +3062,7 @@ var en = [
 		unassigned: "Niet toegewezen",
 		unknown_error: "Onverwachte fout"
 	}
-}, an = {
+}, on = {
 	en: {},
 	nl: {
 		"This recipe link is malformed. Showing your cookbook instead.": "Deze receptenlink is ongeldig. Je kookboek wordt getoond.",
@@ -2938,7 +3101,7 @@ var en = [
 		"The image is larger than": "De afbeelding is groter dan",
 		"No recipe data was found on that page. Try copying it in manually.": "Er is geen receptdata gevonden op die pagina. Voeg het recept handmatig toe."
 	}
-}, on = {
+}, sn = {
 	Saved: "Opgeslagen",
 	Edit: "Bewerken",
 	Delete: "Verwijderen",
@@ -3299,7 +3462,7 @@ var en = [
 	"manage journal": "dagboek beheren",
 	"manage settings": "instellingen beheren",
 	"manage calendar sync": "agendasynchronisatie beheren"
-}, sn = {
+}, cn = {
 	today: {
 		en: ["Today", "Everything your family has going on, at a glance."],
 		nl: ["Vandaag", "Alles wat je gezin gepland heeft, in één oogopslag."]
@@ -3344,7 +3507,7 @@ var en = [
 	constructor(...e) {
 		super(...e), this.page = "today", this.data = {}, this.selectedDay = z(/* @__PURE__ */ new Date()), this.calendarView = "list", this.personFilter = /* @__PURE__ */ new Set(), this.listId = "default", this.groceryAssignee = "", this.groupAisles = localStorage.getItem("family-organizer-group-aisles") !== "false", this.idleMinutes = Number(localStorage.getItem("family-organizer-idle-minutes")) || 0, this.contactQuery = "", this.travelResult = "", this.scanning = !1, this.idlePhotos = localStorage.getItem("family-organizer-idle-photos") === "true", this.folderPath = [], this.lastActivity = Date.now(), this.noteActivity = () => {
 			this.lastActivity = Date.now();
-		}, this.mealWeek = 0, this.scorePeriod = "week", this.recipeSearch = "", this.recipeCategory = "", this.recipeId = "", this.recipeBook = !1, this.recipeFromBook = !1, this.bookPage = 0, this.bookSingle = !1, this.servings = {}, this.selectedIngredients = {}, this.routes = {}, this.theme = localStorage.getItem("family-organizer-theme") || "auto", this.layout = localStorage.getItem("family-organizer-layout") || "classic", this.sweetHome = It(), this.error = "", this.calendarOverlay = null, this.hiddenCalendarSources = Qt("family-organizer-hidden-calendar-sources"), this.hiddenCalendarCategories = Qt("family-organizer-hidden-calendar-categories"), this.notice = "", this.pinPersonId = localStorage.getItem("family-organizer-person-id") || "", this.todayPersonId = localStorage.getItem("family-organizer-today-person-id") || "", this.settingsPinPersonId = localStorage.getItem("family-organizer-settings-person-id") || "", this.settingsUnlocked = !1, this.loading = !0, this.saving = !1, this.ingredientDraft = [], this.mealTitleQuery = "", this.haUsers = [], this.calendarSearch = "", this.celebrate = !1, this.coinCelebration = !1, this.choresManageOpen = !1, this.choresManageUnlocked = !1, this.choresPinPersonId = localStorage.getItem("family-organizer-chores-person-id") || "", this.treasuryManageOpen = !1, this.treasuryManageUnlocked = !1, this.treasuryPersonId = "", this.subscribing = !1, this.initialized = !1, this.loadSequence = 0, this.bookTurn = "", this.bookPageCount = 0, this.bookMedia = window.matchMedia("(max-width:900px)"), this.syncBookLayout = () => {
+		}, this.mealWeek = 0, this.scorePeriod = "week", this.recipeSearch = "", this.recipeCategory = "", this.recipeId = "", this.recipeBook = !1, this.recipeFromBook = !1, this.bookPage = 0, this.bookSingle = !1, this.servings = {}, this.selectedIngredients = {}, this.routes = {}, this.theme = localStorage.getItem("family-organizer-theme") || "auto", this.layout = localStorage.getItem("family-organizer-layout") || "classic", this.sweetHome = Lt(), this.error = "", this.calendarOverlay = null, this.hiddenCalendarSources = $t("family-organizer-hidden-calendar-sources"), this.hiddenCalendarCategories = $t("family-organizer-hidden-calendar-categories"), this.notice = "", this.pinPersonId = localStorage.getItem("family-organizer-person-id") || "", this.todayPersonId = localStorage.getItem("family-organizer-today-person-id") || "", this.settingsPinPersonId = localStorage.getItem("family-organizer-settings-person-id") || "", this.settingsUnlocked = !1, this.loading = !0, this.saving = !1, this.ingredientDraft = [], this.mealTitleQuery = "", this.haUsers = [], this.calendarSearch = "", this.celebrate = !1, this.coinCelebration = !1, this.choresManageOpen = !1, this.choresManageUnlocked = !1, this.choresPinPersonId = localStorage.getItem("family-organizer-chores-person-id") || "", this.treasuryManageOpen = !1, this.treasuryManageUnlocked = !1, this.treasuryPersonId = "", this.subscribing = !1, this.initialized = !1, this.loadSequence = 0, this.bookTurn = "", this.bookPageCount = 0, this.bookMedia = window.matchMedia("(max-width:900px)"), this.syncBookLayout = () => {
 			this.bookTurn = "", this.bookSingle = this.bookMedia.matches;
 		}, this.bookTouchStart = {
 			passive: !0,
@@ -3383,8 +3546,8 @@ var en = [
 		this.idleTimer = window.setInterval(() => this.checkIdle(), 15e3), this.readRoute(), this._hass && (this.load(), this.findSweetHome());
 	}
 	async findSweetHome() {
-		let e = await Pt(this._hass);
-		this.sweetHome = e, Lt(e);
+		let e = await Ft(this._hass);
+		this.sweetHome = e, Rt(e);
 	}
 	updated() {
 		let e = this.renderRoot.querySelector("dialog.photo-frame");
@@ -3601,26 +3764,26 @@ var en = [
 		return this.settingsData.language === "nl" ? "nl" : "en";
 	}
 	t(e) {
-		return rn[this.languageCode][e] || rn.en[e] || e;
+		return an[this.languageCode][e] || an.en[e] || e;
 	}
 	s(e, t) {
 		return this.languageCode === "nl" ? t : e;
 	}
 	x(e) {
-		return this.languageCode === "nl" ? on[e] ?? e : e;
+		return this.languageCode === "nl" ? sn[e] ?? e : e;
 	}
 	tm(e) {
 		if (!e) return e;
-		let t = an[this.languageCode] || {};
+		let t = on[this.languageCode] || {};
 		if (t[e]) return t[e];
 		for (let [n, r] of Object.entries(t)) if (e.includes(n)) return e.replace(n, r);
 		return e;
 	}
 	pageName(e, t) {
-		return sn[e]?.[this.languageCode]?.[0] || t;
+		return cn[e]?.[this.languageCode]?.[0] || t;
 	}
 	pageSubtitle(e, t) {
-		return sn[e]?.[this.languageCode]?.[1] || t;
+		return cn[e]?.[this.languageCode]?.[1] || t;
 	}
 	get people() {
 		return this.data.people?.items || [];
@@ -3702,12 +3865,12 @@ var en = [
 		if (!this._hass) return;
 		let e = ++this.loadSequence;
 		try {
-			let t = await Promise.all(en.map((e) => this._hass.callWS({
+			let t = await Promise.all(tn.map((e) => this._hass.callWS({
 				type: "family_organizer/list",
 				resource: e
 			})));
 			if (e !== this.loadSequence) return;
-			this.data = Object.fromEntries(en.map((e, n) => [e, t[n]]));
+			this.data = Object.fromEntries(tn.map((e, n) => [e, t[n]]));
 			let n = this.settingsData;
 			this.listId = Je(this.data.groceries.lists || [], this.listId, n.default_grocery_list_id, !this.initialized), this.initialized ||= (this.calendarView = this.normalizedCalendarView(n.default_calendar_view || "list", n), this.scorePeriod = n.competition_default || "week", this.theme = localStorage.getItem("family-organizer-theme") || n.theme || "auto", this.layout = localStorage.getItem("family-organizer-layout") || n.layout || "classic", !0), this.error = "", !this.pinPersonId && !this.pinUnlocked && (this.pinPersonId = this.settingsData.current_user?.person_id || "");
 			let r = this.pinPersonId || this.me?.id || this.people[0]?.id || "";
@@ -4282,7 +4445,7 @@ var en = [
 		} else if (i === "person") {
 			o = "people";
 			let e = {}, t = u("role"), n = t === "parent" || t === "parent_admin";
-			tn.forEach((t) => {
+			nn.forEach((t) => {
 				let n = u(t);
 				n !== "default" && (e[t] = n === "allow");
 			}), c = {
@@ -4459,7 +4622,7 @@ var en = [
 		}), await this.action(() => this.mutate(o, c, s), a.id ? this.languageCode === "nl" ? "Wijzigingen opgeslagen" : "Changes saved" : this.languageCode === "nl" ? "Toegevoegd aan je gezinsorganizer" : "Added to your family organizer", !0));
 	}
 	render() {
-		let e = Z.find((e) => e.id === this.page), t = this.theme === "sweethome" && this.sweetHome ? Ft(this.sweetHome, this._hass?.themes?.darkMode) : void 0, n = t && !t.followHomeAssistant ? "classic" : j, r = t && !t.followHomeAssistant ? t.look : this.theme === "auto" || this.theme === "sweethome" ? this._hass?.themes?.darkMode ? "dark" : "auto" : this.theme, i = this.layout === "sweethome", a = !i && this.settingsData.overview_position === "bottom", o = Z.filter((e) => e.id !== "today"), s = [
+		let e = Z.find((e) => e.id === this.page), t = this.theme === "sweethome" && this.sweetHome ? It(this.sweetHome, this._hass?.themes?.darkMode) : void 0, n = t && !t.followHomeAssistant ? t.skin : j, r = t && !t.followHomeAssistant ? t.look : this.theme === "auto" || this.theme === "sweethome" ? this._hass?.themes?.darkMode ? "dark" : "auto" : this.theme, i = this.layout === "sweethome", a = !i && this.settingsData.overview_position === "bottom", o = Z.filter((e) => e.id !== "today"), s = [
 			{
 				label: this.x("Plan"),
 				description: this.s("Calendar, daily planning and meals.", "Agenda, dagplanning en maaltijden."),
@@ -4497,7 +4660,7 @@ var en = [
         ${this.houseButton("sidebar-ha-menu")}${this.haMenuButton()}
         <small class="sidebar-note">${this.t("made_together")}</small>
       </aside>`}
-      <div class="workspace">${this.page === "calendar" || this.page === "today" || i && this.page === "lists" ? j : k`<header class="topbar"><div><span class="eyebrow">${this.date(z(/* @__PURE__ */ new Date()), {
+      <div class="workspace">${i ? k`<h1 class="sr-only">${this.pageName(this.page, Z.find((e) => e.id === this.page)?.name || "")}</h1>` : this.page === "calendar" || this.page === "today" ? j : k`<header class="topbar"><div><span class="eyebrow">${this.date(z(/* @__PURE__ */ new Date()), {
 			weekday: "long",
 			month: "short",
 			day: "numeric"
@@ -4534,7 +4697,13 @@ var en = [
 	}
 	houseButton(e = "") {
 		let t = this.sweetHome?.path;
-		return t ? k`<button type="button" class=${`ha-shell-menu house-button ${e}`} @click=${() => Rt(t)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : j;
+		return t ? k`<button type="button" class=${`ha-shell-menu house-button ${e}`} @click=${() => zt(t)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : j;
+	}
+	titleIcon(e, t) {
+		return this.layout === "sweethome" ? k`<span class="list-card-icon" style=${`--list-color:${t}`}><ha-icon icon=${e} aria-hidden="true"></ha-icon></span>` : j;
+	}
+	todayHeading(e, t, n, r, i, a) {
+		return this.layout === "sweethome" ? k`<div class="title-row">${this.titleIcon(e, t)}<h3>${n}</h3>${r ? k`<span class="list-card-count" style=${`--list-color:${t}`}>${r}</span>` : j}</div>` : k`<div><span class="eyebrow">${i}</span><h3>${a}</h3></div>`;
 	}
 	sweetHeader() {
 		let e = /* @__PURE__ */ new Date(), t = z(e), n = e.getHours(), r = this.sweetHome?.path, i = this.x(n < 12 ? "Good morning" : n < 18 ? "Good afternoon" : "Good evening"), a = K((this.data.calendar?.items || []).filter((e) => e.shared !== !1 && !e.all_day), t, t).filter((t) => new Date(t.start) > e).sort((e, t) => String(e.start).localeCompare(String(t.start)))[0], o = (this.data.groceries?.meal_slots || []).find((e) => e.day === t && (e.slot || e.meal) === "dinner"), s = o && (o.title || (this.data.recipes?.items || []).find((e) => e.id === o.recipe_id)?.title);
@@ -4542,13 +4711,13 @@ var en = [
       <div class="sweet-top"><div><div class="sweet-greeting">${i}${this.me ? `, ${String(this.me.name).split(/\s+/)[0]}` : ""}</div>
         <div class="sweet-clock"><time>${this.time(e.toISOString())}</time><span>${this.date(t)}</span></div></div>
         <div class="sweet-chips">
-          ${r ? k`<button class="sweet-chip" style="--c:var(--green)" @click=${() => Rt(r)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : j}
+          ${r ? k`<button class="sweet-chip" style="--c:var(--green)" @click=${() => zt(r)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : j}
           ${a ? k`<button class="sweet-chip" style="--c:var(--pink)" @click=${() => this.navigate("calendar")}><ha-icon icon="mdi:calendar-month" aria-hidden="true"></ha-icon><span>${a.title} ${this.time(a.start)}</span></button>` : j}
           ${s ? k`<button class="sweet-chip" style="--c:var(--amber)" @click=${() => this.navigate("recipes")}><ha-icon icon="mdi:food" aria-hidden="true"></ha-icon><span>${s}</span></button>` : j}
           <button class="sweet-chip sweet-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon><span>${this.t("quick_add")}</span></button>
           ${this.haMenuButton()}
         </div></div>
-      <nav class="sweet-tabs" aria-label=${this.x("Navigation")}>${Z.map((e) => k`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : j} aria-label=${this.pageName(e.id, e.name)} title=${this.pageName(e.id, e.name)} @click=${() => this.navigate(e.id)}><ha-icon icon=${nn[e.id]} aria-hidden="true"></ha-icon><span>${this.pageName(e.id, e.name)}</span></button>`)}</nav>
+      <nav class="sweet-tabs" aria-label=${this.x("Navigation")}>${Z.map((e) => k`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : j} aria-label=${this.pageName(e.id, e.name)} title=${this.pageName(e.id, e.name)} @click=${() => this.navigate(e.id)}><ha-icon icon=${rn[e.id]} aria-hidden="true"></ha-icon><span>${this.pageName(e.id, e.name)}</span></button>`)}</nav>
     </header>`;
 	}
 	settingsPinGate() {
@@ -4616,11 +4785,11 @@ var en = [
 	}
 	toggleCalendarSource(e) {
 		let t = new Set(this.hiddenCalendarSources);
-		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarSources = t, $t("family-organizer-hidden-calendar-sources", t);
+		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarSources = t, en("family-organizer-hidden-calendar-sources", t);
 	}
 	toggleCalendarCategory(e) {
 		let t = new Set(this.hiddenCalendarCategories);
-		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarCategories = t, $t("family-organizer-hidden-calendar-categories", t);
+		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarCategories = t, en("family-organizer-hidden-calendar-categories", t);
 	}
 	togglePersonFilter(e) {
 		let t = new Set(this.personFilter);
@@ -4811,7 +4980,7 @@ var en = [
 				type: "family_organizer/clear_checked_groceries",
 				list_id: t.id
 			}), this.s("Checked items removed", "Afgevinkte boodschappen verwijderd"))}><ha-icon icon="mdi:delete-sweep-outline" aria-hidden="true"></ha-icon></button>` : j}<button class="icon-button" aria-label=${`${this.x("Edit list")} ${t.name}`} @click=${() => this.openEditor("list", t)}>✎</button><button class="icon-button" ?disabled=${t.id === "default"} aria-label=${`${this.x("Delete list")} ${t.name}`} @click=${() => this.confirmDelete("groceries", t, "lists")}>×</button></div>` : j}</div>
-          <div class="list-card-items">${p.length ? o && this.groupAisles ? k`${Xt(l, c).map((e) => k`<h4 class="aisle">${Jt(e.id, this.languageCode === "nl")}</h4>${e.items.map(f)}`)}${u.length ? k`<h4 class="aisle">${this.s("In the basket", "In de mand")}</h4>${u.map(f)}` : j}` : p.map(f) : k`<p class="muted list-card-empty">${this.x("Nothing here yet.")}</p>`}</div>
+          <div class="list-card-items">${p.length ? o && this.groupAisles ? k`${Zt(l, c).map((e) => k`<h4 class="aisle">${Yt(e.id, this.languageCode === "nl")}</h4>${e.items.map(f)}`)}${u.length ? k`<h4 class="aisle">${this.s("In the basket", "In de mand")}</h4>${u.map(f)}` : j}` : p.map(f) : k`<p class="muted list-card-empty">${this.x("Nothing here yet.")}</p>`}</div>
           ${n ? k`<button class="text-button" @click=${() => this.openEditor("grocery", {
 				list_id: t.id,
 				list_type: i
@@ -4830,7 +4999,7 @@ var en = [
 	}
 	mealPlanner() {
 		let e = this.data.groceries, t = V(H(z(/* @__PURE__ */ new Date()), this.firstDay), this.mealWeek * 7), n = e.meal_slots || e.meal_plans || [];
-		return k`<div class="section-toolbar meal-heading"><div><span class="eyebrow">${this.x("LESS “WHAT’S FOR DINNER?”")}</span><h2>${this.x("Your weekly meal plan")}</h2></div><div class="date-navigation"><button class="icon-button" aria-label=${this.x("Previous meal week")} @click=${() => this.mealWeek--}>‹</button><button @click=${() => this.mealWeek = 0}>${this.x("This week")}</button><button class="icon-button" aria-label=${this.x("Next meal week")} @click=${() => this.mealWeek++}>›</button>${this.can("manage_groceries") ? k`<button class="primary" ?disabled=${!this.weekMeals(t).length} @click=${() => this.openEditor("week-groceries", { start: t })}>${this.s("Week to shopping list", "Week naar boodschappenlijst")}</button>` : j}</div></div>
+		return k`<div class="section-toolbar meal-heading"><div><span class="eyebrow">${this.x("LESS “WHAT’S FOR DINNER?”")}</span><h2>${this.titleIcon("mdi:silverware-fork-knife", "var(--amber)")}${this.x("Your weekly meal plan")}</h2></div><div class="date-navigation"><button class="icon-button" aria-label=${this.x("Previous meal week")} @click=${() => this.mealWeek--}>‹</button><button @click=${() => this.mealWeek = 0}>${this.x("This week")}</button><button class="icon-button" aria-label=${this.x("Next meal week")} @click=${() => this.mealWeek++}>›</button>${this.can("manage_groceries") ? k`<button class="primary" ?disabled=${!this.weekMeals(t).length} @click=${() => this.openEditor("week-groceries", { start: t })}>${this.s("Week to shopping list", "Week naar boodschappenlijst")}</button>` : j}</div></div>
       <div class="meal-grid">${Array.from({ length: 7 }, (e, r) => {
 			let i = V(t, r);
 			return k`<article class=${`meal-day ${i === z(/* @__PURE__ */ new Date()) ? "meal-today" : ""}`}><header><span>${this.date(i, { weekday: "short" })}</span><strong>${B(i).getDate()}</strong></header>${(this.settingsData.meal_slots || [
@@ -5093,7 +5262,7 @@ var en = [
 	treasury() {
 		let e = [...this.data.chores.rewards || []].sort((e, t) => (Number(e.coins) || 0) - (Number(t.coins) || 0) || `${e.name || ""}`.localeCompare(`${t.name || ""}`)), t = this.treasuryPersonId, n = t ? this.personCoinTotal(t) : 0;
 		return k`<section class="treasury">
-      <div class="section-toolbar tasks-toolbar"><div><span class="eyebrow">${this.s("TREASURE ROOM", "SCHATKAMER")}</span><h2>${this.s("Treasure Room", "Schatkamer")}</h2></div>
+      <div class="section-toolbar tasks-toolbar"><div><span class="eyebrow">${this.s("TREASURE ROOM", "SCHATKAMER")}</span><h2>${this.titleIcon("mdi:treasure-chest", "var(--amber)")}${this.s("Treasure Room", "Schatkamer")}</h2></div>
         <div class="toolbar-actions">
           <button class="icon-button manage-toggle" @click=${() => this.toggleTreasuryManage()}>${this.s("Manage", "Beheer")}</button>
         </div>
@@ -5128,13 +5297,13 @@ var en = [
           ${this.rewardCoins(e)}
           <button class="primary reward-buy" ?disabled=${!t || !i || this.saving} @click=${() => void this.buyReward(e)}>${i ? this.s("Buy", "Kopen") : this.s(`${r} coins`, `${r} muntjes`)}</button>
         </article>`;
-		})}</div>` : this.empty("No prizes yet", "Add prizes through the manage button above.")}
+		})}</div>` : this.empty(this.s("No prizes yet", "Nog geen prijzen"), this.s("Add prizes through the manage button above.", "Voeg prijzen toe met de knop Beheer hierboven."))}
     </section>`;
 	}
 	chores() {
 		let e = this.data.chores.items || [], t = this.data.chores.completions || [], n = z(/* @__PURE__ */ new Date()), r = e.filter((e) => tt(e, n, this.choresPaused()));
 		return k`<section class="tasks-routines">
-      <div class="section-toolbar tasks-toolbar"><div><span class="eyebrow">${this.x("TAAKJES & ROUTINES")}</span><h2>${this.s("Taakjes & Routines", "Taakjes & Routines")}</h2></div>
+      <div class="section-toolbar tasks-toolbar"><div><span class="eyebrow">${this.x("TAAKJES & ROUTINES")}</span><h2>${this.titleIcon("mdi:checkbox-marked-circle-plus-outline", "var(--green)")}${this.s("Taakjes & Routines", "Taakjes & Routines")}</h2></div>
         <div class="toolbar-actions">
           <button class="icon-button manage-toggle" @click=${() => this.toggleChoresManage()}>${this.s("Manage", "Beheer")}</button>
           <button class="icon-button pause-toggle" title=${this.choresPaused() ? this.s("Resume routines", "Routines hervatten") : this.s("Pause routines", "Routines pauzeren")} ?disabled=${!this.can("manage_chores")} @click=${() => void this.toggleChoresPaused()}>${this.choresPaused() ? "▶" : "⏸"}</button>
@@ -5168,7 +5337,7 @@ var en = [
         ${this.people.map((e) => this.personChoreCard(e, r, t, n))}
         ${this.freeChoreCard(r, t, n)}
       </div>
-      <div class="surface history"><div class="surface-heading"><div><span class="eyebrow">${this.x("EVERY CONTRIBUTION COUNTS")}</span><h2>${this.x("Recent activity")}</h2></div></div>${t.length ? [...t].sort((e, t) => t.completed_at.localeCompare(e.completed_at)).slice(0, 30).map((t) => k`<div class="compact-row">${this.avatar(t.person_id)}<span class="row-copy"><strong>${this.person(t.person_id)?.name || this.x("Family member")}</strong><span class="muted">${t.note || e.find((e) => e.id === t.chore_id)?.title || (t.adjustment ? this.x("Manual adjustment") : this.x("Completed chore"))}</span></span></div>`) : this.empty("Nothing yet", "Completions will show up here.")}</div>
+      <div class="surface history"><div class="surface-heading"><div><span class="eyebrow">${this.x("EVERY CONTRIBUTION COUNTS")}</span><h2>${this.titleIcon("mdi:history", "var(--blue)")}${this.x("Recent activity")}</h2></div></div>${t.length ? [...t].sort((e, t) => t.completed_at.localeCompare(e.completed_at)).slice(0, 30).map((t) => k`<div class="compact-row">${this.avatar(t.person_id)}<span class="row-copy"><strong>${this.person(t.person_id)?.name || this.x("Family member")}</strong><span class="muted">${t.note || e.find((e) => e.id === t.chore_id)?.title || (t.adjustment ? this.x("Manual adjustment") : this.x("Completed chore"))}</span></span></div>`) : this.empty("Nothing yet", "Completions will show up here.")}</div>
       ${this.celebrate ? k`<div class="confetti-overlay" aria-hidden="true">${Array.from({ length: 26 }, (e, t) => {
 			let n = [
 				"🎉",
@@ -5200,7 +5369,7 @@ var en = [
 			return t ? this.recipeDetail(t) : k`${this.recipeBackButton()}${this.empty(this.t("recipe_not_found"), this.t("recipe_missing_access"))}`;
 		}
 		let n = !!(this.recipeSearch || this.recipeCategory), r = n ? e.filter((e) => (!this.recipeCategory || (e.category_ids || []).includes(this.recipeCategory)) && `${e.title} ${(e.tags || []).join(" ")}`.toLowerCase().includes(this.recipeSearch.toLowerCase())) : Qe(e), i = n ? 0 : e.length - r.length, a = (e, t = !1) => k`<button class=${t ? "primary" : "book-button"} @click=${() => this.openRecipeBook()}><span aria-hidden="true">📖</span> ${e}</button>`;
-		return k`<section>${this.mealPlanner()}<hr><div class="section-toolbar"><div><span class="eyebrow">${this.x("THE FAMILY COOKBOOK")}</span><h2>${this.x("Favorites, all in one place")}</h2></div><div class="toolbar-actions">${a(this.s("Recipe book", "Receptenboek"))}${this.can("manage_recipes") ? k`<button @click=${() => this.openEditor("recipe-import")}>${this.x("Import from web")}</button>` : j}${this.addButton("New recipe", "recipe", this.can("manage_recipes"))}</div></div><div class="recipe-toolbar"><label class="search-label"><span class="sr-only">${this.x("Search recipes or tags")}</span><input type="search" placeholder=${this.x("Search recipes or tags…")} .value=${this.recipeSearch} @input=${(e) => this.recipeSearch = e.target.value}></label><label>${this.x("Category")}<select .value=${this.recipeCategory} @change=${(e) => this.recipeCategory = e.target.value}><option value="">${this.x("All categories")}</option>${t.map((e) => k`<option value=${e.id}>${this.categoryPath(e)}</option>`)}</select></label>${this.can("manage_recipes") ? k`<button @click=${() => this.openEditor("categories")}>${this.x("Manage categories")}</button>` : j}</div>
+		return k`<section>${this.mealPlanner()}<hr><div class="section-toolbar"><div><span class="eyebrow">${this.x("THE FAMILY COOKBOOK")}</span><h2>${this.titleIcon("mdi:book-open-variant", "var(--green)")}${this.x("Favorites, all in one place")}</h2></div><div class="toolbar-actions">${a(this.s("Recipe book", "Receptenboek"))}${this.can("manage_recipes") ? k`<button @click=${() => this.openEditor("recipe-import")}>${this.x("Import from web")}</button>` : j}${this.addButton("New recipe", "recipe", this.can("manage_recipes"))}</div></div><div class="recipe-toolbar"><label class="search-label"><span class="sr-only">${this.x("Search recipes or tags")}</span><input type="search" placeholder=${this.x("Search recipes or tags…")} .value=${this.recipeSearch} @input=${(e) => this.recipeSearch = e.target.value}></label><label>${this.x("Category")}<select .value=${this.recipeCategory} @change=${(e) => this.recipeCategory = e.target.value}><option value="">${this.x("All categories")}</option>${t.map((e) => k`<option value=${e.id}>${this.categoryPath(e)}</option>`)}</select></label>${this.can("manage_recipes") ? k`<button @click=${() => this.openEditor("categories")}>${this.x("Manage categories")}</button>` : j}</div>
       ${e.length ? k`<div class="recipe-list-heading"><h3>${n ? this.s("Search results", "Zoekresultaten") : this.s("Recently added", "Laatst toegevoegd")}</h3><span class="muted">${n ? `${r.length} ${this.s("found", "gevonden")}` : i > 0 ? `${this.s("The newest", "De nieuwste")} ${r.length} ${this.s("of", "van")} ${e.length} ${this.s("recipes", "recepten")}` : j}</span></div>` : j}
       <div class="recipe-grid">${r.length ? r.map((e) => this.recipeCard(e, t)) : this.empty(this.recipeSearch || this.recipeCategory ? "No recipes match" : "Start your family cookbook", "Save a favorite recipe, scale its servings and send ingredients to your lists.", this.addButton("Add a recipe", "recipe", this.can("manage_recipes")))}</div>
       ${i > 0 ? k`<div class="surface recipe-book-teaser"><div><h3>${this.s(`${i} more ${i === 1 ? "recipe" : "recipes"} in the recipe book`, `Nog ${i} ${i === 1 ? "recept" : "recepten"} in het receptenboek`)}</h3><p class="muted">${this.s("Leaf through the whole collection, chapter by chapter.", "Blader per categorie door de hele verzameling.")}</p></div>${a(this.s("Open the recipe book", "Receptenboek openen"), !0)}</div>` : j}</section>`;
@@ -5353,8 +5522,8 @@ var en = [
         </div>
       </div>
       <div class="today-grid person-day-grid">
-        <article class="surface"><div class="surface-heading"><div><span class="eyebrow">${this.x("TODAY’S AGENDA")}</span><h3>${this.x("Calendar")}</h3></div><button @click=${() => this.navigate("calendar")}>${this.x("Open calendar →")}</button></div>${o.length ? o.map((e) => k`<button class="agenda-event" style=${`--event-color:${this.eventColor(e)}`} @click=${() => this.openEditor("event-detail", e)}><span class="event-time">${e.all_day ? this.x("All day") : this.time(e.occurrence_start)}</span><strong>${e.title}</strong><span class="event-people">${(e.person_ids || []).map((e) => this.avatar(e))}</span></button>`) : k`<p class="muted">${this.x("Nothing scheduled today.")}</p>`}${this.addButton("Add an event", "event", this.canEvent(), { day: e })}</article>
-        <article class="surface"><div class="surface-heading"><div><span class="eyebrow">${this.x("TO DO")}</span><h3>${c.length} ${this.x("open")}</h3></div><button @click=${() => this.navigate("lists")}>${this.s("Lists →", "Lijstjes →")}</button></div>${c.slice(0, 6).map((e) => k`<label class="check compact-row"><input type="checkbox" ?disabled=${!this.can("manage_groceries") || this.saving} @change=${() => void this.action(() => this.mutate("groceries", {
+        <article class="surface"><div class="surface-heading">${this.todayHeading("mdi:calendar-month", "var(--pink)", this.pageName("calendar", "Calendar"), o.length, this.x("TODAY’S AGENDA"), this.x("Calendar"))}<button @click=${() => this.navigate("calendar")}>${this.x("Open calendar →")}</button></div>${o.length ? o.map((e) => k`<button class="agenda-event" style=${`--event-color:${this.eventColor(e)}`} @click=${() => this.openEditor("event-detail", e)}><span class="event-time">${e.all_day ? this.x("All day") : this.time(e.occurrence_start)}</span><strong>${e.title}</strong><span class="event-people">${(e.person_ids || []).map((e) => this.avatar(e))}</span></button>`) : k`<p class="muted">${this.x("Nothing scheduled today.")}</p>`}${this.addButton("Add an event", "event", this.canEvent(), { day: e })}</article>
+        <article class="surface"><div class="surface-heading">${this.todayHeading("mdi:clipboard-check-outline", "var(--amber)", this.s("To do", "Taken"), c.length, this.x("TO DO"), `${c.length} ${this.x("open")}`)}<button @click=${() => this.navigate("lists")}>${this.s("Lists →", "Lijstjes →")}</button></div>${c.slice(0, 6).map((e) => k`<label class="check compact-row"><input type="checkbox" ?disabled=${!this.can("manage_groceries") || this.saving} @change=${() => void this.action(() => this.mutate("groceries", {
 			...e,
 			checked: !0
 		}), "Nice, one less thing")}><span class="row-copy"><strong>${e.name}</strong>${e.deadline ? k`<span class="muted">${this.x("Due")} ${this.date(e.deadline, {
@@ -5364,7 +5533,7 @@ var en = [
 			list_id: [...s][0] || this.listId,
 			list_type: "todo"
 		})}</article>
-        <article class="surface"><div class="surface-heading"><div><span class="eyebrow">${this.x("CHORES")}</span><h3>${l.length} ${this.x("today")}</h3></div><button @click=${() => {
+        <article class="surface"><div class="surface-heading">${this.todayHeading("mdi:checkbox-marked-circle-plus-outline", "var(--green)", this.s("Chores", "Klussen"), l.length, this.x("CHORES"), `${l.length} ${this.x("today")}`)}<button @click=${() => {
 			this.selectedDay = e, this.navigate("chores");
 		}}>${this.x("Chore board →")}</button></div>${l.map((t) => {
 			let n = t.assignee_ids || [], r = n[(Number(t.rotation_index) || 0) % Math.max(1, n.length)], i = u.some((n) => n.chore_id === t.id && z(new Date(n.completed_at)) === e);
@@ -5383,10 +5552,10 @@ var en = [
 			person: e,
 			next: Ye(e.birthday, r)
 		})).filter((e) => e.next).sort((e, t) => e.next.days - t.next.days);
-		return k`<section><div class="section-toolbar"><div><h2>${this.s("Contacts", "Contacten")}</h2></div><div class="toolbar-actions">${this.contacts.length > 5 ? k`<label class="visually-hidden" for="contact-search">${this.s("Search contacts", "Contacten zoeken")}</label><input id="contact-search" type="search" placeholder=${this.s("Search…", "Zoeken…")} .value=${this.contactQuery} @input=${(e) => this.contactQuery = e.target.value}>` : j}${this.addButton(this.s("Add a contact", "Contact toevoegen"), "contact", t)}</div></div>
-      <div class="birthday-grid">${n.map((e) => k`<article class="surface birthday-card" style="--person-color:var(--orange)"><div class="row-copy"><h3>${e.name}</h3>${e.address ? k`<p><a href=${`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.address)}`} target="_blank" rel="noopener noreferrer">${e.address}</a></p>` : j}${e.phone ? k`<p><a href=${`tel:${String(e.phone).replace(/[^\d+]/g, "")}`}>${e.phone}</a></p>` : j}${e.notes ? k`<p class="muted">${e.notes}</p>` : j}</div>${t ? k`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor("contact", e)}>✎</button><button class="icon-button danger" aria-label=${`${this.x("Delete")} ${e.name}`} @click=${() => this.confirmDelete("contacts", e)}>×</button>` : j}</article>`)}</div>
+		return k`<section><div class="section-toolbar"><div><h2>${this.titleIcon("mdi:account-multiple", "var(--blue)")}${this.s("Contacts", "Contacten")}</h2></div><div class="toolbar-actions">${this.contacts.length > 5 ? k`<label class="visually-hidden" for="contact-search">${this.s("Search contacts", "Contacten zoeken")}</label><input id="contact-search" type="search" placeholder=${this.s("Search…", "Zoeken…")} .value=${this.contactQuery} @input=${(e) => this.contactQuery = e.target.value}>` : j}${this.addButton(this.s("Add a contact", "Contact toevoegen"), "contact", t)}</div></div>
+      <div class="birthday-grid">${n.map((e) => k`<article class="surface birthday-card" style="--person-color:var(--orange)">${this.titleIcon("mdi:account", "var(--blue)")}<div class="row-copy"><h3>${e.name}</h3>${e.address ? k`<p><a href=${`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.address)}`} target="_blank" rel="noopener noreferrer">${e.address}</a></p>` : j}${e.phone ? k`<p><a href=${`tel:${String(e.phone).replace(/[^\d+]/g, "")}`}>${e.phone}</a></p>` : j}${e.notes ? k`<p class="muted">${e.notes}</p>` : j}</div>${t ? k`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor("contact", e)}>✎</button><button class="icon-button danger" aria-label=${`${this.x("Delete")} ${e.name}`} @click=${() => this.confirmDelete("contacts", e)}>×</button>` : j}</article>`)}</div>
       ${n.length ? j : this.empty(e ? this.s("No contacts found", "Geen contacten gevonden") : this.s("No contacts yet", "Nog geen contacten"), this.s("Add family, friends, school or the doctor. You can then choose their address in an event.", "Voeg familie, vrienden, school of de huisarts toe. Hun adres kun je daarna bij een afspraak kiezen."))}
-      <hr><div class="section-toolbar"><div><h2>${this.x("Upcoming birthdays")}</h2></div></div>
+      <hr><div class="section-toolbar"><div><h2>${this.titleIcon("mdi:cake-variant", "var(--pink)")}${this.x("Upcoming birthdays")}</h2></div></div>
       <div class="birthday-grid">${a.map(({ person: e, next: t }) => {
 			let n = i.includes(e), r = this.can(n ? "manage_people" : "manage_contacts");
 			return k`<article class=${`surface birthday-card ${t.days === 0 ? "today" : ""}`} style=${`--person-color:${n ? this.color(e.color) : "var(--orange)"}`}>${n ? this.avatar(e.id) : j}<div class="row-copy"><h3>${e.name}</h3><p class="muted">${this.date(t.date, {
@@ -5400,23 +5569,23 @@ var en = [
 	settings() {
 		let e = this.settingsData;
 		return k`<section>
-      <div class="settings-intro"><span class="eyebrow">${this.languageCode === "nl" ? "JULLIE THUIS, JULLIE MANIER" : "YOUR HOME, YOUR WAY"}</span><h2>${this.languageCode === "nl" ? "Een plek voor iedereen" : "A place for everyone"}</h2><p class="muted">${this.languageCode === "nl" ? "Koppel familieleden aan Home Assistant-gebruikers, kies kleuren en bepaal wie wat mag beheren." : "Link family members to Home Assistant users, choose their colors and set what they can manage."}</p></div>
+      <div class="settings-intro"><span class="eyebrow">${this.languageCode === "nl" ? "JULLIE THUIS, JULLIE MANIER" : "YOUR HOME, YOUR WAY"}</span><h2>${this.titleIcon("mdi:cog", "var(--violet)")}${this.languageCode === "nl" ? "Een plek voor iedereen" : "A place for everyone"}</h2><p class="muted">${this.languageCode === "nl" ? "Koppel familieleden aan Home Assistant-gebruikers, kies kleuren en bepaal wie wat mag beheren." : "Link family members to Home Assistant users, choose their colors and set what they can manage."}</p></div>
       <div class="section-toolbar"><h3>${this.t("family_member")}${this.languageCode === "nl" ? "en" : "s"}</h3>${this.addButton(this.languageCode === "nl" ? "Persoon toevoegen" : "Add a person", "person", this.can("manage_people"))}</div>
       <div class="people-grid">${this.people.length ? this.people.map((e) => k`<article class="surface person-card">${this.avatar(e.id)}<div class="row-copy"><h3>${e.name}</h3><p class="muted">${e.role === "parent_admin" ? this.t("role_admin") : e.role === "parent" ? this.t("role_parent") : this.t("role_child")} · ${e.user_id || e.ha_user_id ? this.t("ha_linked") : this.t("ha_not_linked")}</p><small class="muted">${Object.keys(e.permissions || {}).length} ${this.t("permission_overrides")}</small></div>${this.can("manage_people") ? k`<button @click=${() => this.openEditor("person", e)}>${this.languageCode === "nl" ? "Bewerken" : "Edit"}</button><button class="icon-button danger" aria-label=${`${this.languageCode === "nl" ? "Verwijder" : "Remove"} ${e.name}`} @click=${() => this.confirmDelete("people", e)}>×</button>` : j}</article>`) : this.empty(this.languageCode === "nl" ? "Welkom in je gezinsomgeving" : "Welcome to your family space", this.languageCode === "nl" ? "Voeg je eerste familielid toe en koppel het Home Assistant-account." : "Add your first family member and link their Home Assistant user ID.", this.addButton(this.languageCode === "nl" ? "Persoon toevoegen" : "Add a person", "person", this.can("manage_people")))}</div>
-      <div class="settings-grid"><article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "WEERGAVE & STANDAARDEN" : "DISPLAY & DEFAULTS"}</span><h3>${this.languageCode === "nl" ? "Stel jullie dagritme in" : "Set your everyday rhythm"}</h3><dl><div><dt>${this.languageCode === "nl" ? "Agenda" : "Calendar"}</dt><dd>${e.default_calendar_view || "list"} ${this.languageCode === "nl" ? "weergave" : "view"} · ${this.languageCode === "nl" ? "week start" : "week starts"} ${e.week_start || (this.languageCode === "nl" ? "volgens taal" : "by locale")}</dd></div><div><dt>${this.languageCode === "nl" ? "Dagoverzicht" : "Day overview"}</dt><dd>${e.overview_position || "right"} · ${e.overview_collapsed ? this.languageCode === "nl" ? "ingeklapt" : "collapsed" : this.languageCode === "nl" ? "uitgeklapt" : "expanded"}</dd></div><div><dt>${this.languageCode === "nl" ? "Tijd & taal" : "Time & language"}</dt><dd>${e.time_format || "24"} ${this.languageCode === "nl" ? "uur" : "hour"} · ${e.language || this.locale}</dd></div><div><dt>${this.languageCode === "nl" ? "Maaltijdvakken" : "Meal slots"}</dt><dd>${(e.meal_slots || []).join(", ")}</dd></div><div><dt>${this.languageCode === "nl" ? "Winkels" : "Stores"}</dt><dd>${(e.stores || []).join(", ") || (this.languageCode === "nl" ? "Nog geen winkels" : "No stores yet")}</dd></div><div><dt>${this.languageCode === "nl" ? "Boodschappen standaard" : "Grocery default"}</dt><dd>${this.groceryDefaultLabel(e.default_grocery_list_id)}</dd></div><div><dt>${this.languageCode === "nl" ? "Competitie" : "Competition"}</dt><dd>${e.competition_default || "week"}</dd></div><div><dt>${this.languageCode === "nl" ? "Sync-interval" : "Sync interval"}</dt><dd>${e.sync_interval || 30} ${this.languageCode === "nl" ? "minuten" : "minutes"}</dd></div></dl>${this.addButton(this.languageCode === "nl" ? "Voorkeuren bewerken" : "Edit preferences", "preferences", this.can("manage_settings"), {
+      <div class="settings-grid"><article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "WEERGAVE & STANDAARDEN" : "DISPLAY & DEFAULTS"}</span><h3>${this.titleIcon("mdi:tune", "var(--blue)")}${this.languageCode === "nl" ? "Stel jullie dagritme in" : "Set your everyday rhythm"}</h3><dl><div><dt>${this.languageCode === "nl" ? "Agenda" : "Calendar"}</dt><dd>${e.default_calendar_view || "list"} ${this.languageCode === "nl" ? "weergave" : "view"} · ${this.languageCode === "nl" ? "week start" : "week starts"} ${e.week_start || (this.languageCode === "nl" ? "volgens taal" : "by locale")}</dd></div><div><dt>${this.languageCode === "nl" ? "Dagoverzicht" : "Day overview"}</dt><dd>${e.overview_position || "right"} · ${e.overview_collapsed ? this.languageCode === "nl" ? "ingeklapt" : "collapsed" : this.languageCode === "nl" ? "uitgeklapt" : "expanded"}</dd></div><div><dt>${this.languageCode === "nl" ? "Tijd & taal" : "Time & language"}</dt><dd>${e.time_format || "24"} ${this.languageCode === "nl" ? "uur" : "hour"} · ${e.language || this.locale}</dd></div><div><dt>${this.languageCode === "nl" ? "Maaltijdvakken" : "Meal slots"}</dt><dd>${(e.meal_slots || []).join(", ")}</dd></div><div><dt>${this.languageCode === "nl" ? "Winkels" : "Stores"}</dt><dd>${(e.stores || []).join(", ") || (this.languageCode === "nl" ? "Nog geen winkels" : "No stores yet")}</dd></div><div><dt>${this.languageCode === "nl" ? "Boodschappen standaard" : "Grocery default"}</dt><dd>${this.groceryDefaultLabel(e.default_grocery_list_id)}</dd></div><div><dt>${this.languageCode === "nl" ? "Competitie" : "Competition"}</dt><dd>${e.competition_default || "week"}</dd></div><div><dt>${this.languageCode === "nl" ? "Sync-interval" : "Sync interval"}</dt><dd>${e.sync_interval || 30} ${this.languageCode === "nl" ? "minuten" : "minutes"}</dd></div></dl>${this.addButton(this.languageCode === "nl" ? "Voorkeuren bewerken" : "Edit preferences", "preferences", this.can("manage_settings"), {
 			...e,
 			theme: this.theme,
 			layout: this.layout
 		})}</article>
-      <article class="surface"><span class="eyebrow">${this.s("ON TIME", "OP TIJD")}</span><h3>${this.s("Notifications", "Meldingen")}</h3><dl>${this.people.map((e) => k`<div><dt>${e.name}</dt><dd>${e.notify_service ? this.deviceName(e.notify_service) : this.s("No device", "Geen apparaat")}</dd></div>`)}<div><dt>${this.s("Family", "Gezin")}</dt><dd>${(e.family_notify_services || []).map((e) => this.deviceName(e)).join(", ") || this.s("No device", "Geen apparaat")}</dd></div></dl>${this.addButton(this.s("Choose devices", "Apparaten kiezen"), "notifications", this.can("manage_settings"), { ...e })}</article>
-      <article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "MAAK HET EIGEN" : "MAKE YOURSELF AT HOME"}</span><h3>${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}</h3><p class="muted">${this.languageCode === "nl" ? "Kies een uiterlijk voor dit apparaat. Auto volgt je Home Assistant-thema, Sweet Home volgt het thema van je Sweet Home-dashboard." : "Choose a look for this device. Auto follows your Home Assistant theme, Sweet Home follows the theme of your Sweet Home dashboard."}</p><div class="theme-options" role="group" aria-label=${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}>${[
+      <article class="surface"><span class="eyebrow">${this.s("ON TIME", "OP TIJD")}</span><h3>${this.titleIcon("mdi:bell-outline", "var(--amber)")}${this.s("Notifications", "Meldingen")}</h3><dl>${this.people.map((e) => k`<div><dt>${e.name}</dt><dd>${e.notify_service ? this.deviceName(e.notify_service) : this.s("No device", "Geen apparaat")}</dd></div>`)}<div><dt>${this.s("Family", "Gezin")}</dt><dd>${(e.family_notify_services || []).map((e) => this.deviceName(e)).join(", ") || this.s("No device", "Geen apparaat")}</dd></div></dl>${this.addButton(this.s("Choose devices", "Apparaten kiezen"), "notifications", this.can("manage_settings"), { ...e })}</article>
+      <article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "MAAK HET EIGEN" : "MAKE YOURSELF AT HOME"}</span><h3>${this.titleIcon("mdi:palette-outline", "var(--pink)")}${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}</h3><p class="muted">${this.languageCode === "nl" ? "Kies een uiterlijk voor dit apparaat. Auto volgt je Home Assistant-thema, Sweet Home volgt het thema van je Sweet Home-dashboard." : "Choose a look for this device. Auto follows your Home Assistant theme, Sweet Home follows the theme of your Sweet Home dashboard."}</p><div class="theme-options" role="group" aria-label=${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}>${[
 			"auto",
 			"light",
 			"dark",
 			"sweethome"
 		].map((e) => k`<button class=${this.theme === e ? "active" : ""} aria-pressed=${this.theme === e} @click=${() => {
 			this.theme = e, localStorage.setItem("family-organizer-theme", e);
-		}}><span aria-hidden="true">${e === "auto" ? "◐" : e === "light" ? "☼" : e === "dark" ? "☾" : "⌂"}</span>${e === "auto" ? (this.languageCode, "Auto") : e === "light" ? this.languageCode === "nl" ? "Licht" : "Light" : e === "dark" ? this.languageCode === "nl" ? "Donker" : "Dark" : "Sweet Home"}</button>`)}</div>${this.theme === "sweethome" && !this.sweetHome ? k`<p class="muted">${this.s("Sweet Home was not found on your dashboards, so this follows Home Assistant for now.", "Sweet Home is niet gevonden op je dashboards. Tot die tijd volgt dit Home Assistant.")}</p>` : j}
+		}}><span aria-hidden="true">${e === "auto" ? "◐" : e === "light" ? "☼" : e === "dark" ? "☾" : "⌂"}</span>${e === "auto" ? (this.languageCode, "Auto") : e === "light" ? this.languageCode === "nl" ? "Licht" : "Light" : e === "dark" ? this.languageCode === "nl" ? "Donker" : "Dark" : "Sweet Home"}</button>`)}</div>${this.theme === "sweethome" && !this.sweetHome ? k`<p class="muted">${this.s("Sweet Home was not found on your dashboards, so this follows Home Assistant for now.", "Sweet Home is niet gevonden op je dashboards. Tot die tijd volgt dit Home Assistant.")}</p>` : this.theme === "sweethome" && this.sweetHome ? k`<p class="muted">${this.s("Theme now in Sweet Home", "Thema nu in Sweet Home")}: <strong>${this.sweetHome.theme}</strong></p>` : j}
         <h4 class="layout-title">${this.s("Layout", "Indeling")}</h4><div class="theme-options layout-options" role="group" aria-label=${this.s("Layout", "Indeling")}>${[[
 			"classic",
 			"Family Organizer",
@@ -5437,7 +5606,7 @@ var en = [
 			this.idlePhotos = e.target.checked, localStorage.setItem("family-organizer-idle-photos", String(this.idlePhotos));
 		}}>${this.s("Then show the photo frame", "Toon dan de fotolijst")}</label>` : j}
         <div class="toolbar-actions">${this.addButton(e.photo_folder ? `${this.s("Photo folder", "Fotomap")}: ${e.photo_folder_name}` : this.s("Choose photo folder", "Fotomap kiezen"), "photo-frame", this.can("manage_settings"))}<button @click=${() => void this.startFrame()}>${this.s("Show now", "Nu bekijken")}</button></div>
-        <hr><span class="eyebrow">AI</span><h3>${this.s("AI for photos", "AI voor foto’s")}</h3><p class="muted">${this.s("Turns a photo of a letter into events. Works with a local AI too.", "Maakt van een foto van een brief afspraken. Werkt ook met een lokale AI.")}</p>${this.addButton(this.s("Choose AI", "AI kiezen"), "ai", this.can("manage_settings"), { ...e })}<hr><span class="eyebrow">${this.languageCode === "nl" ? "AGENDA-KOPPELINGEN" : "CALENDAR CONNECTIONS"}</span><h3>${this.languageCode === "nl" ? "Houd agenda’s in sync" : "Keep calendars in sync"}</h3><p class="muted">${this.s("Show the calendars that Home Assistant already has, such as Google, iCloud or your waste calendar.", "Toon de agenda’s die Home Assistant al heeft, zoals Google, iCloud of je afvalkalender.")}</p>${this.addButton(this.s("Choose calendars", "Agenda’s kiezen"), "ha-calendars", this.can("manage_settings"))}<p class="muted">${this.languageCode === "nl" ? "Bronnen en inloggegevens worden veilig in Home Assistant beheerd, nooit in dit paneel." : "Sources and credentials are managed securely in Home Assistant, never in this panel."}</p><a class="button-link" href="/config/integrations/integration/family_organizer">${this.languageCode === "nl" ? "Open integratie-instellingen" : "Open integration settings"} →</a><p class="muted">${this.languageCode === "nl" ? "Instellingen → Apparaten & diensten → Family Organizer → Configureren." : "Settings → Devices & services → Family Organizer → Configure."}</p>${(this.data.calendar.sources || []).map((e) => k`<div class="compact-row"><span class="event-dot" style=${`background:${this.color(e.color)}`}></span><strong>${e.name}</strong><span class="muted">${e.enabled === !1 ? this.languageCode === "nl" ? "Uitgeschakeld" : "Disabled" : e.failed ? this.s("Not reachable", "Niet bereikbaar") : this.languageCode === "nl" ? "Verbonden" : "Connected"}</span>${this.can("manage_calendar_all") && e.source_type !== "ha" ? k`<button class="icon-button" aria-label=${`${this.languageCode === "nl" ? "Bewerk" : "Edit"} ${e.name}`} @click=${() => this.openEditor("calendar-source", e)}>✎</button>` : j}</div>`)}</article></div></section>`;
+        <hr><span class="eyebrow">AI</span><h3>${this.titleIcon("mdi:image-text", "var(--violet)")}${this.s("AI for photos", "AI voor foto’s")}</h3><p class="muted">${this.s("Turns a photo of a letter into events. Works with a local AI too.", "Maakt van een foto van een brief afspraken. Werkt ook met een lokale AI.")}</p>${this.addButton(this.s("Choose AI", "AI kiezen"), "ai", this.can("manage_settings"), { ...e })}<hr><span class="eyebrow">${this.languageCode === "nl" ? "AGENDA-KOPPELINGEN" : "CALENDAR CONNECTIONS"}</span><h3>${this.titleIcon("mdi:calendar-sync", "var(--green)")}${this.languageCode === "nl" ? "Houd agenda’s in sync" : "Keep calendars in sync"}</h3><p class="muted">${this.s("Show the calendars that Home Assistant already has, such as Google, iCloud or your waste calendar.", "Toon de agenda’s die Home Assistant al heeft, zoals Google, iCloud of je afvalkalender.")}</p>${this.addButton(this.s("Choose calendars", "Agenda’s kiezen"), "ha-calendars", this.can("manage_settings"))}<p class="muted">${this.languageCode === "nl" ? "Bronnen en inloggegevens worden veilig in Home Assistant beheerd, nooit in dit paneel." : "Sources and credentials are managed securely in Home Assistant, never in this panel."}</p><a class="button-link" href="/config/integrations/integration/family_organizer">${this.languageCode === "nl" ? "Open integratie-instellingen" : "Open integration settings"} →</a><p class="muted">${this.languageCode === "nl" ? "Instellingen → Apparaten & diensten → Family Organizer → Configureren." : "Settings → Devices & services → Family Organizer → Configure."}</p>${(this.data.calendar.sources || []).map((e) => k`<div class="compact-row"><span class="event-dot" style=${`background:${this.color(e.color)}`}></span><strong>${e.name}</strong><span class="muted">${e.enabled === !1 ? this.languageCode === "nl" ? "Uitgeschakeld" : "Disabled" : e.failed ? this.s("Not reachable", "Niet bereikbaar") : this.languageCode === "nl" ? "Verbonden" : "Connected"}</span>${this.can("manage_calendar_all") && e.source_type !== "ha" ? k`<button class="icon-button" aria-label=${`${this.languageCode === "nl" ? "Bewerk" : "Edit"} ${e.name}`} @click=${() => this.openEditor("calendar-source", e)}>✎</button>` : j}</div>`)}</article></div></section>`;
 	}
 	field(e, t, n = "", r = "text", i = !1, a = {}) {
 		return k`<label>${this.x(e)}<input name=${t} type=${r} .value=${String(n ?? "")} ?required=${i} min=${a.min ?? j} max=${a.max ?? j} step=${a.step ?? j} placeholder=${a.placeholder ? this.x(a.placeholder) : j} list=${a.list ?? j} accept=${a.accept ?? j} ?autofocus=${a.autofocus || !1}></label>`;
@@ -5915,7 +6084,7 @@ var en = [
 			return (t.list_type || e?.list_type || "groceries") === "todo" ? k`${this.field("What needs doing?", "name", t.name, "text", !0, { autofocus: !0 })}${this.select("List", "list_id", t.list_id || this.listId, (this.data.groceries.lists || []).map((e) => [e.id, e.name]))}${this.field("Deadline", "deadline", t.deadline, "date")}<label>${this.x("Assigned to")}<select name="assignee_id"><option value="">${this.x("Anyone")}</option>${this.peopleOptions(t.assignee_id)}</select></label>${this.textarea("Notes", "notes", t.notes)}${this.shared(t)}` : k`${this.field("Item name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Quantity", "quantity", t.quantity ?? 1, "number", !0, {
 				min: .001,
 				step: "any"
-			})}${this.select(this.s("Aisle", "Schap"), "aisle", t.aisle || "", [["", t.name ? `${this.s("Automatic", "Automatisch")} (${Jt(Yt({ name: t.name }, this.data.groceries.aisle_memory || {}), this.languageCode === "nl")})` : this.s("Automatic", "Automatisch")], ...Gt.map((e) => [e, Jt(e, this.languageCode === "nl")])])}`;
+			})}${this.select(this.s("Aisle", "Schap"), "aisle", t.aisle || "", [["", t.name ? `${this.s("Automatic", "Automatisch")} (${Yt(Xt({ name: t.name }, this.data.groceries.aisle_memory || {}), this.languageCode === "nl")})` : this.s("Automatic", "Automatisch")], ...Kt.map((e) => [e, Yt(e, this.languageCode === "nl")])])}`;
 		}
 		if (e === "list") {
 			let e = (e) => e === "todo" ? this.s("To-Do", "Taken") : e === "shopping" ? this.s("Winkelen", "Winkelen") : this.s("Boodschappen", "Boodschappen");
@@ -6047,7 +6216,7 @@ var en = [
 		})}
       ${t.id && t.has_pin ? k`<label class="check full"><input name="clear_pin" type="checkbox">${this.x("Remove existing PIN for this family member")}</label>` : j}` : j}
       <p class="muted full">${this.x("The user ID links this person’s Home Assistant account. Permission overrides take priority over their role preset.")}</p>
-      <fieldset class="full permissions"><legend>${this.x("Permission overrides")}</legend>${tn.map((e) => this.select(this.x(e.replaceAll("_", " ")), e, typeof t.permissions?.[e] == "boolean" ? t.permissions[e] ? "allow" : "deny" : "default", [
+      <fieldset class="full permissions"><legend>${this.x("Permission overrides")}</legend>${nn.map((e) => this.select(this.x(e.replaceAll("_", " ")), e, typeof t.permissions?.[e] == "boolean" ? t.permissions[e] ? "allow" : "deny" : "default", [
 			["default", "Use role preset"],
 			["allow", "Allow"],
 			["deny", "Deny"]
@@ -6111,11 +6280,11 @@ var en = [
       </fieldset>` : j;
 	}
 	static {
-		this.styles = [Zt, Ht];
+		this.styles = [Qt, Ut];
 	}
 };
 X([L()], $.prototype, "page", void 0), X([L()], $.prototype, "data", void 0), X([L()], $.prototype, "selectedDay", void 0), X([L()], $.prototype, "calendarView", void 0), X([L()], $.prototype, "personFilter", void 0), X([L()], $.prototype, "listId", void 0), X([L()], $.prototype, "groceryAssignee", void 0), X([L()], $.prototype, "groupAisles", void 0), X([L()], $.prototype, "idleMinutes", void 0), X([L()], $.prototype, "haCalendars", void 0), X([L()], $.prototype, "contactQuery", void 0), X([L()], $.prototype, "travelResult", void 0), X([L()], $.prototype, "scanned", void 0), X([L()], $.prototype, "scanning", void 0), X([L()], $.prototype, "aiEntities", void 0), X([L()], $.prototype, "folder", void 0), X([L()], $.prototype, "frame", void 0), X([L()], $.prototype, "idlePhotos", void 0), X([L()], $.prototype, "tags", void 0), X([L()], $.prototype, "mealWeek", void 0), X([L()], $.prototype, "scorePeriod", void 0), X([L()], $.prototype, "recipeSearch", void 0), X([L()], $.prototype, "recipeCategory", void 0), X([L()], $.prototype, "recipeId", void 0), X([L()], $.prototype, "recipeBook", void 0), X([L()], $.prototype, "recipeFromBook", void 0), X([L()], $.prototype, "bookPage", void 0), X([L()], $.prototype, "bookSingle", void 0), X([L()], $.prototype, "servings", void 0), X([L()], $.prototype, "selectedIngredients", void 0), X([L()], $.prototype, "routes", void 0), X([L()], $.prototype, "theme", void 0), X([L()], $.prototype, "layout", void 0), X([L()], $.prototype, "sweetHome", void 0), X([L()], $.prototype, "error", void 0), X([L()], $.prototype, "calendarOverlay", void 0), X([L()], $.prototype, "hiddenCalendarSources", void 0), X([L()], $.prototype, "hiddenCalendarCategories", void 0), X([L()], $.prototype, "notice", void 0), X([L()], $.prototype, "pinPersonId", void 0), X([L()], $.prototype, "todayPersonId", void 0), X([L()], $.prototype, "settingsPinPersonId", void 0), X([L()], $.prototype, "settingsUnlocked", void 0), X([L()], $.prototype, "pinCapabilites", void 0), X([L()], $.prototype, "loading", void 0), X([L()], $.prototype, "saving", void 0), X([L()], $.prototype, "editor", void 0), X([L()], $.prototype, "mealTitleQuery", void 0), X([L()], $.prototype, "haUsers", void 0), X([L()], $.prototype, "notifyDevices", void 0), X([L()], $.prototype, "calendarSearch", void 0), X([L()], $.prototype, "celebrate", void 0), X([L()], $.prototype, "coinCelebration", void 0), X([L()], $.prototype, "choresManageOpen", void 0), X([L()], $.prototype, "choresManageUnlocked", void 0), X([L()], $.prototype, "choresPinPersonId", void 0), X([L()], $.prototype, "treasuryManageOpen", void 0), X([L()], $.prototype, "treasuryManageUnlocked", void 0), X([L()], $.prototype, "treasuryPersonId", void 0), X([L()], $.prototype, "pendingFreeCompletion", void 0), X([L()], $.prototype, "pointsCelebration", void 0), customElements.get("family-organizer-panel") || customElements.define("family-organizer-panel", $);
-var cn = class extends HTMLElement {
+var ln = class extends HTMLElement {
 	setConfig(e) {
 		this._panel || (this._panel = document.createElement("family-organizer-panel"), this._panel.style.display = "block", this._panel.style.minHeight = "100vh", this.appendChild(this._panel), this._hass && (this._panel.hass = this._hass));
 	}
@@ -6126,12 +6295,12 @@ var cn = class extends HTMLElement {
 		return 12;
 	}
 };
-customElements.get("family-organizer-card") || customElements.define("family-organizer-card", cn), Dt(), Vt();
-var ln = window.customCards ??= [];
-ln.some((e) => e.type === "family-organizer-card") || ln.push({
+customElements.get("family-organizer-card") || customElements.define("family-organizer-card", ln), Dt(), Ht();
+var un = window.customCards ??= [];
+un.some((e) => e.type === "family-organizer-card") || un.push({
 	type: "family-organizer-card",
 	name: "Family Organizer",
 	description: "Full Family Organizer experience as a dashboard card."
 });
 //#endregion
-export { cn as FamilyOrganizerCard, $ as FamilyOrganizerPanel };
+export { ln as FamilyOrganizerCard, $ as FamilyOrganizerPanel };
