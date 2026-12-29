@@ -6,6 +6,7 @@ STORE_VERSION = 5
 STORES = ("people", "calendar", "groceries", "chores", "recipes", "contacts", "settings")
 DEFAULT_SETTINGS = {
     "theme": "auto",
+    "layout": "classic",
     "permissions": {},
     "roles": {},
     "sync_interval": 30,
@@ -46,7 +47,7 @@ PERMISSION_LEVELS = {"view": 1, "edit": 2, "admin": 3}
 EVENT_UPDATED = f"{DOMAIN}_updated"
 EVENT_REMINDER = f"{DOMAIN}_reminder"
 SETTING_KEYS = (
-    "theme", "sync_interval", "overview_position", "overview_collapsed",
+    "theme", "layout", "sync_interval", "overview_position", "overview_collapsed",
     "week_start", "time_format", "default_calendar_view", "calendar_list_mode",
     "default_grocery_list_id", "meal_slots", "competition_default",
     "language", "recipe_unit_system", "stores", "ha_calendars", "reminders_enabled", "default_reminder_minutes", "travel_prep_minutes",

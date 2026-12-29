@@ -49,3 +49,11 @@ def test_reminder_settings_are_validated():
         validate()({"daily_agenda_time": "7am"})
     with pytest.raises(vol.Invalid):
         validate()({"family_notify_services": ["notify.bad name"]})
+
+
+def test_sweet_home_theme_and_layout_are_validated():
+    vol = pytest.importorskip("voluptuous")
+    assert DEFAULT_SETTINGS["theme"] == "auto" and DEFAULT_SETTINGS["layout"] == "classic"
+    assert validate()({"theme": "sweethome", "layout": "sweethome"}) == {"theme": "sweethome", "layout": "sweethome"}
+    with pytest.raises(vol.Invalid):
+        validate()({"layout": "invalid"})

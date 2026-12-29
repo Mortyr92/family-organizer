@@ -1,0 +1,6 @@
+Works together with Sweet Home (https://github.com/mousawm/sweet-home), the 3D house dashboard. Install Sweet Home as usual; it is not changed and keeps its own updates.
+
+- New: a Family button in the tab bar of Sweet Home opens Family Organizer. If you picked a calendar in Sweet Home, the button takes the place of its Calendar tab. A House button in Family Organizer goes back. Both buttons are only there when both are installed.
+- New: Settings > Appearance > Layout. Choose the Sweet Home layout for a clock, what is next and a tab for every page at the top. The Lists page is redesigned for it; the other pages use the new top with their own content for now. The current layout stays the default.
+- New: Settings > Appearance > Sweet Home follows the theme of your Sweet Home dashboard, light or dark. The other themes of Sweet Home get the look of its classic theme for now; with its Home Assistant theme, or without Sweet Home, Family Organizer follows Home Assistant.
+- Better readable chores and prizes in the dark theme.

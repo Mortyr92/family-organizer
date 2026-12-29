@@ -255,6 +255,7 @@ class Recipe(Model):
 @dataclass
 class Settings(Model):
     theme: str = "auto"
+    layout: str = "classic"
     overview_position: str = "left"
     overview_collapsed: bool = False
     week_start: str = "monday"

@@ -189,7 +189,8 @@ def _clean_notify_service(value) -> str:
 def _validate_settings(values: dict) -> dict:
     result = {key: value for key, value in values.items() if key in SETTING_KEYS}
     enums = {
-        "theme": {"auto", "light", "dark"},
+        "theme": {"auto", "light", "dark", "sweethome"},
+        "layout": {"classic", "sweethome"},
         "overview_position": {"left", "right", "bottom"},
         "week_start": {"monday", "sunday"},
         "time_format": {"12", "24"},
