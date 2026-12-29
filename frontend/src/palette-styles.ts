@@ -1,6 +1,6 @@
 import { css } from "lit";
 
-// The colors of every color theme, light and dark. This file is the same in Family Organizer and in Family House.
+// The colors of every color theme, light and dark. This file is the same in Family Organizer and in Family Home.
 // They come from the themes of Sweet Home (https://github.com/mousawm/sweet-home): MIT License, Copyright (c) 2026
 // Sweet Home contributors, see THIRD_PARTY_NOTICES.md. Its drawings (frost, flowers, gold frames, paper) are left out.
 export const paletteStyles = css`

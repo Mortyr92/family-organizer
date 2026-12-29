@@ -1,4 +1,4 @@
-// The look that Family Organizer and Family House share: light or dark, the color theme and the place of the menu.
+// The look that Family Organizer and Family Home share: light or dark, the color theme and the place of the menu.
 // This file is the same in both projects. Both run on the address of Home Assistant, so what is chosen in one of them
 // is kept once for the device and is there in the other too. Each of them also works without the other.
 
