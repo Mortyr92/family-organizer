@@ -4,7 +4,8 @@
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import type { Chip, News, Tone } from "./family-news";
 
-type Hass = { user?: { name?: string }; callService?: unknown };
+// A greeting without a name: a panel on the wall belongs to nobody in particular.
+type Hass = { callService?: unknown };
 const tones: Record<Tone, string> = { info: "var(--blue,#60a5fa)", run: "var(--orange,#f0a15e)", done: "var(--green,#4ade80)", warn: "#e0932f", bad: "#e5484d" };
 
 export class FamilyBar extends LitElement {
@@ -35,12 +36,12 @@ export class FamilyBar extends LitElement {
   }
 
   render() {
-    const hour = this.now.getHours(), name = this.hass?.user?.name?.split(/\s+/)[0];
+    const hour = this.now.getHours();
     const greeting = hour < 6 ? this.s("Good night", "Goedenacht") : hour < 12 ? this.s("Good morning", "Goedemorgen") : hour < 18 ? this.s("Good afternoon", "Goedemiddag") : this.s("Good evening", "Goedenavond");
     const time = this.now.toLocaleTimeString(this.language, { hour: this.twelve ? "numeric" : "2-digit", minute: "2-digit", ...(this.twelve ? { hour12: true } : { hourCycle: "h23" }) });
     const news = this.news.slice(0, 3), more = this.news.length - news.length;
     return html`<header class="bar">
-      <div class="when"><div class="hello">${greeting}${name ? `, ${name}` : ""}</div><div class="clock"><time datetime=${this.now.toISOString()}>${time}</time><span>${this.now.toLocaleDateString(this.language, { weekday: "long", day: "numeric", month: "long" })}</span></div></div>
+      <div class="when"><div class="hello">${greeting}</div><div class="clock"><time datetime=${this.now.toISOString()}>${time}</time><span>${this.now.toLocaleDateString(this.language, { weekday: "long", day: "numeric", month: "long" })}</span></div></div>
       <div class="news" role="list" aria-label=${this.newsTitle}>${news.map(item => html`<button role="listitem" class="item" style=${`--tone:${tones[item.tone]}`} ?disabled=${!item.path && !item.entity} @click=${() => this.pick(item)}><span class="dot"><ha-icon icon=${item.icon}></ha-icon></span><span class="words"><b>${item.text}</b>${item.detail ? html`<small>${item.detail}</small>` : nothing}</span></button>`)}${more > 0 ? html`<span class="more">+${more}</span>` : nothing}</div>
       <div class="chips">${this.chips.map(chip => html`<div class="holder"><button class=${`chip ${chip.tone}`} style=${`--tone:${tones[chip.tone]}`} aria-expanded=${chip.list?.length ? this.open === chip.key : nothing} ?disabled=${!chip.entity && !chip.list?.length} @click=${() => this.pick(chip)}><span class="dot"><ha-icon icon=${chip.icon}></ha-icon></span><span class="words"><b>${chip.text}</b>${chip.detail ? html`<small>${chip.detail}</small>` : nothing}</span></button>
         ${this.open === chip.key && chip.list?.length ? html`<div class="list" role="menu">${chip.list.map(row => html`<button role="menuitem" @click=${() => { this.open = undefined; this.more(row.entity); }}><span>${row.name}</span>${row.value ? html`<small>${row.value}</small>` : nothing}</button>`)}</div>` : nothing}</div>`)}</div>

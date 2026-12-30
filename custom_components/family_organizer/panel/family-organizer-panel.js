@@ -1058,18 +1058,18 @@ var ht = {
 		"path" in e && e.path ? this.go(e.path) : e.entity && this.more(e.entity);
 	}
 	render() {
-		let e = this.now.getHours(), t = this.hass?.user?.name?.split(/\s+/)[0], n = e < 6 ? this.s("Good night", "Goedenacht") : e < 12 ? this.s("Good morning", "Goedemorgen") : e < 18 ? this.s("Good afternoon", "Goedemiddag") : this.s("Good evening", "Goedenavond"), r = this.now.toLocaleTimeString(this.language, {
+		let e = this.now.getHours(), t = e < 6 ? this.s("Good night", "Goedenacht") : e < 12 ? this.s("Good morning", "Goedemorgen") : e < 18 ? this.s("Good afternoon", "Goedemiddag") : this.s("Good evening", "Goedenavond"), n = this.now.toLocaleTimeString(this.language, {
 			hour: this.twelve ? "numeric" : "2-digit",
 			minute: "2-digit",
 			...this.twelve ? { hour12: !0 } : { hourCycle: "h23" }
-		}), i = this.news.slice(0, 3), a = this.news.length - i.length;
+		}), r = this.news.slice(0, 3), i = this.news.length - r.length;
 		return O`<header class="bar">
-      <div class="when"><div class="hello">${n}${t ? `, ${t}` : ""}</div><div class="clock"><time datetime=${this.now.toISOString()}>${r}</time><span>${this.now.toLocaleDateString(this.language, {
+      <div class="when"><div class="hello">${t}</div><div class="clock"><time datetime=${this.now.toISOString()}>${n}</time><span>${this.now.toLocaleDateString(this.language, {
 			weekday: "long",
 			day: "numeric",
 			month: "long"
 		})}</span></div></div>
-      <div class="news" role="list" aria-label=${this.newsTitle}>${i.map((e) => O`<button role="listitem" class="item" style=${`--tone:${ht[e.tone]}`} ?disabled=${!e.path && !e.entity} @click=${() => this.pick(e)}><span class="dot"><ha-icon icon=${e.icon}></ha-icon></span><span class="words"><b>${e.text}</b>${e.detail ? O`<small>${e.detail}</small>` : A}</span></button>`)}${a > 0 ? O`<span class="more">+${a}</span>` : A}</div>
+      <div class="news" role="list" aria-label=${this.newsTitle}>${r.map((e) => O`<button role="listitem" class="item" style=${`--tone:${ht[e.tone]}`} ?disabled=${!e.path && !e.entity} @click=${() => this.pick(e)}><span class="dot"><ha-icon icon=${e.icon}></ha-icon></span><span class="words"><b>${e.text}</b>${e.detail ? O`<small>${e.detail}</small>` : A}</span></button>`)}${i > 0 ? O`<span class="more">+${i}</span>` : A}</div>
       <div class="chips">${this.chips.map((e) => O`<div class="holder"><button class=${`chip ${e.tone}`} style=${`--tone:${ht[e.tone]}`} aria-expanded=${e.list?.length ? this.open === e.key : A} ?disabled=${!e.entity && !e.list?.length} @click=${() => this.pick(e)}><span class="dot"><ha-icon icon=${e.icon}></ha-icon></span><span class="words"><b>${e.text}</b>${e.detail ? O`<small>${e.detail}</small>` : A}</span></button>
         ${this.open === e.key && e.list?.length ? O`<div class="list" role="menu">${e.list.map((e) => O`<button role="menuitem" @click=${() => {
 			this.open = void 0, this.more(e.entity);
