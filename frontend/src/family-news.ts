@@ -160,7 +160,7 @@ export function homeNews(house: HouseLike | undefined, states: States, registry:
 export function familyNews(states: States, s: Say, language: string, twelve = false, path = "/family-organizer"): News[] {
   const out: News[] = [], all = Object.values(states).filter((state): state is State => !!state);
   const agenda = all.find(state => Array.isArray(state.attributes.events) && "next_event" in state.attributes), tasks = all.find(state => Array.isArray(state.attributes.tasks) && state.entity_id.startsWith("sensor."));
-  const time = (iso: string) => new Date(iso).toLocaleTimeString(language, { hour: "numeric", minute: "2-digit", ...(twelve ? { hour12: true } : { hourCycle: "h23" }) });
+  const time = (iso: string) => new Date(iso).toLocaleTimeString(language, { hour: twelve ? "numeric" : "2-digit", minute: "2-digit", ...(twelve ? { hour12: true } : { hourCycle: "h23" }) });
   if (agenda) {
     const now = Date.now(), events = (agenda.attributes.events as { id?: string; title: string; start: string; end: string; all_day?: boolean; people?: string[]; location?: string }[]);
     const busy = events.filter(e => !e.all_day && Date.parse(e.start) <= now && Date.parse(e.end) > now), coming = events.filter(e => !e.all_day && Date.parse(e.start) > now).sort((a, b) => a.start.localeCompare(b.start)), whole = events.filter(e => e.all_day);

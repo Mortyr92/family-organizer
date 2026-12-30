@@ -1059,7 +1059,7 @@ var ht = {
 	}
 	render() {
 		let e = this.now.getHours(), t = this.hass?.user?.name?.split(/\s+/)[0], n = e < 6 ? this.s("Good night", "Goedenacht") : e < 12 ? this.s("Good morning", "Goedemorgen") : e < 18 ? this.s("Good afternoon", "Goedemiddag") : this.s("Good evening", "Goedenavond"), r = this.now.toLocaleTimeString(this.language, {
-			hour: "numeric",
+			hour: this.twelve ? "numeric" : "2-digit",
 			minute: "2-digit",
 			...this.twelve ? { hour12: !0 } : { hourCycle: "h23" }
 		}), i = this.news.slice(0, 3), a = this.news.length - i.length;

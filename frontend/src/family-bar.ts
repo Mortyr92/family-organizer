@@ -37,7 +37,7 @@ export class FamilyBar extends LitElement {
   render() {
     const hour = this.now.getHours(), name = this.hass?.user?.name?.split(/\s+/)[0];
     const greeting = hour < 6 ? this.s("Good night", "Goedenacht") : hour < 12 ? this.s("Good morning", "Goedemorgen") : hour < 18 ? this.s("Good afternoon", "Goedemiddag") : this.s("Good evening", "Goedenavond");
-    const time = this.now.toLocaleTimeString(this.language, { hour: "numeric", minute: "2-digit", ...(this.twelve ? { hour12: true } : { hourCycle: "h23" }) });
+    const time = this.now.toLocaleTimeString(this.language, { hour: this.twelve ? "numeric" : "2-digit", minute: "2-digit", ...(this.twelve ? { hour12: true } : { hourCycle: "h23" }) });
     const news = this.news.slice(0, 3), more = this.news.length - news.length;
     return html`<header class="bar">
       <div class="when"><div class="hello">${greeting}${name ? `, ${name}` : ""}</div><div class="clock"><time datetime=${this.now.toISOString()}>${time}</time><span>${this.now.toLocaleDateString(this.language, { weekday: "long", day: "numeric", month: "long" })}</span></div></div>
