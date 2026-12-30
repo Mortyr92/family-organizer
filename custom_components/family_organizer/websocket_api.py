@@ -193,7 +193,7 @@ def _validate_settings(values: dict) -> dict:
         "palette": {"standard", "aurora", "terracotta", "winter", "parchment", "carbon"},
         # The place of the menu. "classic" and "sweethome": saved up to 0.15.
         "layout": {"left", "right", "top", "bottom", "classic", "sweethome"},
-        "overview_position": {"left", "right", "bottom"},
+        "overview_position": {"left", "right", "bottom", "hidden"},  # "hidden": no day agenda next to the calendar
         "week_start": {"monday", "sunday"},
         "time_format": {"12", "24"},
         "default_calendar_view": {"list", "week", "month"},

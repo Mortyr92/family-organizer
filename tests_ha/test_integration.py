@@ -148,3 +148,23 @@ async def test_points_sensor_credits_who_did_a_rotating_chore(hass, stores, chil
     await async_update_entity(hass, "sensor.family_chore_points")
     state = hass.states.get("sensor.family_chore_points")
     assert (state.state, state.attributes["people"], state.attributes["month"]) == ("5", {"kid": 5}, {"kid": 5})
+
+
+async def test_tasks_sensor_lists_what_is_still_to_do_today(hass, stores, child_user):
+    stores["chores"].data["items"] += [
+        {"id": "a", "title": "Planten", "schedule": "daily", "created": "2026-01-01", "assignee_ids": ["kid"]},
+        {"id": "b", "title": "Afwas", "schedule": "daily", "created": "2026-01-01", "due_time": "19:00"},
+        {"id": "c", "title": "Later", "schedule": "once", "due_date": "2099-01-01", "created": "2026-01-01"},
+    ]
+    await hass.services.async_call(DOMAIN, "complete_chore", {"chore_id": "a"}, blocking=True, context=Context())
+    await async_update_entity(hass, "sensor.family_tasks_today")
+    state = hass.states.get("sensor.family_tasks_today")
+    assert state.state == "1"
+    assert [(t["title"], t["done"]) for t in state.attributes["tasks"]] == [("Afwas", False), ("Planten", True)]
+    assert state.attributes["tasks"][1]["people"]
+
+
+async def test_day_agenda_can_be_switched_off(stores, admin):
+    assert (await admin.call("settings", settings={"overview_position": "hidden"}))["success"]
+    assert stores["settings"].data["overview_position"] == "hidden"
+    assert not (await admin.call("settings", settings={"overview_position": "nowhere"}))["success"]

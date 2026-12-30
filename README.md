@@ -47,6 +47,10 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
 - Per-person capability overrides plus creator/assignee ownership checks
 - Live websocket updates after UI, service, todo-entity, and calendar-sync changes
 - Light, dark or the same as Home Assistant, six color themes, and the menu at the left, right, top or bottom
+- A bar at the top of every page, wherever the menu is: the time and the date, what is going on in the house (a washing
+  machine with the time to go, a room with bad air, the alarm) from Family Home, and the weather, doors and windows, the
+  temperature inside and the climate
+- A sensor with the tasks of today (`sensor.family_tasks_today`), next to the agenda of today, for dashboards and Family Home
 - Shares its look with [Family Home](https://github.com/Mortyr92/family-home), the house side of Home Assistant, when both are installed
 - Works together with [Sweet Home](https://github.com/mousawm/sweet-home), the 3D house dashboard: buttons to go from
   one to the other when it is installed

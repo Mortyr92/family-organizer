@@ -3,6 +3,10 @@ import { state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 import { live } from "lit/directives/live.js";
 import { activeAssignee, assigneeIds, calendarDates, calendarPayload, choreCompletion, choreDue, choreForPerson, choreNotifyTime, choreStatus, DEFAULT_DAYPARTS, dayDate, duplicateEvent, eventCategories, eventLayout, eventsOnDay, fraction, iso, latestRecipes, localeName, moveDate, nextBirthday, occurrences, organizerRoute, presetCapability, recipeChapters, reminderLead, RECIPE_BOOK_ROUTE, resolveGroceryList, shift, unsupportedRecurrence, weekStart, weekStartIndex, type Item } from "./helpers";
+import { defineBar } from "./family-bar";
+import { barChips, homeNews, type HouseLike, type States } from "./family-news";
+
+defineBar("family-organizer-bar");
 import { convertIngredient, parseImportedIngredients } from "./recipe-units";
 import { registerCards } from "./cards";
 import { connectSweetHome, locateSweetHome, openPath, storedSweetHome, storeSweetHome } from "./sweet-home";
@@ -13,7 +17,11 @@ import { aisleIds, aisleName, aisleOf, byAisle } from "./aisles";
 import { panelStyles } from "./styles";
 
 type Hass = {
-  user?: { id: string; is_admin: boolean };
+  user?: { id: string; is_admin: boolean; name?: string };
+  states?: States;
+  entities?: Record<string, { device_id?: string | null; area_id?: string | null; hidden?: boolean; entity_category?: string | null; translation_key?: string | null } | undefined>;
+  devices?: Record<string, { area_id?: string | null; name?: string | null; name_by_user?: string | null } | undefined>;
+  areas?: Record<string, { name: string } | undefined>;
   locale?: { language?: string };
   themes?: { darkMode?: boolean };
   panels?: Record<string, { component_name?: string; url_path?: string } | undefined>;
@@ -227,6 +235,9 @@ export class FamilyOrganizerPanel extends LitElement {
   @state() private pointsCelebration?: { personId: string; from: number; to: number; progress: number };
   private _hass?: Hass;
   private unsubscribe?: () => void;
+  /** The house of Family Home, for what it has to tell in the bar. */
+  @state() private homeHouse?: HouseLike;
+  private stopHome?: () => void;
   private stopLook?: () => void;
   private subscribing = false;
   private initialized = false;
@@ -254,7 +265,7 @@ export class FamilyOrganizerPanel extends LitElement {
   set hass(value: Hass) {
     const first = !this._hass;
     this._hass = value;
-    if (first) { void this.load(); void this.findSweetHome(); }
+    if (first) { void this.load(); void this.findSweetHome(); void this.loadHome(); }
     this.requestUpdate();
   }
   connectedCallback() {
@@ -267,7 +278,21 @@ export class FamilyOrganizerPanel extends LitElement {
     for (const name of ["pointerdown", "keydown", "wheel", "touchmove"]) window.addEventListener(name, this.noteActivity, { passive: true });
     this.idleTimer = window.setInterval(() => this.checkIdle(), 15000);
     this.readRoute();
-    if (this._hass) { void this.load(); void this.findSweetHome(); }
+    if (this._hass) { void this.load(); void this.findSweetHome(); void this.loadHome(); }
+  }
+  /** The house of Family Home: which device is the washing machine, which sensors measure the air of a room. */
+  private async loadHome() {
+    if (this.homePanel !== "family-home" || !this._hass) return;
+    try {
+      this.homeHouse = (await this._hass.callWS<{ house?: HouseLike }>({ type: "family_home/get" })).house || undefined;
+      if (!this.stopHome && this.isConnected) { const stop = await this._hass.connection.subscribeMessage(() => void this.loadHome(), { type: "family_home/subscribe" }); if (this.isConnected) this.stopHome = stop; else stop(); }
+    } catch { this.homeHouse = undefined; }
+  }
+  /** The bar at the top: the time, what is going on in the house, and the weather, doors and climate. */
+  private bar() {
+    const hass = this._hass; if (!hass) return nothing;
+    const states = hass.states || {}, s = (en: string, nl: string) => this.s(en, nl), inside = (this.homeHouse?.floors || []).flatMap(floor => floor.rooms).filter(room => !room.outdoor && (room as { sensor?: string }).sensor).map(room => (room as { sensor?: string }).sensor!);
+    return html`<family-organizer-bar class="top-bar" .hass=${hass} .language=${this.locale} ?twelve=${this.settingsData.time_format === "12"} news-title="Family Home" .news=${homeNews(this.homeHouse, states, hass, s, this.housePath || "/family-home")} .chips=${barChips(states, hass, s, inside)}></family-organizer-bar>`;
   }
   private syncLook = () => { this.look = readLook(this.settingsData); };
   /** Where the dashboard of the house is; looked up each time the page opens. */
@@ -289,6 +314,8 @@ export class FamilyOrganizerPanel extends LitElement {
     this.stopFrame();
     this.unsubscribe?.();
     this.unsubscribe = undefined;
+    this.stopHome?.();
+    this.stopHome = undefined;
     window.removeEventListener("hashchange", this.readRoute);
     this.stopLook?.();
     this.bookMedia.removeEventListener("change", this.syncBookLayout);
@@ -490,25 +517,7 @@ export class FamilyOrganizerPanel extends LitElement {
   private color(value?: string) { return /^#[0-9a-f]{3,8}$/i.test(value || "") ? value! : "#64748b"; }
   private date(day: string, options: Intl.DateTimeFormatOptions = { weekday: "long", month: "long", day: "numeric" }) { return dayDate(day).toLocaleDateString(this.locale, options); }
   private time(value: string) { return new Date(value).toLocaleTimeString(this.locale, { hour: "numeric", minute: "2-digit", hour12: this.settingsData.time_format === "12" }); }
-  private weatherHero() {
-    const states = (this._hass as any)?.states || {};
-    const entity = Object.keys(states).find(id => id.startsWith("weather."));
-    const weather = entity ? states[entity] : undefined;
-    const attrs = weather?.attributes || {};
-    const temp = Number(attrs.temperature);
-    const unit = String(attrs.temperature_unit || "°C");
-    const condition = String(attrs.friendly_name || weather?.state || this.s("No weather data", "Geen weerdata"));
-    const detail = String(attrs.forecast?.[0]?.condition || attrs.precipitation_probability ? `${attrs.forecast?.[0]?.condition || ""} ${attrs.precipitation_probability ? `· ${attrs.precipitation_probability}%` : ""}`.trim() : "");
-    return {
-      weekday: this.date(iso(new Date()), { weekday: "long" }),
-      day: this.date(iso(new Date()), { day: "numeric" }),
-      month: this.date(iso(new Date()), { month: "long" }),
-      clock: new Date().toLocaleTimeString(this.locale, { hour: "2-digit", minute: "2-digit", hour12: this.settingsData.time_format === "12" }),
-      temperature: Number.isFinite(temp) ? `${Math.round(temp)}${unit}` : "",
-      condition,
-      detail,
-    };
-  }
+
   private peopleOptions(selected?: string) { return this.people.map((p: Item) => html`<option value=${p.id} ?selected=${p.id === selected}>${p.name}</option>`); }
   private groceryDefaultLabel(value?: string) {
     const fixed: Record<string, string> = { weekly: this.s("Weekly groceries", "Wekelijkse boodschappen"), daily: this.s("Daily groceries", "Dagelijkse boodschappen"), random: this.s("Random list", "Willekeurige lijst") };
@@ -981,7 +990,7 @@ export class FamilyOrganizerPanel extends LitElement {
         ${this.houseButton("sidebar-ha-menu")}${this.haMenuButton()}
         <small class="sidebar-note">${this.t("made_together")}</small>
       </aside>`}
-      <div class="workspace">${sweet ? html`<h1 class="sr-only">${this.pageName(this.page, pages.find(page => page.id === this.page)?.name || "")}</h1>` : this.page === "calendar" || this.page === "today" ? nothing : html`<header class="topbar"><div><span class="eyebrow">${this.date(iso(new Date()), { weekday: "long", month: "short", day: "numeric" })}</span><h1>${this.pageName(current.id, current.name)}</h1><p>${this.pageSubtitle(current.id, current.subtitle)}</p></div></header>`}
+      <div class="workspace">${sweet ? nothing : this.bar()}${sweet ? html`<h1 class="sr-only">${this.pageName(this.page, pages.find(page => page.id === this.page)?.name || "")}</h1>` : this.page === "calendar" || this.page === "today" ? nothing : html`<header class="topbar"><div><h1>${this.pageName(current.id, current.name)}</h1><p>${this.pageSubtitle(current.id, current.subtitle)}</p></div></header>`}
         <main id="main" tabindex="-1" aria-busy=${this.loading || this.saving}>
           ${this.error && !this.editor ? html`<div class="banner error" role="alert"><span>${this.error}</span><button @click=${() => void this.load()}>${this.t("retry")}</button></div>` : nothing}
           ${this.loading ? html`<div class="empty loading" role="status"><span class="spinner"></span><h2>${this.t("getting_together")}</h2><p>${this.t("loading_copy")}</p></div>` : !this.data.people ? html`<div class="empty"><h2>${this.t("could_not_load")}</h2><p>${this.t("check_connection_permissions")}</p><button class="primary" @click=${() => void this.load()}>${this.t("try_again")}</button></div>` : this.renderPage()}
@@ -1038,17 +1047,11 @@ export class FamilyOrganizerPanel extends LitElement {
       .filter((event: Item) => new Date(event.start) > now).sort((a: Item, b: Item) => String(a.start).localeCompare(String(b.start)))[0];
     const meal = (this.data.groceries?.meal_slots || []).find((item: Item) => item.day === today && (item.slot || item.meal) === "dinner");
     const dinner = meal && (meal.title || (this.data.recipes?.items || []).find((recipe: Item) => recipe.id === meal.recipe_id)?.title);
-    return html`<header class="sweet-header">
-      <div class="sweet-top"><div><div class="sweet-greeting">${greeting}${this.me ? `, ${String(this.me.name).split(/\s+/)[0]}` : ""}</div>
-        <div class="sweet-clock"><time>${this.time(now.toISOString())}</time><span>${this.date(today)}</span></div></div>
-        <div class="sweet-chips">
-          ${path ? html`<button class="sweet-chip" style="--c:var(--green)" @click=${() => openPath(path)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : nothing}
-          ${next ? html`<button class="sweet-chip" style="--c:var(--pink)" @click=${() => this.navigate("calendar")}><ha-icon icon="mdi:calendar-month" aria-hidden="true"></ha-icon><span>${next.title} ${this.time(next.start)}</span></button>` : nothing}
-          ${dinner ? html`<button class="sweet-chip" style="--c:var(--amber)" @click=${() => this.navigate("recipes")}><ha-icon icon="mdi:food" aria-hidden="true"></ha-icon><span>${dinner}</span></button>` : nothing}
+    void greeting; void next; void dinner;
+    return html`<header class="sweet-header">${this.bar()}
+      <nav class="sweet-tabs" aria-label=${this.x("Navigation")}>${pages.map(page => html`<button class=${this.page === page.id ? "active" : ""} aria-current=${this.page === page.id ? "page" : nothing} aria-label=${this.pageName(page.id, page.name)} title=${this.pageName(page.id, page.name)} @click=${() => this.navigate(page.id)}><ha-icon icon=${pageIcons[page.id]} aria-hidden="true"></ha-icon><span>${this.pageName(page.id, page.name)}</span></button>`)}<span class="sweet-tab-end">${path ? html`<button class="sweet-chip" style="--c:var(--green)" @click=${() => openPath(path)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : nothing}
           <button class="sweet-chip sweet-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon><span>${this.t("quick_add")}</span></button>
-          ${this.haMenuButton()}
-        </div></div>
-      <nav class="sweet-tabs" aria-label=${this.x("Navigation")}>${pages.map(page => html`<button class=${this.page === page.id ? "active" : ""} aria-current=${this.page === page.id ? "page" : nothing} aria-label=${this.pageName(page.id, page.name)} title=${this.pageName(page.id, page.name)} @click=${() => this.navigate(page.id)}><ha-icon icon=${pageIcons[page.id]} aria-hidden="true"></ha-icon><span>${this.pageName(page.id, page.name)}</span></button>`)}</nav>
+          ${this.haMenuButton()}</span></nav>
     </header>`;
   }
   private settingsPinGate() {
@@ -1150,7 +1153,7 @@ export class FamilyOrganizerPanel extends LitElement {
     const unsupported = (this.data.calendar.items || []).filter((event: Item) => unsupportedRecurrence(event.recurrence) && (!this.personFilter.size || (event.person_ids || []).some((id: string) => this.personFilter.has(id))));
     const collapsed = this.localOverview ?? this.settingsData.overview_collapsed;
     const title = calendarView === "month" ? this.date(this.selectedDay, { month: "long", year: "numeric" }) : calendarView === "day" ? this.date(this.selectedDay) : `${this.date(dates[0], { month: "short", day: "numeric" })} – ${this.date(dates.at(-1)!, { month: "short", day: "numeric", year: "numeric" })}`;
-    return html`<section aria-label=${this.s("Family calendar", "Gezinsagenda")}>${calendarView !== "list" ? this.calendarHeader(calendarView, title) : nothing}${this.calendarFilterPanel(calendarView)}<div class=${`calendar-shell overview-${this.settingsData.overview_position || "right"} ${collapsed ? "overview-closed" : ""}`}><div class="calendar-surface">${this.calendarView === "month" ? html`<div class="weekday-row">${dates.slice(0, 7).map(day => html`<span>${this.date(day, { weekday: "short" })}</span>`)}</div><div class="month-grid">${dates.map(day => {
+    return html`<section aria-label=${this.s("Family calendar", "Gezinsagenda")}>${calendarView !== "list" ? this.calendarHeader(calendarView, title) : nothing}${this.calendarFilterPanel(calendarView)}<div class=${`calendar-shell overview-${this.settingsData.overview_position || "right"} ${collapsed || this.settingsData.overview_position === "hidden" ? "overview-closed" : ""}`}><div class="calendar-surface">${this.calendarView === "month" ? html`<div class="weekday-row">${dates.slice(0, 7).map(day => html`<span>${this.date(day, { weekday: "short" })}</span>`)}</div><div class="month-grid">${dates.map(day => {
           const items = eventsOnDay(events, day);
           return html`<div class=${`month-cell ${day.slice(0, 7) !== this.selectedDay.slice(0, 7) ? "outside" : ""} ${day === this.selectedDay ? "selected" : ""}`}>
             <div class="cell-heading"><button class=${day === iso(new Date()) ? "day-number today" : "day-number"} aria-label=${`${this.s("Agenda for", "Agenda voor")} ${this.date(day)}`} aria-pressed=${day === this.selectedDay} @click=${() => this.selectedDay = day}>${dayDate(day).getDate()}</button>${this.canEvent() ? html`<button class="date-add" aria-label=${`${this.s("Add event on", "Afspraak toevoegen op")} ${this.date(day)}`} @click=${() => { this.selectedDay = day; this.openEditor("event", { day }); }}>+</button>` : nothing}</div>
@@ -1158,26 +1161,25 @@ export class FamilyOrganizerPanel extends LitElement {
             <div class="cell-events">${items.slice(0, 3).map(event => this.eventChip(event))}${items.length > 3 ? html`<button class="more-events" @click=${() => this.selectedDay = day}>+${items.length - 3} ${this.s("more", "meer")}</button>` : nothing}</div>
           </div>`;
         })}</div>` : calendarView === "list" ? this.listView(dates, events) : this.timeGrid(dates, events)}
-      </div><aside class="agenda"><button class="agenda-toggle" aria-expanded=${!collapsed} @click=${() => { this.localOverview = !collapsed; this.requestUpdate(); if (this.can("manage_settings")) void this.action(() => this._hass!.callWS({ type: "family_organizer/settings", settings: { overview_collapsed: !collapsed } }), this.s("Overview updated", "Overzicht bijgewerkt")); }}>${collapsed ? this.s("Show", "Toon") : this.s("Hide", "Verberg")} ${this.s("day agenda", "dagagenda")} <span aria-hidden="true">${collapsed ? "+" : "−"}</span></button>${collapsed ? nothing : html`<span class="eyebrow">${this.s("THE DAY AT A GLANCE", "DE DAG IN ÉÉN OOGOPSLAG")}</span><h2>${this.date(this.selectedDay, { weekday: "long" })}</h2><p class="muted">${this.date(this.selectedDay, { month: "long", day: "numeric" })} · ${selected.length} ${this.s("events", "afspraken")}</p><div class="agenda-events">${selected.length ? selected.map(event => html`<button class="agenda-event" style=${`--event-color:${this.eventColor(event)}`} @click=${() => this.openEditor("event-detail", event)}><span class="event-time">${event.all_day ? this.s("All day", "Hele dag") : this.time(event.occurrence_start)}</span><strong>${event.title}</strong><span class="muted">${event.location || this.s("No location", "Geen locatie")}</span><span class="event-people">${(event.person_ids || []).map((id: string) => this.avatar(id))}</span></button>`) : this.empty(this.s("Room to breathe", "Even rust"), this.personFilter.size ? this.s("No events for the selected family members.", "Geen afspraken voor de geselecteerde familieleden.") : this.s("Nothing on the calendar for this day.", "Geen afspraken op deze dag."))}</div>${this.addButton(this.s("Add an event", "Afspraak toevoegen"), "event", this.canEvent(), { day: this.selectedDay })}`}</aside></div>
+      </div>${this.settingsData.overview_position === "hidden" ? nothing : html`<aside class="agenda"><button class="agenda-toggle" aria-expanded=${!collapsed} @click=${() => { this.localOverview = !collapsed; this.requestUpdate(); if (this.can("manage_settings")) void this.action(() => this._hass!.callWS({ type: "family_organizer/settings", settings: { overview_collapsed: !collapsed } }), this.s("Overview updated", "Overzicht bijgewerkt")); }}>${collapsed ? this.s("Show", "Toon") : this.s("Hide", "Verberg")} ${this.s("day agenda", "dagagenda")} <span aria-hidden="true">${collapsed ? "+" : "−"}</span></button>${collapsed ? nothing : html`<span class="eyebrow">${this.s("THE DAY AT A GLANCE", "DE DAG IN ÉÉN OOGOPSLAG")}</span><h2>${this.date(this.selectedDay, { weekday: "long" })}</h2><p class="muted">${this.date(this.selectedDay, { month: "long", day: "numeric" })} · ${selected.length} ${this.s("events", "afspraken")}</p><div class="agenda-events">${selected.length ? selected.map(event => html`<button class="agenda-event" style=${`--event-color:${this.eventColor(event)}`} @click=${() => this.openEditor("event-detail", event)}><span class="event-time">${event.all_day ? this.s("All day", "Hele dag") : this.time(event.occurrence_start)}</span><strong>${event.title}</strong><span class="muted">${event.location || this.s("No location", "Geen locatie")}</span><span class="event-people">${(event.person_ids || []).map((id: string) => this.avatar(id))}</span></button>`) : this.empty(this.s("Room to breathe", "Even rust"), this.personFilter.size ? this.s("No events for the selected family members.", "Geen afspraken voor de geselecteerde familieleden.") : this.s("Nothing on the calendar for this day.", "Geen afspraken op deze dag."))}</div>${this.addButton(this.s("Add an event", "Afspraak toevoegen"), "event", this.canEvent(), { day: this.selectedDay })}`}</aside>`}</div>
       <p class="calendar-hint">${this.s("Select a day number to see its agenda. Select an empty day or + to add an event.", "Selecteer een dagnummer om de agenda te zien. Kies een lege dag of + om een afspraak toe te voegen.")}</p>
       ${unsupported.length ? html`<div class="banner recurrence-warning" role="status"><p>${this.s("These recurrence rules cannot be expanded in this calendar. Their original text is preserved; only the original event is shown when it falls in the displayed period.", "Deze herhaalregels kunnen in deze agenda niet worden uitgewerkt. De originele tekst blijft bewaard; alleen de originele afspraak wordt getoond als die binnen de periode valt.")}</p><ul>${unsupported.map((event: Item) => html`<li><strong>${event.title}</strong>: <code>${event.recurrence}</code></li>`)}</ul></div>` : nothing}
     </section>`;
   }
   private listView(dates: string[], events: Item[]) {
-    const today = iso(new Date()), tomorrow = shift(today, 1), hero = this.weatherHero();
+    const today = iso(new Date()), tomorrow = shift(today, 1);
     const label = (day: string) => day === today ? this.s("Today", "Vandaag") : day === tomorrow ? this.s("Tomorrow", "Morgen") : this.date(day, { weekday: "long" });
     const showAllDays = this.settingsData.calendar_list_mode === "all";
     const days = dates.map(day => ({ day, items: eventsOnDay(events, day) })).filter(({ day, items }) => showAllDays || items.length || day === today);
     const heroHeader = html`<header class="list-hero" aria-label=${this.s("Agenda overview", "Agenda-overzicht")}>
-        <button class="list-hero-date" @click=${() => this.openDatePicker()} aria-label=${this.s("Select a date", "Kies een datum")}>
+        ${this.selectedDay === today ? html`<button class="list-hero-date compact" @click=${() => this.openDatePicker()} aria-label=${this.s("Select a date", "Kies een datum")}><ha-icon icon="mdi:calendar-search" aria-hidden="true"></ha-icon><span>${this.s("Today", "Vandaag")}</span></button>` : html`<button class="list-hero-date" @click=${() => this.openDatePicker()} aria-label=${this.s("Select a date", "Kies een datum")}>
           <p>${this.date(this.selectedDay, { weekday: "long" })}</p><strong>${this.date(this.selectedDay, { day: "numeric" })}</strong><span>${this.date(this.selectedDay, { month: "long" })}</span>
-        </button>
+        </button>`}
         <div class="list-hero-people">${this.people.map((person: Item) => html`<button class="list-hero-person" style=${`--person-color:${this.color(person.color)}`} @click=${() => { this.selectTodayPerson(person.id); this.page = "today"; this.navigate("today"); }} title=${person.name}>${this.avatar(person.id)}</button>`)}</div>
         <div class="list-hero-actions">
           <button class="list-hero-filter" @click=${() => this.openCalendarFilters()} aria-label=${this.s("Open filters", "Open filters")}><span aria-hidden="true">⚙</span><span>${this.s("Filters", "Filters")}</span></button>
           <button class="list-hero-add" ?disabled=${!this.canEvent()} @click=${() => this.openEditor("event", { day: this.selectedDay })} aria-label=${this.s("Add appointment", "Afspraak toevoegen")}><span aria-hidden="true">+</span><span>${this.s("Add appointment", "Afspraak toevoegen")}</span></button>
         </div>
-        <div class="list-hero-weather">${hero.temperature ? html`<strong>${hero.temperature}</strong>` : nothing}<span>${hero.condition}</span>${hero.detail ? html`<small>${hero.detail}</small>` : nothing}</div>
       </header>`;
     if (!days.length) return html`<div class="list-view qudoo-list">${heroHeader}${this.empty(this.s("Room to breathe", "Even rust"), this.calendarSearch ? this.s("No events match your search.", "Geen afspraken gevonden voor je zoekopdracht.") : this.s("Nothing planned in this period.", "Niets gepland in deze periode."))}</div>`;
     return html`<div class="list-view qudoo-list">
@@ -2132,7 +2134,7 @@ export class FamilyOrganizerPanel extends LitElement {
     if (kind === "preferences") return html`${this.select("Appearance default", "theme", themeMode(item.theme), [["auto", "Follow Home Assistant"], ["light", "Light"], ["dark", "Dark"]])}
       ${this.select(this.s("Color theme default", "Standaard kleurthema"), "palette", knownPalette(item.palette), palettes.map((palette): [string, string] => [palette.id, this.s(palette.en, palette.nl)]))}
       ${this.select(this.s("Menu default", "Standaard plek van het menu"), "layout", menuPlace(item.layout, item.overview_position), menus.map((menu): [string, string] => [menu.id, this.s(menu.en, menu.nl)]))}
-      ${this.select("Day overview position", "overview_position", item.overview_position || "right", [["left", "Left"], ["right", "Right"], ["bottom", this.languageCode === "nl" ? "Onderin" : "Bottom"]])}
+      ${this.select(this.s("Day agenda next to the calendar", "Dagagenda naast de agenda"), "overview_position", item.overview_position || "right", [["left", this.s("Left", "Links")], ["right", this.s("Right", "Rechts")], ["bottom", this.s("Bottom", "Onderin")], ["hidden", this.s("Off", "Uit")]])}
       <label class="check full"><input name="overview_collapsed" type="checkbox" ?checked=${!!item.overview_collapsed}>${this.x("Collapse day overview by default")}</label>
       <label class="check full"><input name="show_calendar_day_view" type="checkbox" ?checked=${item.show_calendar_day_view !== false}>${this.s("Show day view option in Calendar", "Toon dagweergave-optie in agenda")}</label>
       <label class="check full"><input name="show_calendar_week_view" type="checkbox" ?checked=${item.show_calendar_week_view !== false}>${this.s("Show week view option in Calendar", "Toon weekweergave-optie in agenda")}</label>
