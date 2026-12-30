@@ -141,6 +141,8 @@ export const panelStyles = css`
   .list-view { display:flex; flex-direction:column; gap:0; padding:0; border:1px solid var(--line); border-radius:24px; overflow:hidden; background:var(--surface); }
   .list-hero { display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:"date people actions" "weather weather weather"; gap:12px 20px; align-items:center; padding:22px 22px 18px; color:#fff; background:linear-gradient(135deg,#5e7fc6 0%,#8ca5d6 100%); }
   .list-hero-date { grid-area:date; display:flex; flex-direction:column; align-items:flex-start; gap:2px; border:0; background:none; padding:0; color:inherit; text-align:left; cursor:pointer; box-shadow:none; }
+  .list-hero-date.compact { flex-direction:row; align-items:center; gap:8px; padding:9px 16px; border:1px solid rgba(255,255,255,.55); border-radius:999px; background:rgba(255,255,255,.18); font-size:18px; font-weight:700; }
+  .top-bar { display:block; max-width:1400px; margin:18px auto 0; padding:0 32px; } .sweet-header>.top-bar { max-width:none; margin:0 0 14px; padding:0; }
   .list-hero-date p { margin:0; font-size:18px; opacity:.95; text-transform:capitalize; }
   .list-hero-date strong { display:block; font-size:48px; line-height:1; font-weight:700; margin-top:2px; }
   .list-hero-date span { font-size:28px; text-transform:capitalize; }

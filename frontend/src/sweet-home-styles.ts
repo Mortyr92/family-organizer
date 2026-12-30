@@ -274,4 +274,5 @@ export const sweetHomeStyles = css`
     .app[data-layout=sweethome] .calendar-header-people { justify-content:flex-start; }
     .app[data-layout=sweethome] .calendar-header-actions { flex-direction:row; flex-wrap:wrap; justify-self:start; justify-content:flex-start; }
   }
+  .sweet-tab-end { display:flex; align-items:center; gap:8px; margin-left:auto; padding-left:8px; flex:none; } .sweet-tab-end .sweet-chip { min-height:40px; } .sweet-tab-end .ha-shell-menu>span:not(.ha-menu-icon) { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 `;

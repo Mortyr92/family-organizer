@@ -1,0 +1,10 @@
+A bar at the top.
+
+- Every page has a bar at the top, wherever the menu is: the time and the date, with a greeting.
+- In the middle, what Family Home has to tell: a washing machine or dryer with the time to go or that is done, a room with bad air and what to do about it, and the alarm.
+- On the right: the weather, doors and windows, the temperature inside and the climate. Tap a button for more.
+- The calendar no longer shows the date and the weather in its own header: they are in the bar now. Another day than today is still shown there.
+- New sensor: Family tasks today, with the tasks and routines of today. Family Home shows these in its own bar.
+- The agenda of today is fresh again at midnight, also when nothing changed.
+
+Restart Home Assistant after the update.
