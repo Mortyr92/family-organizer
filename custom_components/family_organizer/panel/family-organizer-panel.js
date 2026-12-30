@@ -5547,7 +5547,7 @@ var Un = [
 			day: "numeric",
 			year: "numeric"
 		})}`;
-		return O`<section aria-label=${this.s("Family calendar", "Gezinsagenda")}>${e === "list" ? A : this.calendarHeader(e, c)}${this.calendarFilterPanel(e)}<div class=${`calendar-shell overview-${this.settingsData.overview_position || "right"} ${s ? "overview-closed" : ""}`}><div class="calendar-surface">${this.calendarView === "month" ? O`<div class="weekday-row">${t.slice(0, 7).map((e) => O`<span>${this.date(e, { weekday: "short" })}</span>`)}</div><div class="month-grid">${t.map((e) => {
+		return O`<section aria-label=${this.s("Family calendar", "Gezinsagenda")}>${e === "list" ? A : this.calendarHeader(e, c)}${this.calendarFilterPanel(e)}<div class=${`calendar-shell overview-${this.settingsData.overview_position || "right"} ${s || this.settingsData.overview_position === "hidden" ? "overview-closed" : ""}`}><div class="calendar-surface">${this.calendarView === "month" ? O`<div class="weekday-row">${t.slice(0, 7).map((e) => O`<span>${this.date(e, { weekday: "short" })}</span>`)}</div><div class="month-grid">${t.map((e) => {
 			let t = W(i, e);
 			return O`<div class=${`month-cell ${e.slice(0, 7) === this.selectedDay.slice(0, 7) ? "" : "outside"} ${e === this.selectedDay ? "selected" : ""}`}>
             <div class="cell-heading"><button class=${e === L(/* @__PURE__ */ new Date()) ? "day-number today" : "day-number"} aria-label=${`${this.s("Agenda for", "Agenda voor")} ${this.date(e)}`} aria-pressed=${e === this.selectedDay} @click=${() => this.selectedDay = e}>${R(e).getDate()}</button>${this.canEvent() ? O`<button class="date-add" aria-label=${`${this.s("Add event on", "Afspraak toevoegen op")} ${this.date(e)}`} @click=${() => {
@@ -5559,7 +5559,7 @@ var Un = [
             <div class="cell-events">${t.slice(0, 3).map((e) => this.eventChip(e))}${t.length > 3 ? O`<button class="more-events" @click=${() => this.selectedDay = e}>+${t.length - 3} ${this.s("more", "meer")}</button>` : A}</div>
           </div>`;
 		})}</div>` : e === "list" ? this.listView(t, i) : this.timeGrid(t, i)}
-      </div><aside class="agenda"><button class="agenda-toggle" aria-expanded=${!s} @click=${() => {
+      </div>${this.settingsData.overview_position === "hidden" ? A : O`<aside class="agenda"><button class="agenda-toggle" aria-expanded=${!s} @click=${() => {
 			this.localOverview = !s, this.requestUpdate(), this.can("manage_settings") && this.action(() => this._hass.callWS({
 				type: "family_organizer/settings",
 				settings: { overview_collapsed: !s }
@@ -5567,7 +5567,7 @@ var Un = [
 		}}>${s ? this.s("Show", "Toon") : this.s("Hide", "Verberg")} ${this.s("day agenda", "dagagenda")} <span aria-hidden="true">${s ? "+" : "−"}</span></button>${s ? A : O`<span class="eyebrow">${this.s("THE DAY AT A GLANCE", "DE DAG IN ÉÉN OOGOPSLAG")}</span><h2>${this.date(this.selectedDay, { weekday: "long" })}</h2><p class="muted">${this.date(this.selectedDay, {
 			month: "long",
 			day: "numeric"
-		})} · ${a.length} ${this.s("events", "afspraken")}</p><div class="agenda-events">${a.length ? a.map((e) => O`<button class="agenda-event" style=${`--event-color:${this.eventColor(e)}`} @click=${() => this.openEditor("event-detail", e)}><span class="event-time">${e.all_day ? this.s("All day", "Hele dag") : this.time(e.occurrence_start)}</span><strong>${e.title}</strong><span class="muted">${e.location || this.s("No location", "Geen locatie")}</span><span class="event-people">${(e.person_ids || []).map((e) => this.avatar(e))}</span></button>`) : this.empty(this.s("Room to breathe", "Even rust"), this.personFilter.size ? this.s("No events for the selected family members.", "Geen afspraken voor de geselecteerde familieleden.") : this.s("Nothing on the calendar for this day.", "Geen afspraken op deze dag."))}</div>${this.addButton(this.s("Add an event", "Afspraak toevoegen"), "event", this.canEvent(), { day: this.selectedDay })}`}</aside></div>
+		})} · ${a.length} ${this.s("events", "afspraken")}</p><div class="agenda-events">${a.length ? a.map((e) => O`<button class="agenda-event" style=${`--event-color:${this.eventColor(e)}`} @click=${() => this.openEditor("event-detail", e)}><span class="event-time">${e.all_day ? this.s("All day", "Hele dag") : this.time(e.occurrence_start)}</span><strong>${e.title}</strong><span class="muted">${e.location || this.s("No location", "Geen locatie")}</span><span class="event-people">${(e.person_ids || []).map((e) => this.avatar(e))}</span></button>`) : this.empty(this.s("Room to breathe", "Even rust"), this.personFilter.size ? this.s("No events for the selected family members.", "Geen afspraken voor de geselecteerde familieleden.") : this.s("Nothing on the calendar for this day.", "Geen afspraken op deze dag."))}</div>${this.addButton(this.s("Add an event", "Afspraak toevoegen"), "event", this.canEvent(), { day: this.selectedDay })}`}</aside>`}</div>
       <p class="calendar-hint">${this.s("Select a day number to see its agenda. Select an empty day or + to add an event.", "Selecteer een dagnummer om de agenda te zien. Kies een lege dag of + om een afspraak toe te voegen.")}</p>
       ${o.length ? O`<div class="banner recurrence-warning" role="status"><p>${this.s("These recurrence rules cannot be expanded in this calendar. Their original text is preserved; only the original event is shown when it falls in the displayed period.", "Deze herhaalregels kunnen in deze agenda niet worden uitgewerkt. De originele tekst blijft bewaard; alleen de originele afspraak wordt getoond als die binnen de periode valt.")}</p><ul>${o.map((e) => O`<li><strong>${e.title}</strong>: <code>${e.recurrence}</code></li>`)}</ul></div>` : A}
     </section>`;
@@ -6886,10 +6886,11 @@ var Un = [
 		])}
       ${this.select(this.s("Color theme default", "Standaard kleurthema"), "palette", Sn(t.palette), gn.map((e) => [e.id, this.s(e.en, e.nl)]))}
       ${this.select(this.s("Menu default", "Standaard plek van het menu"), "layout", Cn(t.layout, t.overview_position), vn.map((e) => [e.id, this.s(e.en, e.nl)]))}
-      ${this.select("Day overview position", "overview_position", t.overview_position || "right", [
-			["left", "Left"],
-			["right", "Right"],
-			["bottom", this.languageCode === "nl" ? "Onderin" : "Bottom"]
+      ${this.select(this.s("Day agenda next to the calendar", "Dagagenda naast de agenda"), "overview_position", t.overview_position || "right", [
+			["left", this.s("Left", "Links")],
+			["right", this.s("Right", "Rechts")],
+			["bottom", this.s("Bottom", "Onderin")],
+			["hidden", this.s("Off", "Uit")]
 		])}
       <label class="check full"><input name="overview_collapsed" type="checkbox" ?checked=${!!t.overview_collapsed}>${this.x("Collapse day overview by default")}</label>
       <label class="check full"><input name="show_calendar_day_view" type="checkbox" ?checked=${t.show_calendar_day_view !== !1}>${this.s("Show day view option in Calendar", "Toon dagweergave-optie in agenda")}</label>

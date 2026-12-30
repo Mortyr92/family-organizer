@@ -162,3 +162,9 @@ async def test_tasks_sensor_lists_what_is_still_to_do_today(hass, stores, child_
     assert state.state == "1"
     assert [(t["title"], t["done"]) for t in state.attributes["tasks"]] == [("Afwas", False), ("Planten", True)]
     assert state.attributes["tasks"][1]["people"]
+
+
+async def test_day_agenda_can_be_switched_off(stores, admin):
+    assert (await admin.call("settings", settings={"overview_position": "hidden"}))["success"]
+    assert stores["settings"].data["overview_position"] == "hidden"
+    assert not (await admin.call("settings", settings={"overview_position": "nowhere"}))["success"]
