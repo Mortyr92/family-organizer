@@ -15,6 +15,8 @@ test("a color theme is light or dark by choice, or like Home Assistant", () => {
   assert.deepEqual(paletteLook("carbon", "dark", false), { skin: "carbon", look: "dark" });
   assert.equal(paletteLook("carbon", "auto", true).look, "dark");
   assert.equal(paletteLook("carbon", "auto", false).look, "light");
+  assert.deepEqual(paletteLook("homeassistant", "light", true), { skin: "ha", look: "dark" });
+  assert.deepEqual(paletteLook("homeassistant", "dark", false), { skin: "ha", look: "light" });
   assert.deepEqual(paletteLook("winter", "light"), { skin: "winter-light", look: "dark" });
   assert.deepEqual(["auto", "light", "dark"].map(mode => paletteLook("standard", mode, false).look), ["auto", "light", "dark"]);
   assert.equal(paletteLook("standard", "auto", true).look, "dark");

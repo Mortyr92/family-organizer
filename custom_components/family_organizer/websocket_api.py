@@ -190,7 +190,7 @@ def _validate_settings(values: dict) -> dict:
     result = {key: value for key, value in values.items() if key in SETTING_KEYS}
     enums = {
         "theme": {"auto", "light", "dark", "sweethome"},  # "sweethome": saved by 0.14, now the same as "auto"
-        "palette": {"standard", "aurora", "terracotta", "winter", "parchment", "carbon"},
+        "palette": {"standard", "aurora", "terracotta", "winter", "parchment", "carbon", "homeassistant"},
         # The place of the menu. "classic" and "sweethome": saved up to 0.15.
         "layout": {"left", "right", "top", "bottom", "classic", "sweethome"},
         "overview_position": {"left", "right", "bottom", "hidden"},  # "hidden": no day agenda next to the calendar

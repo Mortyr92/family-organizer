@@ -16,6 +16,8 @@ export const palettes: Palette[] = [
   { id: "winter", skin: "winter", en: "Winter", nl: "Winter", colors: ["#08182a", "#3d5a73", "#5fd8ee"] },
   { id: "parchment", skin: "frieren", en: "Parchment", nl: "Perkament", colors: ["#4a6b7c", "#f2e8d3", "#b99a63"] },
   { id: "carbon", skin: "carbon", en: "Carbon", nl: "Carbon", colors: ["#131418", "#33353c", "#45bf6c"] },
+  // The theme chosen in Home Assistant, also one you installed yourself. Its preview shows the colors of that theme.
+  { id: "homeassistant", skin: "ha", en: "HA theme", nl: "HA-thema", colors: ["var(--primary-background-color,#fafafa)", "var(--card-background-color,#fff)", "var(--primary-color,#03a9f4)"] },
 ];
 export const themeModes: { id: string; icon: string; en: string; nl: string }[] = [
   { id: "auto", icon: "◐", en: "System", nl: "Systeem" }, { id: "light", icon: "☼", en: "Light", nl: "Licht" }, { id: "dark", icon: "☾", en: "Dark", nl: "Donker" },
@@ -41,6 +43,8 @@ export function menuPlace(value: unknown, overview?: unknown): Menu {
 /** The skin and the light or dark look of the page. Without a skin the page has the standard colors. */
 export function paletteLook(palette: string, mode: string, darkMode?: boolean): { skin: string; look: "light" | "dark" | "auto" } {
   const skin = palettes.find(item => item.id === palette)?.skin || "", dark = mode === "dark" || (mode === "auto" && !!darkMode);
+  // The theme of Home Assistant brings its own light or dark colors, so then light or dark follows Home Assistant.
+  if (skin === "ha") return { skin, look: darkMode ? "dark" : "light" };
   if (!skin) return { skin, look: dark ? "dark" : mode === "light" ? "light" : "auto" };
   // The light version of winter is a blue-grey sky with white text, so it needs the rules for a dark page.
   if (skin === "winter" && !dark) return { skin: "winter-light", look: "dark" };
