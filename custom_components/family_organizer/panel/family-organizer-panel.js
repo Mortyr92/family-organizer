@@ -254,34 +254,34 @@ var x = class extends HTMLElement {
 x.elementStyles = [], x.shadowRootOptions = { mode: "open" }, x[v("elementProperties")] = /* @__PURE__ */ new Map(), x[v("finalized")] = /* @__PURE__ */ new Map(), ee?.({ ReactiveElement: x }), (h.reactiveElementVersions ??= []).push("2.1.2");
 //#endregion
 //#region node_modules/lit-html/lit-html.js
-var ne = globalThis, re = (e) => e, ie = ne.trustedTypes, ae = ie ? ie.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, oe = "$lit$", S = `lit$${Math.random().toFixed(9).slice(2)}$`, se = "?" + S, ce = `<${se}>`, C = document, w = () => C.createComment(""), T = (e) => e === null || typeof e != "object" && typeof e != "function", le = Array.isArray, ue = (e) => le(e) || typeof e?.[Symbol.iterator] == "function", de = "[ 	\n\f\r]", E = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, fe = /-->/g, pe = />/g, D = RegExp(`>|${de}(?:([^\\s"'>=/]+)(${de}*=${de}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), me = /'/g, he = /"/g, ge = /^(?:script|style|textarea|title)$/i, O = ((e) => (t, ...n) => ({
+var ne = globalThis, re = (e) => e, ie = ne.trustedTypes, ae = ie ? ie.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, oe = "$lit$", S = `lit$${Math.random().toFixed(9).slice(2)}$`, se = "?" + S, ce = `<${se}>`, C = document, le = () => C.createComment(""), w = (e) => e === null || typeof e != "object" && typeof e != "function", ue = Array.isArray, de = (e) => ue(e) || typeof e?.[Symbol.iterator] == "function", fe = "[ 	\n\f\r]", T = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, pe = /-->/g, me = />/g, E = RegExp(`>|${fe}(?:([^\\s"'>=/]+)(${fe}*=${fe}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), he = /'/g, ge = /"/g, _e = /^(?:script|style|textarea|title)$/i, D = ((e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
 	values: n
-}))(1), k = Symbol.for("lit-noChange"), A = Symbol.for("lit-nothing"), _e = /* @__PURE__ */ new WeakMap(), j = C.createTreeWalker(C, 129);
-function ve(e, t) {
-	if (!le(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+}))(1), O = Symbol.for("lit-noChange"), k = Symbol.for("lit-nothing"), ve = /* @__PURE__ */ new WeakMap(), A = C.createTreeWalker(C, 129);
+function ye(e, t) {
+	if (!ue(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
 	return ae === void 0 ? t : ae.createHTML(t);
 }
-var ye = (e, t) => {
-	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = E;
+var be = (e, t) => {
+	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = T;
 	for (let t = 0; t < n; t++) {
 		let n = e[t], s, c, l = -1, u = 0;
-		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === E ? c[1] === "!--" ? o = fe : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = D) : (ge.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = D) : o = pe : o === D ? c[0] === ">" ? (o = i ?? E, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? D : c[3] === "\"" ? he : me) : o === he || o === me ? o = D : o === fe || o === pe ? o = E : (o = D, i = void 0);
-		let d = o === D && e[t + 1].startsWith("/>") ? " " : "";
-		a += o === E ? n + ce : l >= 0 ? (r.push(s), n.slice(0, l) + oe + n.slice(l) + S + d) : n + S + (l === -2 ? t : d);
+		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === T ? c[1] === "!--" ? o = pe : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = E) : (_e.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = E) : o = me : o === E ? c[0] === ">" ? (o = i ?? T, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? E : c[3] === "\"" ? ge : he) : o === ge || o === he ? o = E : o === pe || o === me ? o = T : (o = E, i = void 0);
+		let d = o === E && e[t + 1].startsWith("/>") ? " " : "";
+		a += o === T ? n + ce : l >= 0 ? (r.push(s), n.slice(0, l) + oe + n.slice(l) + S + d) : n + S + (l === -2 ? t : d);
 	}
-	return [ve(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
-}, be = class e {
+	return [ye(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+}, xe = class e {
 	constructor({ strings: t, _$litType$: n }, r) {
 		let i;
 		this.parts = [];
-		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = ye(t, n);
-		if (this.el = e.createElement(l, r), j.currentNode = this.el.content, n === 2 || n === 3) {
+		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = be(t, n);
+		if (this.el = e.createElement(l, r), A.currentNode = this.el.content, n === 2 || n === 3) {
 			let e = this.el.content.firstChild;
 			e.replaceWith(...e.childNodes);
 		}
-		for (; (i = j.nextNode()) !== null && c.length < s;) {
+		for (; (i = A.nextNode()) !== null && c.length < s;) {
 			if (i.nodeType === 1) {
 				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(oe)) {
 					let t = u[o++], n = i.getAttribute(e).split(S), r = /([.?@])?(.*)/.exec(t);
@@ -290,21 +290,21 @@ var ye = (e, t) => {
 						index: a,
 						name: r[2],
 						strings: n,
-						ctor: r[1] === "." ? Ce : r[1] === "?" ? we : r[1] === "@" ? Te : N
+						ctor: r[1] === "." ? we : r[1] === "?" ? Te : r[1] === "@" ? Ee : M
 					}), i.removeAttribute(e);
 				} else e.startsWith(S) && (c.push({
 					type: 6,
 					index: a
 				}), i.removeAttribute(e));
-				if (ge.test(i.tagName)) {
+				if (_e.test(i.tagName)) {
 					let e = i.textContent.split(S), t = e.length - 1;
 					if (t > 0) {
 						i.textContent = ie ? ie.emptyScript : "";
-						for (let n = 0; n < t; n++) i.append(e[n], w()), j.nextNode(), c.push({
+						for (let n = 0; n < t; n++) i.append(e[n], le()), A.nextNode(), c.push({
 							type: 2,
 							index: ++a
 						});
-						i.append(e[t], w());
+						i.append(e[t], le());
 					}
 				}
 			} else if (i.nodeType === 8) {
@@ -328,12 +328,12 @@ var ye = (e, t) => {
 		return n.innerHTML = e, n;
 	}
 };
-function M(e, t, n = e, r) {
-	if (t === k) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = T(t) ? void 0 : t._$litDirective$;
-	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = M(e, i._$AS(e, t.values), i, r)), t;
+function j(e, t, n = e, r) {
+	if (t === O) return t;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = w(t) ? void 0 : t._$litDirective$;
+	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = j(e, i._$AS(e, t.values), i, r)), t;
 }
-var xe = class {
+var Se = class {
 	constructor(e, t) {
 		this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
 	}
@@ -345,27 +345,27 @@ var xe = class {
 	}
 	u(e) {
 		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? C).importNode(t, !0);
-		j.currentNode = r;
-		let i = j.nextNode(), a = 0, o = 0, s = n[0];
+		A.currentNode = r;
+		let i = A.nextNode(), a = 0, o = 0, s = n[0];
 		for (; s !== void 0;) {
 			if (a === s.index) {
 				let t;
-				s.type === 2 ? t = new Se(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new Ee(i, this, e)), this._$AV.push(t), s = n[++o];
+				s.type === 2 ? t = new Ce(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new De(i, this, e)), this._$AV.push(t), s = n[++o];
 			}
-			a !== s?.index && (i = j.nextNode(), a++);
+			a !== s?.index && (i = A.nextNode(), a++);
 		}
-		return j.currentNode = C, r;
+		return A.currentNode = C, r;
 	}
 	p(e) {
 		let t = 0;
 		for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
 	}
-}, Se = class e {
+}, Ce = class e {
 	get _$AU() {
 		return this._$AM?._$AU ?? this._$Cv;
 	}
 	constructor(e, t, n, r) {
-		this.type = 2, this._$AH = A, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
+		this.type = 2, this._$AH = k, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
 	}
 	get parentNode() {
 		let e = this._$AA.parentNode, t = this._$AM;
@@ -378,7 +378,7 @@ var xe = class {
 		return this._$AB;
 	}
 	_$AI(e, t = this) {
-		e = M(this, e, t), T(e) ? e === A || e == null || e === "" ? (this._$AH !== A && this._$AR(), this._$AH = A) : e !== this._$AH && e !== k && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? ue(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+		e = j(this, e, t), w(e) ? e === k || e == null || e === "" ? (this._$AH !== k && this._$AR(), this._$AH = k) : e !== this._$AH && e !== O && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? de(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 	}
 	O(e) {
 		return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -387,24 +387,24 @@ var xe = class {
 		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 	}
 	_(e) {
-		this._$AH !== A && T(this._$AH) ? this._$AA.nextSibling.data = e : this.T(C.createTextNode(e)), this._$AH = e;
+		this._$AH !== k && w(this._$AH) ? this._$AA.nextSibling.data = e : this.T(C.createTextNode(e)), this._$AH = e;
 	}
 	$(e) {
-		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = be.createElement(ve(n.h, n.h[0]), this.options)), n);
+		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = xe.createElement(ye(n.h, n.h[0]), this.options)), n);
 		if (this._$AH?._$AD === r) this._$AH.p(t);
 		else {
-			let e = new xe(r, this), n = e.u(this.options);
+			let e = new Se(r, this), n = e.u(this.options);
 			e.p(t), this.T(n), this._$AH = e;
 		}
 	}
 	_$AC(e) {
-		let t = _e.get(e.strings);
-		return t === void 0 && _e.set(e.strings, t = new be(e)), t;
+		let t = ve.get(e.strings);
+		return t === void 0 && ve.set(e.strings, t = new xe(e)), t;
 	}
 	k(t) {
-		le(this._$AH) || (this._$AH = [], this._$AR());
+		ue(this._$AH) || (this._$AH = [], this._$AR());
 		let n = this._$AH, r, i = 0;
-		for (let a of t) i === n.length ? n.push(r = new e(this.O(w()), this.O(w()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(le()), this.O(le()), this, this.options)) : r = n[i], r._$AI(a), i++;
 		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 	}
 	_$AR(e = this._$AA.nextSibling, t) {
@@ -416,7 +416,7 @@ var xe = class {
 	setConnected(e) {
 		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
 	}
-}, N = class {
+}, M = class {
 	get tagName() {
 		return this.element.tagName;
 	}
@@ -424,47 +424,47 @@ var xe = class {
 		return this._$AM._$AU;
 	}
 	constructor(e, t, n, r, i) {
-		this.type = 1, this._$AH = A, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = A;
+		this.type = 1, this._$AH = k, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = k;
 	}
 	_$AI(e, t = this, n, r) {
 		let i = this.strings, a = !1;
-		if (i === void 0) e = M(this, e, t, 0), a = !T(e) || e !== this._$AH && e !== k, a && (this._$AH = e);
+		if (i === void 0) e = j(this, e, t, 0), a = !w(e) || e !== this._$AH && e !== O, a && (this._$AH = e);
 		else {
 			let r = e, o, s;
-			for (e = i[0], o = 0; o < i.length - 1; o++) s = M(this, r[n + o], t, o), s === k && (s = this._$AH[o]), a ||= !T(s) || s !== this._$AH[o], s === A ? e = A : e !== A && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) s = j(this, r[n + o], t, o), s === O && (s = this._$AH[o]), a ||= !w(s) || s !== this._$AH[o], s === k ? e = k : e !== k && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 		}
 		a && !r && this.j(e);
 	}
 	j(e) {
-		e === A ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+		e === k ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 	}
-}, Ce = class extends N {
+}, we = class extends M {
 	constructor() {
 		super(...arguments), this.type = 3;
 	}
 	j(e) {
-		this.element[this.name] = e === A ? void 0 : e;
+		this.element[this.name] = e === k ? void 0 : e;
 	}
-}, we = class extends N {
+}, Te = class extends M {
 	constructor() {
 		super(...arguments), this.type = 4;
 	}
 	j(e) {
-		this.element.toggleAttribute(this.name, !!e && e !== A);
+		this.element.toggleAttribute(this.name, !!e && e !== k);
 	}
-}, Te = class extends N {
+}, Ee = class extends M {
 	constructor(e, t, n, r, i) {
 		super(e, t, n, r, i), this.type = 5;
 	}
 	_$AI(e, t = this) {
-		if ((e = M(this, e, t, 0) ?? A) === k) return;
-		let n = this._$AH, r = e === A && n !== A || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== A && (n === A || r);
+		if ((e = j(this, e, t, 0) ?? k) === O) return;
+		let n = this._$AH, r = e === k && n !== k || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== k && (n === k || r);
 		r && this.element.removeEventListener(this.name, this, n), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
 	}
 	handleEvent(e) {
 		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
 	}
-}, Ee = class {
+}, De = class {
 	constructor(e, t, n) {
 		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
 	}
@@ -472,33 +472,33 @@ var xe = class {
 		return this._$AM._$AU;
 	}
 	_$AI(e) {
-		M(this, e);
+		j(this, e);
 	}
-}, De = {
+}, Oe = {
 	M: oe,
 	P: S,
 	A: se,
 	C: 1,
-	L: ye,
-	R: xe,
-	D: ue,
-	V: M,
-	I: Se,
-	H: N,
-	N: we,
-	U: Te,
-	B: Ce,
-	F: Ee
-}, Oe = ne.litHtmlPolyfillSupport;
-Oe?.(be, Se), (ne.litHtmlVersions ??= []).push("3.3.3");
-var ke = (e, t, n) => {
+	L: be,
+	R: Se,
+	D: de,
+	V: j,
+	I: Ce,
+	H: M,
+	N: Te,
+	U: Ee,
+	B: we,
+	F: De
+}, ke = ne.litHtmlPolyfillSupport;
+ke?.(xe, Ce), (ne.litHtmlVersions ??= []).push("3.3.3");
+var Ae = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
-		r._$litPart$ = i = new Se(t.insertBefore(w(), e), e, void 0, n ?? {});
+		r._$litPart$ = i = new Ce(t.insertBefore(le(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
-}, Ae = globalThis, P = class extends x {
+}, je = globalThis, N = class extends x {
 	constructor() {
 		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 	}
@@ -508,7 +508,7 @@ var ke = (e, t, n) => {
 	}
 	update(e) {
 		let t = this.render();
-		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = ke(t, this.renderRoot, this.renderOptions);
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Ae(t, this.renderRoot, this.renderOptions);
 	}
 	connectedCallback() {
 		super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -517,21 +517,21 @@ var ke = (e, t, n) => {
 		super.disconnectedCallback(), this._$Do?.setConnected(!1);
 	}
 	render() {
-		return k;
+		return O;
 	}
 };
-P._$litElement$ = !0, P.finalized = !0, Ae.litElementHydrateSupport?.({ LitElement: P });
-var je = Ae.litElementPolyfillSupport;
-je?.({ LitElement: P }), (Ae.litElementVersions ??= []).push("4.2.2");
+N._$litElement$ = !0, N.finalized = !0, je.litElementHydrateSupport?.({ LitElement: N });
+var Me = je.litElementPolyfillSupport;
+Me?.({ LitElement: N }), (je.litElementVersions ??= []).push("4.2.2");
 //#endregion
 //#region node_modules/@lit/reactive-element/decorators/property.js
-var Me = {
+var Ne = {
 	attribute: !0,
 	type: String,
 	converter: y,
 	reflect: !1,
 	hasChanged: b
-}, Ne = (e = Me, t, n) => {
+}, Pe = (e = Ne, t, n) => {
 	let { kind: r, metadata: i } = n, a = globalThis.litPropertyMetadata.get(i);
 	if (a === void 0 && globalThis.litPropertyMetadata.set(i, a = /* @__PURE__ */ new Map()), r === "setter" && ((e = Object.create(e)).wrapped = !0), a.set(n.name, e), r === "accessor") {
 		let { name: r } = n;
@@ -554,16 +554,16 @@ var Me = {
 	}
 	throw Error("Unsupported decorator location: " + r);
 };
-function Pe(e) {
-	return (t, n) => typeof n == "object" ? Ne(e, t, n) : ((e, t, n) => {
+function Fe(e) {
+	return (t, n) => typeof n == "object" ? Pe(e, t, n) : ((e, t, n) => {
 		let r = t.hasOwnProperty(n);
 		return t.constructor.createProperty(n, e), r ? Object.getOwnPropertyDescriptor(t, n) : void 0;
 	})(e, t, n);
 }
 //#endregion
 //#region node_modules/@lit/reactive-element/decorators/state.js
-function F(e) {
-	return Pe({
+function P(e) {
+	return Fe({
 		...e,
 		state: !0,
 		attribute: !1
@@ -571,17 +571,17 @@ function F(e) {
 }
 //#endregion
 //#region node_modules/lit-html/directive.js
-var I = {
+var F = {
 	ATTRIBUTE: 1,
 	CHILD: 2,
 	PROPERTY: 3,
 	BOOLEAN_ATTRIBUTE: 4,
 	EVENT: 5,
 	ELEMENT: 6
-}, Fe = (e) => (...t) => ({
+}, Ie = (e) => (...t) => ({
 	_$litDirective$: e,
 	values: t
-}), Ie = class {
+}), Le = class {
 	constructor(e) {}
 	get _$AU() {
 		return this._$AM._$AU;
@@ -595,54 +595,54 @@ var I = {
 	update(e, t) {
 		return this.render(...t);
 	}
-}, { I: Le } = De, Re = (e) => e.strings === void 0, ze = {}, Be = (e, t = ze) => e._$AH = t, Ve = Fe(class extends Ie {
+}, { I: Re } = Oe, ze = (e) => e.strings === void 0, Be = {}, Ve = (e, t = Be) => e._$AH = t, He = Ie(class extends Le {
 	constructor() {
-		super(...arguments), this.key = A;
+		super(...arguments), this.key = k;
 	}
 	render(e, t) {
 		return this.key = e, t;
 	}
 	update(e, [t, n]) {
-		return t !== this.key && (Be(e), this.key = t), n;
+		return t !== this.key && (Ve(e), this.key = t), n;
 	}
-}), He = Fe(class extends Ie {
+}), Ue = Ie(class extends Le {
 	constructor(e) {
-		if (super(e), e.type !== I.PROPERTY && e.type !== I.ATTRIBUTE && e.type !== I.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
-		if (!Re(e)) throw Error("`live` bindings can only contain a single expression");
+		if (super(e), e.type !== F.PROPERTY && e.type !== F.ATTRIBUTE && e.type !== F.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
+		if (!ze(e)) throw Error("`live` bindings can only contain a single expression");
 	}
 	render(e) {
 		return e;
 	}
 	update(e, [t]) {
-		if (t === k || t === A) return t;
+		if (t === O || t === k) return t;
 		let n = e.element, r = e.name;
-		if (e.type === I.PROPERTY) {
-			if (t === n[r]) return k;
-		} else if (e.type === I.BOOLEAN_ATTRIBUTE) {
-			if (!!t === n.hasAttribute(r)) return k;
-		} else if (e.type === I.ATTRIBUTE && n.getAttribute(r) === t + "") return k;
-		return Be(e), t;
+		if (e.type === F.PROPERTY) {
+			if (t === n[r]) return O;
+		} else if (e.type === F.BOOLEAN_ATTRIBUTE) {
+			if (!!t === n.hasAttribute(r)) return O;
+		} else if (e.type === F.ATTRIBUTE && n.getAttribute(r) === t + "") return O;
+		return Ve(e), t;
 	}
-}), L = (e) => `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`, R = (e) => /* @__PURE__ */ new Date(`${e}T12:00:00`);
-function z(e, t) {
-	let n = R(e);
-	return n.setDate(n.getDate() + t), L(n);
+}), I = (e) => `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`, L = (e) => /* @__PURE__ */ new Date(`${e}T12:00:00`);
+function R(e, t) {
+	let n = L(e);
+	return n.setDate(n.getDate() + t), I(n);
 }
-function Ue(e, t, n) {
-	if (t !== "month") return z(e, n * (t === "week" ? 7 : t === "list" ? 14 : 1));
-	let r = R(e), i = r.getDate();
+function We(e, t, n) {
+	if (t !== "month") return R(e, n * (t === "week" ? 7 : t === "list" ? 14 : 1));
+	let r = L(e), i = r.getDate();
 	r.setDate(1), r.setMonth(r.getMonth() + n);
 	let a = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
-	return r.setDate(Math.min(i, a)), L(r);
+	return r.setDate(Math.min(i, a)), I(r);
 }
-function We(e) {
+function Ge(e) {
 	try {
 		return new Intl.DateTimeFormat(e || navigator.language).resolvedOptions().locale;
 	} catch {
 		return "en";
 	}
 }
-function Ge(e, t = "en") {
+function Ke(e, t = "en") {
 	if (e === "sunday") return 0;
 	if (e === "monday") return 1;
 	try {
@@ -652,16 +652,16 @@ function Ge(e, t = "en") {
 		return 1;
 	}
 }
-function Ke(e, t = 1) {
-	return z(e, -((R(e).getDay() - t + 7) % 7));
+function qe(e, t = 1) {
+	return R(e, -((L(e).getDay() - t + 7) % 7));
 }
-function qe(e, t, n = 1) {
+function Je(e, t, n = 1) {
 	if (t === "day") return [e];
-	if (t === "list") return Array.from({ length: 14 }, (t, n) => z(e, n));
-	let r = Ke(t === "month" ? `${e.slice(0, 7)}-01` : e, n);
-	return Array.from({ length: t === "month" ? 42 : 7 }, (e, t) => z(r, t));
+	if (t === "list") return Array.from({ length: 14 }, (t, n) => R(e, n));
+	let r = qe(t === "month" ? `${e.slice(0, 7)}-01` : e, n);
+	return Array.from({ length: t === "month" ? 42 : 7 }, (e, t) => R(r, t));
 }
-function B(e) {
+function z(e) {
 	if (!Number.isFinite(e)) return "—";
 	let t = Math.floor(e), n = e - t, r = [
 		[.25, "¼"],
@@ -672,7 +672,7 @@ function B(e) {
 	].find(([e]) => Math.abs(n - e) < .008);
 	return r ? `${t || ""}${r[1]}` : String(Math.round(e * 1e3) / 1e3);
 }
-function Je(e, t) {
+function Ye(e, t) {
 	return e === "parent_admin" || e === "parent" || e === "child" && [
 		"manage_calendar_own",
 		"manage_groceries",
@@ -683,7 +683,7 @@ function Je(e, t) {
 		"manage_journal"
 	].includes(t);
 }
-function Ye(e) {
+function Xe(e) {
 	return Object.fromEntries([
 		"title",
 		"start",
@@ -707,7 +707,7 @@ function Ye(e) {
 		"prep_minutes"
 	].filter((t) => e[t] !== void 0).map((t) => [t, e[t]]));
 }
-function Xe(e) {
+function Ze(e) {
 	return {
 		...Object.fromEntries([
 			"all_day",
@@ -730,23 +730,23 @@ function Xe(e) {
 		end: e.occurrence_end || e.end
 	};
 }
-function Ze(e, t, n, r = !1) {
+function Qe(e, t, n, r = !1) {
 	let i = r && n ? n : t;
 	return e.find((e) => e.id === i)?.id || e.find((e) => e.id === n)?.id || e[0]?.id || "default";
 }
-function Qe(e, t) {
+function $e(e, t) {
 	let n = String(e || "").match(/^(?:(\d{4})-)?(\d{2})-(\d{2})$/);
 	if (!n) return;
 	let [, r, i, a] = n, o = `${t.slice(0, 4)}-${i}-${a}`;
 	o < t && (o = `${Number(t.slice(0, 4)) + 1}-${i}-${a}`);
-	let s = Math.round((R(o).getTime() - R(t).getTime()) / 864e5);
+	let s = Math.round((L(o).getTime() - L(t).getTime()) / 864e5);
 	return {
 		date: o,
 		days: s,
 		age: r ? Number(o.slice(0, 4)) - Number(r) : void 0
 	};
 }
-function $e(e) {
+function et(e) {
 	let t = e.match(/^#fo\/(today|calendar|lists|chores|recipes|treasury|contacts|settings|groceries|todos|birthdays)(?:\/(.+))?$/);
 	if (!t) return;
 	let n = ["groceries", "todos"].includes(t[1]) ? "lists" : t[1] === "birthdays" ? "contacts" : t[1];
@@ -764,11 +764,11 @@ function $e(e) {
 		};
 	}
 }
-var et = "book";
-function tt(e, t = 10) {
+var tt = "book";
+function nt(e, t = 10) {
 	return t > 0 ? e.slice(-t).reverse() : [];
 }
-function nt(e, t) {
+function rt(e, t) {
 	let n = new Set(t.map((e) => e.id)), r = [], i = /* @__PURE__ */ new Set(), a = (e, n) => {
 		if (i.has(e.id)) return;
 		i.add(e.id);
@@ -789,41 +789,41 @@ function nt(e, t) {
 		recipes: c
 	}), s;
 }
-function rt(e, t, n) {
-	let r = (e.completed || []).map((e) => e.length > 10 ? L(new Date(e)) : e).filter((e) => e <= t).sort().at(-1);
+function it(e, t, n) {
+	let r = (e.completed || []).map((e) => e.length > 10 ? I(new Date(e)) : e).filter((e) => e <= t).sort().at(-1);
 	return !r || t === r || t >= n(r);
 }
-function it(e, t, n = !1) {
+function at(e, t, n = !1) {
 	let r = String(e.created || e.due_date || t).slice(0, 10);
 	if (t < r) return !1;
-	let i = R(t);
+	let i = L(t);
 	if (!e.schedule || e.schedule === "once") return t === (e.due_date || r);
 	if (n) return !1;
 	if (e.schedule === "daily") return !0;
 	if (e.schedule === "weekly") {
 		let n = (e.weekdays || []).map(Number);
-		return n.length ? n.includes((i.getDay() + 6) % 7) : rt(e, t, (e) => z(e, 7));
+		return n.length ? n.includes((i.getDay() + 6) % 7) : it(e, t, (e) => R(e, 7));
 	}
 	if (String(e.schedule).startsWith("weekly:")) return String(e.schedule).split(":")[1].split(",").includes(i.toLocaleDateString("en", { weekday: "long" }).toLowerCase());
-	if (e.schedule === "monthly") return e.month_day ? i.getDate() === Number(e.month_day) : rt(e, t, (e) => Ue(e, "month", 1));
+	if (e.schedule === "monthly") return e.month_day ? i.getDate() === Number(e.month_day) : it(e, t, (e) => We(e, "month", 1));
 	let a = Math.max(1, Number(e.interval_days || String(e.schedule).split(":")[1]) || 1);
-	return Math.round((Date.UTC(i.getFullYear(), i.getMonth(), i.getDate()) - Date.UTC(R(r).getFullYear(), R(r).getMonth(), R(r).getDate())) / 864e5) % a === 0;
+	return Math.round((Date.UTC(i.getFullYear(), i.getMonth(), i.getDate()) - Date.UTC(L(r).getFullYear(), L(r).getMonth(), L(r).getDate())) / 864e5) % a === 0;
 }
-function V(e) {
+function ot(e) {
 	return e.assignee_ids || (e.assignee_id ? [e.assignee_id] : []);
 }
-function H(e) {
-	let t = V(e);
+function B(e) {
+	let t = ot(e);
 	return e.is_free || !t.length ? "" : e.rotate ? t[(Number(e.rotation_index) || 0) % t.length] : t.length === 1 ? t[0] : "";
 }
-function at(e, t) {
-	return e.is_free ? !1 : e.rotate ? H(e) === t : V(e).includes(t);
+function st(e, t) {
+	return e.is_free ? !1 : e.rotate ? B(e) === t : ot(e).includes(t);
 }
-function ot(e, t, n) {
-	let r = n.filter((n) => n.chore_id === e.id && !n.adjustment && L(new Date(n.completed_at)) === t);
+function ct(e, t, n) {
+	let r = n.filter((n) => n.chore_id === e.id && !n.adjustment && I(new Date(n.completed_at)) === t);
 	return e.continuous ? r.find((e) => Date.now() - new Date(e.completed_at).getTime() < 2e4) : r[0];
 }
-var st = {
+var lt = {
 	morning: {
 		start: "07:00",
 		end: "11:59"
@@ -837,9 +837,9 @@ var st = {
 		end: "23:59"
 	}
 };
-function ct(e, t, n = /* @__PURE__ */ new Date(), r = st, i = !1) {
+function ut(e, t, n = /* @__PURE__ */ new Date(), r = lt, i = !1) {
 	if (i) return "done";
-	let a = L(n), o = n.toTimeString().slice(0, 5), s = !!e.is_free;
+	let a = I(n), o = n.toTimeString().slice(0, 5), s = !!e.is_free;
 	if (s && e.expires_at && a > String(e.expires_at).slice(0, 10)) return "expired";
 	let c = r[e.daypart || "custom"], l = c?.start || void 0, u = c?.end || void 0, d = e.due_time || u;
 	if (t > a || t === a && l && o < l) return "upcoming";
@@ -852,7 +852,7 @@ function ct(e, t, n = /* @__PURE__ */ new Date(), r = st, i = !1) {
 	}
 	return "active";
 }
-var lt = [
+var dt = [
 	"SU",
 	"MO",
 	"TU",
@@ -861,7 +861,7 @@ var lt = [
 	"FR",
 	"SA"
 ];
-function ut(e) {
+function ft(e) {
 	if (!e) return !1;
 	let t = e.replace(/^RRULE:/, "").split(";").filter(Boolean);
 	if (t.some((e) => !/^[A-Z]+=[^=]+$/.test(e))) return !0;
@@ -880,31 +880,31 @@ function ut(e) {
 		"WEEKLY",
 		"MONTHLY",
 		"YEARLY"
-	].includes(n.FREQ) || ["INTERVAL", "COUNT"].some((e) => n[e] && !/^[1-9]\d*$/.test(n[e])) || n.UNTIL && !/^\d{8}(T\d{6}Z?)?$/.test(n.UNTIL) || n.WKST && !lt.includes(n.WKST) || n.BYMONTH && n.BYMONTH.split(",").some((e) => !/^\d+$/.test(e) || Number(e) < 1 || Number(e) > 12) || n.BYMONTHDAY && n.BYMONTHDAY.split(",").some((e) => !/^-?\d+$/.test(e) || Number(e) === 0 || Math.abs(Number(e)) > 31) || n.BYDAY && n.BYDAY.split(",").some((e) => !/^(-?[1-5])?(SU|MO|TU|WE|TH|FR|SA)$/.test(e) || /\d/.test(e) && !["MONTHLY", "YEARLY"].includes(n.FREQ)) ? !0 : n.FREQ === "YEARLY" && !!(n.BYDAY || n.BYMONTHDAY) && !n.BYMONTH;
+	].includes(n.FREQ) || ["INTERVAL", "COUNT"].some((e) => n[e] && !/^[1-9]\d*$/.test(n[e])) || n.UNTIL && !/^\d{8}(T\d{6}Z?)?$/.test(n.UNTIL) || n.WKST && !dt.includes(n.WKST) || n.BYMONTH && n.BYMONTH.split(",").some((e) => !/^\d+$/.test(e) || Number(e) < 1 || Number(e) > 12) || n.BYMONTHDAY && n.BYMONTHDAY.split(",").some((e) => !/^-?\d+$/.test(e) || Number(e) === 0 || Math.abs(Number(e)) > 31) || n.BYDAY && n.BYDAY.split(",").some((e) => !/^(-?[1-5])?(SU|MO|TU|WE|TH|FR|SA)$/.test(e) || /\d/.test(e) && !["MONTHLY", "YEARLY"].includes(n.FREQ)) ? !0 : n.FREQ === "YEARLY" && !!(n.BYDAY || n.BYMONTHDAY) && !n.BYMONTH;
 }
-function dt(e, t = 15) {
+function pt(e, t = 15) {
 	let n = e.reminder_minutes, r = n == null || n === "" ? e.all_day ? -1 : t : Number(n);
 	return r >= 0 ? r : void 0;
 }
-function ft(e, t = st) {
+function mt(e, t = lt) {
 	if (e.alarm_time) return String(e.alarm_time);
 	let n = e.due_time || t[e.daypart]?.end;
 	if (!e.alarm_enabled || !n) return "09:00";
 	let [r, i] = String(n).split(":").map(Number), a = Math.max(0, r * 60 + i - Math.max(1, Number(e.alarm_minutes) || 30));
 	return `${String(Math.floor(a / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}`;
 }
-function U(e, t, n) {
-	let r = /* @__PURE__ */ new Date(`${t}T00:00:00`), i = /* @__PURE__ */ new Date(`${z(n, 1)}T00:00:00`), a = [];
+function V(e, t, n) {
+	let r = /* @__PURE__ */ new Date(`${t}T00:00:00`), i = /* @__PURE__ */ new Date(`${R(n, 1)}T00:00:00`), a = [];
 	for (let t of e) {
 		let e = new Date(t.start?.length === 10 ? `${t.start}T00:00:00` : t.start), n = new Date(t.end?.length === 10 ? `${t.end}T00:00:00` : t.end || t.start);
 		if (!Number.isFinite(e.getTime())) continue;
-		let o = Math.max(0, n.getTime() - e.getTime()) || (t.all_day ? 864e5 : 0), s = Object.fromEntries(String(t.recurrence || "").replace(/^RRULE:/, "").split(";").filter(Boolean).map((e) => e.split("="))), c = !ut(t.recurrence), l = (s) => {
+		let o = Math.max(0, n.getTime() - e.getTime()) || (t.all_day ? 864e5 : 0), s = Object.fromEntries(String(t.recurrence || "").replace(/^RRULE:/, "").split(";").filter(Boolean).map((e) => e.split("="))), c = !ft(t.recurrence), l = (s) => {
 			let l = new Date(s.getTime() + o);
 			if (t.all_day) {
 				let t = Math.max(1, Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(e.getFullYear(), e.getMonth(), e.getDate())) / 864e5));
 				l.setTime(s.getTime()), l.setDate(l.getDate() + t);
 			}
-			s < i && (l > r || s >= r) && ((t.exdates || []).some((e) => e === L(s) || new Date(e).getTime() === s.getTime()) || a.push({
+			s < i && (l > r || s >= r) && ((t.exdates || []).some((e) => e === I(s) || new Date(e).getTime() === s.getTime()) || a.push({
 				...t,
 				occurrence_start: s.toISOString(),
 				occurrence_end: l.toISOString(),
@@ -917,12 +917,12 @@ function U(e, t, n) {
 		}
 		let u = Math.max(1, Number(s.INTERVAL) || 1), d = Number(s.COUNT) || Infinity, f = s.UNTIL ? new Date(s.UNTIL.replace(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/, (e, t, n, r, i, a, o, s) => `${t}-${n}-${r}T${i || "23"}:${a || "59"}:${o || "59"}${s || ""}`)) : i, p = s.BYDAY?.split(",") || [], m = s.BYMONTH?.split(",").map(Number), h = s.BYMONTHDAY?.split(",").map(Number), g = 0, _ = new Date(e);
 		for (let t = 0; t < 5e4 && _ < i && _ <= f && g < d; t++, _.setDate(_.getDate() + 1)) {
-			let t = L(_), n = L(e), r = Math.round((Date.UTC(_.getFullYear(), _.getMonth(), _.getDate()) - Date.UTC(e.getFullYear(), e.getMonth(), e.getDate())) / 864e5), i = (_.getFullYear() - e.getFullYear()) * 12 + _.getMonth() - e.getMonth(), a = s.WKST ? Math.max(0, lt.indexOf(s.WKST)) : 1, o = Math.round((R(Ke(t, a)).getTime() - R(Ke(n, a)).getTime()) / 6048e5), c = s.FREQ === "DAILY" ? r % u === 0 : s.FREQ === "WEEKLY" ? o % u === 0 : s.FREQ === "MONTHLY" ? i % u === 0 : (_.getFullYear() - e.getFullYear()) % u === 0;
+			let t = I(_), n = I(e), r = Math.round((Date.UTC(_.getFullYear(), _.getMonth(), _.getDate()) - Date.UTC(e.getFullYear(), e.getMonth(), e.getDate())) / 864e5), i = (_.getFullYear() - e.getFullYear()) * 12 + _.getMonth() - e.getMonth(), a = s.WKST ? Math.max(0, dt.indexOf(s.WKST)) : 1, o = Math.round((L(qe(t, a)).getTime() - L(qe(n, a)).getTime()) / 6048e5), c = s.FREQ === "DAILY" ? r % u === 0 : s.FREQ === "WEEKLY" ? o % u === 0 : s.FREQ === "MONTHLY" ? i % u === 0 : (_.getFullYear() - e.getFullYear()) % u === 0;
 			m ? c &&= m.includes(_.getMonth() + 1) : s.FREQ === "YEARLY" && (c &&= _.getMonth() === e.getMonth());
 			let d = new Date(_.getFullYear(), _.getMonth() + 1, 0).getDate();
 			h && (c &&= h.some((e) => _.getDate() === (e > 0 ? e : d + e + 1))), p.length ? c &&= p.some((e) => {
 				let t = e.match(/^(-?\d+)?([A-Z]{2})$/);
-				if (!t || lt[_.getDay()] !== t[2]) return !1;
+				if (!t || dt[_.getDay()] !== t[2]) return !1;
 				if (!t[1]) return !0;
 				let n = Number(t[1]);
 				return n > 0 ? Math.ceil(_.getDate() / 7) === n : -Math.ceil((d - _.getDate() + 1) / 7) === n;
@@ -931,7 +931,7 @@ function U(e, t, n) {
 	}
 	return a.sort((e, t) => e.occurrence_start.localeCompare(t.occurrence_start));
 }
-function pt(e, t) {
+function ht(e, t) {
 	return e?.length ? e.map((e) => ({
 		id: e.id,
 		label: e.name,
@@ -976,14 +976,14 @@ function pt(e, t) {
 		}
 	];
 }
-function W(e, t) {
-	let n = (/* @__PURE__ */ new Date(`${t}T00:00:00`)).getTime(), r = (/* @__PURE__ */ new Date(`${z(t, 1)}T00:00:00`)).getTime();
+function H(e, t) {
+	let n = (/* @__PURE__ */ new Date(`${t}T00:00:00`)).getTime(), r = (/* @__PURE__ */ new Date(`${R(t, 1)}T00:00:00`)).getTime();
 	return e.filter((e) => {
 		let t = new Date(e.occurrence_start || e.start).getTime(), i = new Date(e.occurrence_end || e.end || e.start).getTime();
 		return t < r && (i > n || t >= n && t === i);
 	});
 }
-function mt(e) {
+function gt(e) {
 	let t = [...e].sort((e, t) => e.occurrence_start.localeCompare(t.occurrence_start)), n = [], r = [], i = [], a = 0, o = () => {
 		r.forEach((e) => e.columns = i.length), n.push(...r), r = [], i = [], a = 0;
 	};
@@ -999,15 +999,13 @@ function mt(e) {
 	}
 	return o(), n;
 }
-//#endregion
-//#region src/family-bar.ts
-var ht = {
+var _t = (e, t, n) => e === "true" || e !== "false" && !!n && Array.isArray(t) && t.includes(n), vt = {
 	info: "var(--blue,#60a5fa)",
 	run: "var(--orange,#f0a15e)",
 	done: "var(--green,#4ade80)",
 	warn: "#e0932f",
 	bad: "#e5484d"
-}, gt = class extends P {
+}, yt = class extends N {
 	constructor(...e) {
 		super(...e), this.news = [], this.chips = [], this.language = "en", this.twelve = !1, this.newsTitle = "", this.now = /* @__PURE__ */ new Date(), this.timer = 0, this.away = (e) => {
 			this.open && !e.composedPath().includes(this) && (this.open = void 0);
@@ -1063,17 +1061,17 @@ var ht = {
 			minute: "2-digit",
 			...this.twelve ? { hour12: !0 } : { hourCycle: "h23" }
 		}), r = this.news.slice(0, 3), i = this.news.length - r.length;
-		return O`<header class="bar">
+		return D`<header class="bar">
       <div class="when"><div class="hello">${t}</div><div class="clock"><time datetime=${this.now.toISOString()}>${n}</time><span>${this.now.toLocaleDateString(this.language, {
 			weekday: "long",
 			day: "numeric",
 			month: "long"
 		})}</span></div></div>
-      <div class="news" role="list" aria-label=${this.newsTitle}>${r.map((e) => O`<button role="listitem" class="item" style=${`--tone:${ht[e.tone]}`} ?disabled=${!e.path && !e.entity} @click=${() => this.pick(e)}><span class="dot"><ha-icon icon=${e.icon}></ha-icon></span><span class="words"><b>${e.text}</b>${e.detail ? O`<small>${e.detail}</small>` : A}</span></button>`)}${i > 0 ? O`<span class="more">+${i}</span>` : A}</div>
-      <div class="chips">${this.chips.map((e) => O`<div class="holder"><button class=${`chip ${e.tone}`} style=${`--tone:${ht[e.tone]}`} aria-expanded=${e.list?.length ? this.open === e.key : A} ?disabled=${!e.entity && !e.list?.length} @click=${() => this.pick(e)}><span class="dot"><ha-icon icon=${e.icon}></ha-icon></span><span class="words"><b>${e.text}</b>${e.detail ? O`<small>${e.detail}</small>` : A}</span></button>
-        ${this.open === e.key && e.list?.length ? O`<div class="list" role="menu">${e.list.map((e) => O`<button role="menuitem" @click=${() => {
+      <div class="news" role="list" aria-label=${this.newsTitle}>${r.map((e) => D`<button role="listitem" class="item" style=${`--tone:${vt[e.tone]}`} ?disabled=${!e.path && !e.entity} @click=${() => this.pick(e)}><span class="dot"><ha-icon icon=${e.icon}></ha-icon></span><span class="words"><b>${e.text}</b>${e.detail ? D`<small>${e.detail}</small>` : k}</span></button>`)}${i > 0 ? D`<span class="more">+${i}</span>` : k}</div>
+      <div class="chips">${this.chips.map((e) => D`<div class="holder"><button class=${`chip ${e.tone}`} style=${`--tone:${vt[e.tone]}`} aria-expanded=${e.list?.length ? this.open === e.key : k} ?disabled=${!e.entity && !e.list?.length} @click=${() => this.pick(e)}><span class="dot"><ha-icon icon=${e.icon}></ha-icon></span><span class="words"><b>${e.text}</b>${e.detail ? D`<small>${e.detail}</small>` : k}</span></button>
+        ${this.open === e.key && e.list?.length ? D`<div class="list" role="menu">${e.list.map((e) => D`<button role="menuitem" @click=${() => {
 			this.open = void 0, this.more(e.entity);
-		}}><span>${e.name}</span>${e.value ? O`<small>${e.value}</small>` : A}</button>`)}</div>` : A}</div>`)}</div>
+		}}><span>${e.name}</span>${e.value ? D`<small>${e.value}</small>` : k}</button>`)}</div>` : k}</div>`)}</div>
     </header>`;
 	}
 	static {
@@ -1099,12 +1097,12 @@ var ht = {
   `;
 	}
 };
-function _t(e) {
-	customElements.get(e) || customElements.define(e, class extends gt {});
+function bt(e) {
+	customElements.get(e) || customElements.define(e, class extends yt {});
 }
 //#endregion
 //#region src/family-news.ts
-var G = ["unavailable", "unknown"], K = (e, t) => t ? String(e[t]?.attributes.friendly_name || t) : "", vt = Object.fromEntries(Object.entries({
+var xt = ["unavailable", "unknown"], U = (e, t) => t ? String(e[t]?.attributes.friendly_name || t) : "", St = Object.fromEntries(Object.entries({
 	error: "error failure fault alarm exception power_fail power_failure aborting program_interrupted blocked service actionrequired action_required",
 	pause: "pause paused user_paused paused_program delay_paused smart_grid_pause rinse_hold hold stopping",
 	wait: "delayedstart delayed_start delay_wait reserved reservation programmed waiting_to_start waiting_for_start delay_countdown smart_delay delay_wash scheduled_start appointing delay waiting scheduled",
@@ -1112,26 +1110,26 @@ var G = ["unavailable", "unknown"], K = (e, t) => t ? String(e[t]?.attributes.fr
 	off: "off power_off inactive not_running not_connected powered_off",
 	idle: "idle ready standby stop stopped initial initializing ready_to_start none power_on on_idle setting force_stopped cancel cancelled sleep",
 	run: "run start starting running ending in_use active working process_running program_running wash washing main_wash pre_wash prewash mainwash rinse rinsing spin spinning drain draining dry drying pre_drying timed_drying extra_dry anticrease anti_crease anti_wrinkle wrinkle_prevent wrinkle_care refreshing sanitizing hygiene soak soaking softening steam heating heat cooling cool_down detecting weight_sensing sensing filling cycle_filling cycle_rinsing cycle_spinning cycle_washing running_maincycle running_postcycle cleaning"
-}).flatMap(([e, t]) => t.split(" ").map((t) => [t, e]))), yt = (e) => String(e ?? "").trim().replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().replace(/[\s.-]+/g, "_"), bt = (e) => vt[yt(e)];
-function xt(e, t, n) {
+}).flatMap(([e, t]) => t.split(" ").map((t) => [t, e]))), Ct = (e) => String(e ?? "").trim().replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().replace(/[\s.-]+/g, "_"), wt = (e) => St[Ct(e)];
+function Tt(e, t, n) {
 	let r = e?.entities?.[n]?.device_id;
 	return [n, ...(r ? Object.entries(e.entities).filter(([e, n]) => n?.device_id === r && t[e]).map(([e]) => e) : []).filter((e) => e !== n)];
 }
-var St = (e, t) => `${e?.entities?.[t]?.translation_key || ""} ${t.split(".")[1] || ""}`.toLowerCase(), q = (e) => e && !G.includes(e.state) && e.state !== "" && Number.isFinite(Number(e.state)) ? Number(e.state) : void 0;
-function Ct(e) {
-	if (!e || G.includes(e.state)) return;
+var Et = (e, t) => `${e?.entities?.[t]?.translation_key || ""} ${t.split(".")[1] || ""}`.toLowerCase(), W = (e) => e && !xt.includes(e.state) && e.state !== "" && Number.isFinite(Number(e.state)) ? Number(e.state) : void 0;
+function Dt(e) {
+	if (!e || xt.includes(e.state)) return;
 	if (e.attributes.device_class === "timestamp") {
 		let t = Date.parse(e.state);
 		return Number.isFinite(t) ? Math.max(0, (t - Date.now()) / 6e4) : void 0;
 	}
 	let t = /^(\d+):([0-5]?\d)(?::([0-5]?\d))?$/.exec(e.state.trim());
 	if (t) return Number(t[1]) * 60 + Number(t[2]) + (t[3] ? Number(t[3]) / 60 : 0);
-	let n = q(e);
+	let n = W(e);
 	if (n === void 0) return;
 	let r = String(e.attributes.unit_of_measurement || "min").toLowerCase();
 	return n * (/^(s|sec|seconds?)$/.test(r) ? 1 / 60 : /^(h|hr|hours?)$/.test(r) ? 60 : 1);
 }
-var wt = [
+var Ot = [
 	"detecting",
 	"unknown",
 	"none",
@@ -1139,21 +1137,21 @@ var wt = [
 	"off",
 	"idle"
 ];
-function Tt(e, t, n) {
+function kt(e, t, n) {
 	if (!n || !e[n]) return {
 		stage: "off",
 		ids: n ? [n] : []
 	};
-	let r = xt(t, e, n), i = (e) => St(t, e), a = (e, t = ["sensor"]) => r.find((n) => t.includes(n.split(".")[0]) && e.test(i(n))), o = (t) => !!t && q(e[t]) === void 0 && !G.includes(e[t].state), s = [a(/(^|_|\s)(state|status|operation_state|operating_state|machine_state|run_state|appliance_state|toestand)(\s|$)/), n].find((e) => e && o(e) && [
+	let r = Tt(t, e, n), i = (e) => Et(t, e), a = (e, t = ["sensor"]) => r.find((n) => t.includes(n.split(".")[0]) && e.test(i(n))), o = (t) => !!t && W(e[t]) === void 0 && !xt.includes(e[t].state), s = [a(/(^|_|\s)(state|status|operation_state|operating_state|machine_state|run_state|appliance_state|toestand)(\s|$)/), n].find((e) => e && o(e) && [
 		"sensor",
 		"binary_sensor",
 		"switch",
 		"input_boolean"
 	].includes(e.split(".")[0])), c = a(/running|in_use|active|draait|bezig/, ["binary_sensor"]), l = r.find((t) => t.startsWith("sensor.") && (e[t].attributes.device_class === "power" || ["W", "kW"].includes(e[t].attributes.unit_of_measurement))), u = "off", d = s ? e[s].state : void 0, f = s?.split(".")[0];
-	s && f === "sensor" ? u = bt(d) || (d === "unknown" || d === "detecting" ? e[c || ""]?.state === "on" ? "run" : "off" : "idle") : s && f === "binary_sensor" && (u = d === "on" ? "run" : "off"), (!s || f === "switch" || f === "binary_sensor" && !c && u === "off") && l ? u = (q(e[l]) ?? 0) * (e[l].attributes.unit_of_measurement === "kW" ? 1e3 : 1) > 5 ? "run" : e[n]?.state === "on" ? "idle" : "off" : s && f === "switch" && (u = d === "on" ? "idle" : "off"), u === "off" && c && e[c]?.state === "on" && (u = "run");
-	let p = Ct(e[a(/time_remaining|remaining|time_left|remain|resterend|tijd_over|finish|end_time|klaar/) || ""]), m = q(e[a(/progress|voortgang/) || ""]), h = (t) => {
+	s && f === "sensor" ? u = wt(d) || (d === "unknown" || d === "detecting" ? e[c || ""]?.state === "on" ? "run" : "off" : "idle") : s && f === "binary_sensor" && (u = d === "on" ? "run" : "off"), (!s || f === "switch" || f === "binary_sensor" && !c && u === "off") && l ? u = (W(e[l]) ?? 0) * (e[l].attributes.unit_of_measurement === "kW" ? 1e3 : 1) > 5 ? "run" : e[n]?.state === "on" ? "idle" : "off" : s && f === "switch" && (u = d === "on" ? "idle" : "off"), u === "off" && c && e[c]?.state === "on" && (u = "run");
+	let p = Dt(e[a(/time_remaining|remaining|time_left|remain|resterend|tijd_over|finish|end_time|klaar/) || ""]), m = W(e[a(/progress|voortgang/) || ""]), h = (t) => {
 		let n = t ? e[t].state : "";
-		return t && !wt.includes(yt(n)) && q(e[t]) === void 0 ? n : void 0;
+		return t && !Ot.includes(Ct(n)) && W(e[t]) === void 0 ? n : void 0;
 	};
 	return {
 		stage: u,
@@ -1165,7 +1163,7 @@ function Tt(e, t, n) {
 		phase: h(a(/phase|fase/))
 	};
 }
-var Et = {
+var At = {
 	carbon_dioxide: "co2",
 	pm25: "pm25",
 	pm10: "pm10",
@@ -1174,22 +1172,22 @@ var Et = {
 	humidity: "humidity",
 	aqi: "aqi"
 };
-function Dt(e) {
+function jt(e) {
 	if (!e || !e.entity_id.startsWith("sensor.")) return;
-	let t = Et[e.attributes.device_class];
+	let t = At[e.attributes.device_class];
 	if (t) return t;
 	let n = e.entity_id.split(".")[1];
 	return /(^|_)co2($|_)|carbon_dioxide|koolstofdioxide/.test(n) ? "co2" : /pm2_?5|pm25|fijnstof/.test(n) ? "pm25" : /pm10/.test(n) ? "pm10" : /(^|_)t?voc($|_)/.test(n) ? "voc" : /(^|_)aqi($|_)|air_quality_index/.test(n) ? "aqi" : void 0;
 }
-function Ot(e, t) {
+function Mt(e, t) {
 	return e === "co2" ? [1e3, 1400] : e === "pm25" ? [15, 35] : e === "pm10" ? [45, 100] : e === "aqi" ? [100, 150] : e === "humidity" ? [70, 80] : t === "ppb" ? [500, 1e3] : /mg/.test(t) ? [.5, 1.5] : /µg|ug/.test(t) ? [500, 1500] : [150, 250];
 }
-function kt(e, t) {
-	let n = e[t], r = Dt(n);
-	if (!n || !r || G.includes(n.state)) return;
+function Nt(e, t) {
+	let n = e[t], r = jt(n);
+	if (!n || !r || xt.includes(n.state)) return;
 	let i = Number(n.state);
 	if (!Number.isFinite(i)) return;
-	let a = String(n.attributes.unit_of_measurement || ""), [o, s] = Ot(r, a);
+	let a = String(n.attributes.unit_of_measurement || ""), [o, s] = Mt(r, a);
 	return r === "humidity" && i < 30 ? {
 		entity: t,
 		kind: r,
@@ -1205,8 +1203,8 @@ function kt(e, t) {
 		level: i >= s ? 2 : +(i >= o)
 	};
 }
-function At(e, t = []) {
-	let n = t.map((t) => kt(e, t)).filter((e) => !!e), r = [
+function Pt(e, t = []) {
+	let n = t.map((t) => Nt(e, t)).filter((e) => !!e), r = [
 		"co2",
 		"pm25",
 		"pm10",
@@ -1220,7 +1218,7 @@ function At(e, t = []) {
 		worst: i?.level ? i : void 0
 	};
 }
-function jt(e, t) {
+function Ft(e, t) {
 	let n = `${Math.round(e.value * 10) / 10}${e.unit ? e.kind === "humidity" ? "%" : ` ${e.unit}` : ""}`;
 	switch (e.kind) {
 		case "co2": return {
@@ -1251,7 +1249,7 @@ function jt(e, t) {
 		};
 	}
 }
-var Mt = (e, t) => e.area && t?.areas?.[e.area]?.name || e.name, Nt = (e) => `${Math.floor(e / 60)}:${String(Math.round(e % 60)).padStart(2, "0")}`, Pt = {
+var It = (e, t) => e.area && t?.areas?.[e.area]?.name || e.name, Lt = (e) => `${Math.floor(e / 60)}:${String(Math.round(e % 60)).padStart(2, "0")}`, Rt = {
 	washer: [
 		"Washing machine",
 		"Wasmachine",
@@ -1268,13 +1266,13 @@ var Mt = (e, t) => e.area && t?.areas?.[e.area]?.name || e.name, Nt = (e) => `${
 		"mdi:dishwasher"
 	]
 };
-function Ft(e, t, n, r, i = "/family-home") {
+function zt(e, t, n, r, i = "/family-home") {
 	let a = [];
 	for (let e of Object.values(t)) e?.entity_id.startsWith("alarm_control_panel.") && (e.state === "triggered" ? a.push({
 		key: e.entity_id,
 		icon: "mdi:alarm-light",
 		text: r("Alarm!", "Alarm!"),
-		detail: K(t, e.entity_id),
+		detail: U(t, e.entity_id),
 		tone: "bad",
 		entity: e.entity_id
 	}) : e.state === "pending" ? a.push({
@@ -1298,13 +1296,13 @@ function Ft(e, t, n, r, i = "/family-home") {
 	}));
 	for (let o of e?.floors || []) {
 		for (let e of o.items) {
-			let o = Pt[e.kind];
+			let o = Rt[e.kind];
 			if (!o || !e.entity) continue;
-			let s = Tt(t, n, e.entity), c = e.name || r(o[0], o[1]);
+			let s = kt(t, n, e.entity), c = e.name || r(o[0], o[1]);
 			s.stage === "run" ? a.push({
 				key: e.id,
 				icon: o[2],
-				text: s.left === void 0 ? r(`${c} is running`, `${c} draait`) : r(`${c}: ${Nt(s.left)} to go`, `${c}: nog ${Nt(s.left)}`),
+				text: s.left === void 0 ? r(`${c} is running`, `${c} draait`) : r(`${c}: ${Lt(s.left)} to go`, `${c}: nog ${Lt(s.left)}`),
 				detail: [s.program, s.phase].filter(Boolean).join(" · ") || void 0,
 				tone: "run",
 				path: i
@@ -1331,13 +1329,13 @@ function Ft(e, t, n, r, i = "/family-home") {
 			});
 		}
 		for (let e of o.rooms) {
-			let o = At(t, e.air);
+			let o = Pt(t, e.air);
 			if (!o.worst) continue;
-			let s = jt(o.worst, r);
+			let s = Ft(o.worst, r);
 			a.push({
 				key: e.id,
 				icon: o.worst.kind === "humidity" ? "mdi:water-percent-alert" : "mdi:air-filter",
-				text: `${Mt(e, n)}: ${s.name} ${s.value}`,
+				text: `${It(e, n)}: ${s.name} ${s.value}`,
 				detail: s.advice,
 				tone: o.level === 2 ? "bad" : "warn",
 				path: i
@@ -1353,7 +1351,7 @@ function Ft(e, t, n, r, i = "/family-home") {
 	};
 	return a.sort((e, t) => o[e.tone] - o[t.tone]);
 }
-var It = {
+var Bt = {
 	"clear-night": [
 		"Clear",
 		"Helder",
@@ -1429,19 +1427,19 @@ var It = {
 		"Winderig",
 		"mdi:weather-windy-variant"
 	]
-}, Lt = [
+}, Vt = [
 	"door",
 	"window",
 	"opening",
 	"garage_door"
 ];
-function Rt(e, t, n, r = [], i = []) {
-	let a = [], o = Object.values(e).filter((e) => !!e && !G.includes(e.state)), s = (e) => {
+function Ht(e, t, n, r = [], i = []) {
+	let a = [], o = Object.values(e).filter((e) => !!e && !xt.includes(e.state)), s = (e) => {
 		let n = t?.entities?.[e];
 		return !n?.hidden && !n?.entity_category;
 	}, c = o.find((e) => e.entity_id.startsWith("weather.") && s(e.entity_id));
 	if (c) {
-		let [e, t, r] = It[c.state] || [
+		let [e, t, r] = Bt[c.state] || [
 			c.state,
 			c.state,
 			"mdi:weather-partly-cloudy"
@@ -1455,16 +1453,16 @@ function Rt(e, t, n, r = [], i = []) {
 			entity: c.entity_id
 		});
 	}
-	let l = o.filter((e) => e.entity_id.startsWith("binary_sensor.") && Lt.includes(e.attributes.device_class) && s(e.entity_id)), u = l.filter((e) => e.state === "on");
+	let l = o.filter((e) => e.entity_id.startsWith("binary_sensor.") && Vt.includes(e.attributes.device_class) && s(e.entity_id)), u = l.filter((e) => e.state === "on");
 	l.length && a.push({
 		key: "openings",
 		icon: u.length ? "mdi:door-open" : "mdi:door-closed-lock",
-		text: u.length ? u.length === 1 ? n(`${K(e, u[0].entity_id)} is open`, `${K(e, u[0].entity_id)} staat open`) : n(`${u.length} open`, `${u.length} open`) : n("All doors closed", "Alle deuren gesloten"),
-		detail: u.length > 1 ? u.slice(0, 3).map((t) => K(e, t.entity_id)).join(", ") : void 0,
+		text: u.length ? u.length === 1 ? n(`${U(e, u[0].entity_id)} is open`, `${U(e, u[0].entity_id)} staat open`) : n(`${u.length} open`, `${u.length} open`) : n("All doors closed", "Alle deuren gesloten"),
+		detail: u.length > 1 ? u.slice(0, 3).map((t) => U(e, t.entity_id)).join(", ") : void 0,
 		tone: u.length ? "warn" : "info",
 		list: u.map((t) => ({
 			entity: t.entity_id,
-			name: K(e, t.entity_id)
+			name: U(e, t.entity_id)
 		}))
 	});
 	let d = o.filter((e) => e.entity_id.startsWith("climate.") && s(e.entity_id)), f = (r.length ? r : d.map((e) => e.entity_id)).map((t) => {
@@ -1494,7 +1492,7 @@ function Rt(e, t, n, r = [], i = []) {
 			tone: "info",
 			list: t.map((t) => ({
 				entity: t.entity_id,
-				name: K(e, t.entity_id),
+				name: U(e, t.entity_id),
 				value: t.attributes.current_temperature === void 0 ? t.state : `${t.attributes.current_temperature}°`
 			}))
 		});
@@ -1503,7 +1501,7 @@ function Rt(e, t, n, r = [], i = []) {
 }
 //#endregion
 //#region \0@oxc-project+runtime@0.152.0/helpers/esm/decorate.js
-function J(e, t, n, r) {
+function G(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
@@ -1511,7 +1509,7 @@ function J(e, t, n, r) {
 }
 //#endregion
 //#region src/recipe-units.ts
-var zt = [
+var Ut = [
 	{
 		aliases: [
 			"g",
@@ -1690,9 +1688,9 @@ var zt = [
 		dimension: "volume",
 		factor: 3785.411784
 	}
-], Bt = (e) => zt.find((t) => t.aliases.includes(e.toLowerCase().replace(/\.$/, "")));
-function Vt(e, t) {
-	let n = Bt(String(e.unit || "").trim());
+], Wt = (e) => Ut.find((t) => t.aliases.includes(e.toLowerCase().replace(/\.$/, "")));
+function Gt(e, t) {
+	let n = Wt(String(e.unit || "").trim());
 	if (!n || n.system === t || !Number.isFinite(Number(e.amount))) return { ...e };
 	let r = t === "imperial" ? n.dimension === "mass" ? {
 		name: "oz",
@@ -1713,7 +1711,7 @@ function Vt(e, t) {
 		unit: r.name
 	};
 }
-var Ht = {
+var Kt = {
 	"¼": .25,
 	"½": .5,
 	"¾": .75,
@@ -1723,18 +1721,18 @@ var Ht = {
 	"⅜": .375,
 	"⅝": .625,
 	"⅞": .875
-}, Ut = /^(\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\/\d+|\s*[¼½¾⅓⅔⅛⅜⅝⅞])?|[¼½¾⅓⅔⅛⅜⅝⅞])(?=\s|[a-zA-Z]|$)\s*/;
-function Wt(e) {
+}, qt = /^(\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\/\d+|\s*[¼½¾⅓⅔⅛⅜⅝⅞])?|[¼½¾⅓⅔⅛⅜⅝⅞])(?=\s|[a-zA-Z]|$)\s*/;
+function Jt(e) {
 	let t = e.match(/^(\d+)\s+(\d+)\/(\d+)$/);
 	if (t && Number(t[3])) return Number(t[1]) + Number(t[2]) / Number(t[3]);
 	let n = e.match(/^(\d+)\/(\d+)$/);
 	if (n && Number(n[2])) return Number(n[1]) / Number(n[2]);
 	let r = e.match(/^(\d+)?\s*([¼½¾⅓⅔⅛⅜⅝⅞])$/);
-	return r ? Number(r[1] || 0) + Ht[r[2]] : Number(e.replace(",", "."));
+	return r ? Number(r[1] || 0) + Kt[r[2]] : Number(e.replace(",", "."));
 }
-function Gt(e, t) {
+function Yt(e, t) {
 	let n = [
-		...zt.flatMap((e) => e.aliases),
+		...Ut.flatMap((e) => e.aliases),
 		"x",
 		"st",
 		"stuk",
@@ -1773,20 +1771,20 @@ function Gt(e, t) {
 		"pakken"
 	].sort((e, t) => t.length - e.length);
 	return e.map((e) => {
-		let r = e.trim(), i = r.match(Ut);
+		let r = e.trim(), i = r.match(qt);
 		if (!i) return {
 			amount: 1,
 			unit: "",
 			name: r
 		};
-		let a = Wt(i[1]), o = r.slice(i[0].length).trim();
+		let a = Jt(i[1]), o = r.slice(i[0].length).trim();
 		if (!Number.isFinite(a) || !o || /^(?:[\/\-–—]|to\b|tot\b)\s*\d/i.test(o)) return {
 			amount: 1,
 			unit: "",
 			name: r
 		};
 		let s = o.toLowerCase(), c = n.find((e) => s.startsWith(e) && (s.length === e.length || /^[\s.]/.test(s.slice(e.length)))), l = c ? o.slice(0, c.length) : "", u = c ? o.slice(c.length).replace(/^\.?\s*/, "") : o;
-		return u ? Vt({
+		return u ? Gt({
 			amount: a,
 			unit: l,
 			name: u
@@ -1799,13 +1797,13 @@ function Gt(e, t) {
 }
 //#endregion
 //#region src/cards.ts
-var Kt = [
+var Xt = [
 	"people",
 	"settings",
 	"calendar",
 	"groceries",
 	"chores"
-], qt = class e {
+], Zt = class e {
 	constructor() {
 		this.data = {}, this.error = "", this.cards = /* @__PURE__ */ new Map(), this.loading = /* @__PURE__ */ new Map();
 	}
@@ -1818,7 +1816,7 @@ var Kt = [
 	}
 	add(e, t) {
 		this.cards.set(e, new Set(t)), this.unsubscribe ??= this.hass.connection.subscribeMessage((e) => {
-			let t = Kt.includes(e?.resource) ? [e.resource] : Kt;
+			let t = Xt.includes(e?.resource) ? [e.resource] : Xt;
 			for (let e of t) this.wanted(e) && this.load(e);
 		}, { type: "family_organizer/subscribe" }).catch((e) => (this.fail(e), this.unsubscribe = void 0, () => {}));
 		for (let e of t) this.data[e] || this.load(e);
@@ -1844,7 +1842,7 @@ var Kt = [
 		}).catch((e) => this.fail(e));
 		return this.loading.set(e, t), t;
 	}
-}, Y = class extends P {
+}, K = class extends N {
 	constructor(...e) {
 		super(...e), this.config = {}, this.refresh = () => this.requestUpdate();
 	}
@@ -1856,7 +1854,7 @@ var Kt = [
 	}
 	set hass(e) {
 		let t = !this.shared;
-		this.shared = qt.for(e), t && this.isConnected && this.shared.add(this.refresh, this.resources);
+		this.shared = Zt.for(e), t && this.isConnected && this.shared.add(this.refresh, this.resources);
 	}
 	get resources() {
 		return [
@@ -1893,7 +1891,7 @@ var Kt = [
 		return this.dutch ? t : e;
 	}
 	get locale() {
-		return We(this.settings.language || this.shared?.hass.locale?.language);
+		return Ge(this.settings.language || this.shared?.hass.locale?.language);
 	}
 	person(e) {
 		return this.people.find((t) => t.id === e);
@@ -1902,8 +1900,8 @@ var Kt = [
 		return /^#[0-9a-f]{3,8}$/i.test(e || "") ? e : "#64748b";
 	}
 	dayName(e) {
-		let t = L(/* @__PURE__ */ new Date());
-		return e === t ? this.s("Today", "Vandaag") : e === z(t, 1) ? this.s("Tomorrow", "Morgen") : R(e).toLocaleDateString(this.locale, {
+		let t = I(/* @__PURE__ */ new Date());
+		return e === t ? this.s("Today", "Vandaag") : e === R(t, 1) ? this.s("Tomorrow", "Morgen") : L(e).toLocaleDateString(this.locale, {
 			weekday: "long",
 			day: "numeric",
 			month: "short"
@@ -1917,10 +1915,10 @@ var Kt = [
 		});
 	}
 	days(e) {
-		return Array.from({ length: Math.min(14, Math.max(1, Number(this.config.days) || e)) }, (e, t) => z(L(/* @__PURE__ */ new Date()), t));
+		return Array.from({ length: Math.min(14, Math.max(1, Number(this.config.days) || e)) }, (e, t) => R(I(/* @__PURE__ */ new Date()), t));
 	}
 	dots(e = []) {
-		return e.map((e) => this.person(e)).filter(Boolean).map((e) => O`<span class="dot" style=${`background:${this.color(e.color)}`} title=${e.name}>${e.initials || e.name?.[0] || ""}</span>`);
+		return e.map((e) => this.person(e)).filter(Boolean).map((e) => D`<span class="dot" style=${`background:${this.color(e.color)}`} title=${e.name}>${e.initials || e.name?.[0] || ""}</span>`);
 	}
 	async call(e) {
 		try {
@@ -1934,9 +1932,9 @@ var Kt = [
 	}
 	card(e, t, n) {
 		let r = this.resources.every((e) => this.data[e]);
-		return O`<ha-card><button class="title" @click=${() => this.open(t)}>${this.config.title || e}</button>
-      ${this.shared?.error ? O`<p class="error" role="alert">${this.shared.error}</p>` : A}
-      ${r ? n() : this.shared?.error ? A : O`<p class="muted">…</p>`}</ha-card>`;
+		return D`<ha-card><button class="title" @click=${() => this.open(t)}>${this.config.title || e}</button>
+      ${this.shared?.error ? D`<p class="error" role="alert">${this.shared.error}</p>` : k}
+      ${r ? n() : this.shared?.error ? k : D`<p class="muted">…</p>`}</ha-card>`;
 	}
 	static {
 		this.styles = o`
@@ -1958,23 +1956,23 @@ var Kt = [
     .error { color:var(--error-color, #b91c1c); }
     p { margin:4px 0; }`;
 	}
-}, Jt = class extends Y {
+}, Qt = class extends K {
 	static {
 		this.resources = ["calendar"];
 	}
 	render() {
 		return this.card(this.s("Family calendar", "Gezinsagenda"), "calendar", () => {
-			let e = this.days(1), t = U(this.data.calendar.items || [], e[0], e.at(-1)).filter((e) => !this.config.person || !(e.person_ids || []).length || e.person_ids.includes(this.config.person));
-			return O`${e.map((n) => {
-				let r = W(t, n);
-				return !r.length && n !== e[0] ? A : O`${e.length > 1 ? O`<h4>${this.dayName(n)}</h4>` : A}${r.length ? r.map((e) => {
+			let e = this.days(1), t = V(this.data.calendar.items || [], e[0], e.at(-1)).filter((e) => !this.config.person || !(e.person_ids || []).length || e.person_ids.includes(this.config.person));
+			return D`${e.map((n) => {
+				let r = H(t, n);
+				return !r.length && n !== e[0] ? k : D`${e.length > 1 ? D`<h4>${this.dayName(n)}</h4>` : k}${r.length ? r.map((e) => {
 					let t = (this.data.calendar.categories || []).find((t) => t.id === e.category && t.id !== "other")?.color || this.person(e.person_ids?.[0])?.color || (this.data.calendar.sources || []).find((t) => t.id === e.source_id)?.color, n = !e.all_day && new Date(e.occurrence_end) < /* @__PURE__ */ new Date();
-					return O`<div class="row"><span class="bar" style=${`background:${this.color(t)}`}></span><span class="when">${e.all_day ? this.s("All day", "Hele dag") : this.time(e.occurrence_start)}</span><span class=${`main ${n ? "muted" : ""}`}>${e.title}${e.location ? O`<br><small>${e.location}</small>` : A}</span><span>${this.dots(e.person_ids)}</span></div>`;
-				}) : O`<p class="muted">${this.s("Nothing planned.", "Niets gepland.")}</p>`}`;
+					return D`<div class="row"><span class="bar" style=${`background:${this.color(t)}`}></span><span class="when">${e.all_day ? this.s("All day", "Hele dag") : this.time(e.occurrence_start)}</span><span class=${`main ${n ? "muted" : ""}`}>${e.title}${e.location ? D`<br><small>${e.location}</small>` : k}</span><span>${this.dots(e.person_ids)}</span></div>`;
+				}) : D`<p class="muted">${this.s("Nothing planned.", "Niets gepland.")}</p>`}`;
 			})}`;
 		});
 	}
-}, Yt = class extends Y {
+}, $t = class extends K {
 	static {
 		this.resources = ["calendar"];
 	}
@@ -1991,30 +1989,30 @@ var Kt = [
 	}
 	avatar(e) {
 		let t = this.person(e), n = t?.profile_picture || t?.avatar_url;
-		return t ? n ? O`<img class="avatar" src=${n} alt=${t.name} title=${t.name} style=${`--person-color:${this.color(t.color)}`} loading="lazy" referrerpolicy="no-referrer">` : O`<span class="avatar" title=${t.name} style=${`--person-color:${this.color(t.color)}`}>${t.initials || t.name?.[0] || "?"}</span>` : A;
+		return t ? n ? D`<img class="avatar" src=${n} alt=${t.name} title=${t.name} style=${`--person-color:${this.color(t.color)}`} loading="lazy" referrerpolicy="no-referrer">` : D`<span class="avatar" title=${t.name} style=${`--person-color:${this.color(t.color)}`}>${t.initials || t.name?.[0] || "?"}</span>` : k;
 	}
 	render() {
 		return this.card(this.s("Family calendar", "Gezinsagenda"), "calendar", () => {
-			let e = this.days(14), t = /* @__PURE__ */ new Date(), n = this.data.calendar, r = pt(n.categories, (e, t) => this.s(e, t)), i = U(n.items || [], e[0], e.at(-1)).filter((e) => !this.config.person || !(e.person_ids || []).length || e.person_ids.includes(this.config.person)), a = this.settings.calendar_list_mode === "all";
-			return O`<div class="list" tabindex="0" role="region" aria-label=${this.s("Events", "Afspraken")}>${e.map((e, o) => {
-				let s = W(i, e), c = R(e);
-				return !s.length && o && !a ? A : O`<section><h3 class=${o ? "" : "today"}><span>${o < 2 ? this.dayName(e) : c.toLocaleDateString(this.locale, { weekday: "long" })}</span><small>${c.toLocaleDateString(this.locale, {
+			let e = this.days(14), t = /* @__PURE__ */ new Date(), n = this.data.calendar, r = ht(n.categories, (e, t) => this.s(e, t)), i = V(n.items || [], e[0], e.at(-1)).filter((e) => !this.config.person || !(e.person_ids || []).length || e.person_ids.includes(this.config.person)), a = this.settings.calendar_list_mode === "all";
+			return D`<div class="list" tabindex="0" role="region" aria-label=${this.s("Events", "Afspraken")}>${e.map((e, o) => {
+				let s = H(i, e), c = L(e);
+				return !s.length && o && !a ? k : D`<section><h3 class=${o ? "" : "today"}><span>${o < 2 ? this.dayName(e) : c.toLocaleDateString(this.locale, { weekday: "long" })}</span><small>${c.toLocaleDateString(this.locale, {
 					day: "numeric",
 					month: "long"
 				})}</small></h3>
           ${s.length ? s.map((e) => {
 					let i = r.find((t) => t.id === (e.category || "other")) || r.at(-1), a = this.person(e.person_ids?.[0])?.color || (n.sources || []).find((t) => t.id === e.source_id)?.color, o = i.id === "other" && a || i.color;
-					return O`<button class=${`event ${!e.all_day && new Date(e.occurrence_end) < t ? "past" : ""}`} style=${`--event-color:${this.color(o)}`} @click=${() => this.open("calendar")}>
-              <span class="time">${e.all_day ? this.s("All day", "Hele dag") : O`${this.time(e.occurrence_start)}<small>${this.time(e.occurrence_end)}</small>`}</span>
+					return D`<button class=${`event ${!e.all_day && new Date(e.occurrence_end) < t ? "past" : ""}`} style=${`--event-color:${this.color(o)}`} @click=${() => this.open("calendar")}>
+              <span class="time">${e.all_day ? this.s("All day", "Hele dag") : D`${this.time(e.occurrence_start)}<small>${this.time(e.occurrence_end)}</small>`}</span>
               <span class="icon" aria-hidden="true">${i.icon}</span>
-              <span class="copy"><strong>${e.title}</strong>${e.location ? O`<small>${e.location}</small>` : A}</span>
+              <span class="copy"><strong>${e.title}</strong>${e.location ? D`<small>${e.location}</small>` : k}</span>
               <span class="people">${(e.person_ids || []).map((e) => this.avatar(e))}</span></button>`;
-				}) : O`<p class="muted">${this.s("Nothing planned.", "Niets gepland.")}</p>`}</section>`;
+				}) : D`<p class="muted">${this.s("Nothing planned.", "Niets gepland.")}</p>`}</section>`;
 			})}</div>`;
 		});
 	}
 	static {
-		this.styles = [Y.styles, o`
+		this.styles = [K.styles, o`
     :host { display:block; height:100%; }
     ha-card { display:flex; flex-direction:column; height:100%; box-sizing:border-box; padding:0; overflow:hidden; }
     .title { box-sizing:border-box; padding:16px 16px 12px; margin:0; }
@@ -2044,7 +2042,7 @@ var Kt = [
       .avatar + .avatar { margin-left:-10px; }
     }`];
 	}
-}, Xt = class extends Y {
+}, en = class extends K {
 	static {
 		this.resources = ["groceries"];
 	}
@@ -2056,16 +2054,16 @@ var Kt = [
 		};
 		return this.card(this.s("What’s for dinner?", "Wat eten we?"), "recipes", () => {
 			let t = this.days(3), n = this.data.groceries.meal_slots || [], r = this.settings.meal_slots || ["dinner"];
-			return O`${t.map((i) => {
+			return D`${t.map((i) => {
 				let a = r.flatMap((e) => n.filter((t) => t.day === i && (t.slot || t.meal) === e).map((t) => ({
 					slot: e,
 					meal: t
 				})));
-				return O`${t.length > 1 ? O`<h4>${this.dayName(i)}</h4>` : A}${a.length ? a.map(({ slot: t, meal: n }) => O`<div class="row"><span class="when">${this.s(...e[t] || [t, t])}</span><span class="main">${n.title}</span></div>`) : O`<p class="muted">${this.s("Not planned yet.", "Nog niets gepland.")}</p>`}`;
+				return D`${t.length > 1 ? D`<h4>${this.dayName(i)}</h4>` : k}${a.length ? a.map(({ slot: t, meal: n }) => D`<div class="row"><span class="when">${this.s(...e[t] || [t, t])}</span><span class="main">${n.title}</span></div>`) : D`<p class="muted">${this.s("Not planned yet.", "Nog niets gepland.")}</p>`}`;
 			})}`;
 		});
 	}
-}, Zt = class extends Y {
+}, tn = class extends K {
 	constructor(...e) {
 		super(...e), this.busy = "";
 	}
@@ -2075,7 +2073,7 @@ var Kt = [
 	async toggle(e, t, n) {
 		if (this.busy) return;
 		this.busy = e.id, this.requestUpdate();
-		let r = this.config.person || H(e) || void 0;
+		let r = this.config.person || B(e) || void 0;
 		await this.call(t ? {
 			type: "family_organizer/uncomplete_chore",
 			chore_id: e.id,
@@ -2089,20 +2087,20 @@ var Kt = [
 	render() {
 		let e = this.person(this.config.person);
 		return this.card(e ? `${this.s("Chores for", "Taakjes van")} ${e.name}` : this.s("Chores", "Taakjes"), "chores", () => {
-			let t = L(/* @__PURE__ */ new Date()), n = this.data.chores.completions || [], r = (this.data.chores.items || []).filter((e) => it(e, t, !!this.settings.chores_paused)).map((e) => ({
+			let t = I(/* @__PURE__ */ new Date()), n = this.data.chores.completions || [], r = (this.data.chores.items || []).filter((e) => at(e, t, !!this.settings.chores_paused)).map((e) => ({
 				chore: e,
-				completion: ot(e, t, n)
-			})).filter(({ chore: t, completion: n }) => !e || (n ? n.person_id === e.id : t.is_free || at(t, e.id))).sort((e, t) => Number(!!e.completion) - Number(!!t.completion)), i = e ? n.filter((t) => t.person_id === e.id).reduce((e, t) => e + Number(t.points || 0), 0) : 0;
-			return O`${e ? O`<p class="muted">🪙 ${Math.floor(Math.max(0, i) / 5)} · 🏆 ${Math.max(0, i) % 5}</p>` : A}
+				completion: ct(e, t, n)
+			})).filter(({ chore: t, completion: n }) => !e || (n ? n.person_id === e.id : t.is_free || st(t, e.id))).sort((e, t) => Number(!!e.completion) - Number(!!t.completion)), i = e ? n.filter((t) => t.person_id === e.id).reduce((e, t) => e + Number(t.points || 0), 0) : 0;
+			return D`${e ? D`<p class="muted">🪙 ${Math.floor(Math.max(0, i) / 5)} · 🏆 ${Math.max(0, i) % 5}</p>` : k}
         ${r.length ? r.map(({ chore: n, completion: r }) => {
-				let i = !e && !r && !H(n);
-				return O`<div class="row"><span class=${`main ${r ? "done-text" : ""}`}>${n.title}<br><small>${n.points || 0} ${this.s("pts", "ptn")}${n.due_time ? ` · ${this.s("before", "vóór")} ${n.due_time}` : ""}${n.is_free && !r ? ` · ${this.s("for anyone", "voor iedereen")}` : ""}</small></span>
-            ${e ? A : this.dots(r ? [r.person_id] : n.rotate ? [H(n)] : V(n))}
+				let i = !e && !r && !B(n);
+				return D`<div class="row"><span class=${`main ${r ? "done-text" : ""}`}>${n.title}<br><small>${n.points || 0} ${this.s("pts", "ptn")}${n.due_time ? ` · ${this.s("before", "vóór")} ${n.due_time}` : ""}${n.is_free && !r ? ` · ${this.s("for anyone", "voor iedereen")}` : ""}</small></span>
+            ${e ? k : this.dots(r ? [r.person_id] : n.rotate ? [B(n)] : ot(n))}
             <button class=${`check ${r ? "done" : ""}`} ?disabled=${!!this.busy || i} title=${i ? this.s("Open the organizer to choose who did it", "Open de organizer om te kiezen wie het deed") : ""} aria-pressed=${!!r} aria-label=${`${r ? this.s("Undo", "Ongedaan maken") : this.s("Check off", "Afvinken")}: ${n.title}`} @click=${() => void this.toggle(n, !!r, t)}>✓</button></div>`;
-			}) : O`<p class="muted">${this.s("Nothing to do today.", "Niets te doen vandaag.")}</p>`}`;
+			}) : D`<p class="muted">${this.s("Nothing to do today.", "Niets te doen vandaag.")}</p>`}`;
 		});
 	}
-}, Qt = class extends P {
+}, nn = class extends N {
 	constructor(...e) {
 		super(...e), this.config = {}, this.people = [], this.dutch = !1, this.loaded = !1;
 	}
@@ -2132,43 +2130,43 @@ var Kt = [
 	}
 	render() {
 		let e = String(this.config.type || ""), t = (e, t) => this.dutch ? t : e;
-		return O`<label>${t("Title (optional)", "Titel (optioneel)")}<input .value=${this.config.title || ""} @change=${(e) => this.change("title", e.target.value.trim())}></label>
-      ${e.endsWith("meals") ? A : O`<label>${t("Family member", "Familielid")}<select @change=${(e) => this.change("person", e.target.value)}><option value="">${t("Everyone", "Iedereen")}</option>${this.people.map((e) => O`<option value=${e.id} ?selected=${e.id === this.config.person}>${e.name}</option>`)}</select></label>`}
-      ${e.endsWith("chores") ? A : O`<label>${t("Number of days", "Aantal dagen")}<input type="number" min="1" max="14" .value=${String(this.config.days || (e.endsWith("list") ? 14 : e.endsWith("meals") ? 3 : 1))} @change=${(e) => this.change("days", Number(e.target.value))}></label>`}`;
+		return D`<label>${t("Title (optional)", "Titel (optioneel)")}<input .value=${this.config.title || ""} @change=${(e) => this.change("title", e.target.value.trim())}></label>
+      ${e.endsWith("meals") ? k : D`<label>${t("Family member", "Familielid")}<select @change=${(e) => this.change("person", e.target.value)}><option value="">${t("Everyone", "Iedereen")}</option>${this.people.map((e) => D`<option value=${e.id} ?selected=${e.id === this.config.person}>${e.name}</option>`)}</select></label>`}
+      ${e.endsWith("chores") ? k : D`<label>${t("Number of days", "Aantal dagen")}<input type="number" min="1" max="14" .value=${String(this.config.days || (e.endsWith("list") ? 14 : e.endsWith("meals") ? 3 : 1))} @change=${(e) => this.change("days", Number(e.target.value))}></label>`}`;
 	}
 	static {
 		this.styles = o`:host { display:grid; gap:14px; } label { display:grid; gap:5px; } input, select { font:inherit; padding:10px; border-radius:6px; border:1px solid var(--divider-color, #ccc); background:var(--card-background-color, #fff); color:var(--primary-text-color, #111); }`;
 	}
-}, $t = [
+}, rn = [
 	[
 		"family-organizer-today",
-		Jt,
+		Qt,
 		"Family Organizer: calendar",
 		"Events of today or the coming days, for everyone or one person."
 	],
 	[
 		"family-organizer-list",
-		Yt,
+		$t,
 		"Family Organizer: calendar list",
 		"The list view of the calendar, for everyone or one person."
 	],
 	[
 		"family-organizer-meals",
-		Xt,
+		en,
 		"Family Organizer: meals",
 		"What is planned to eat in the coming days."
 	],
 	[
 		"family-organizer-chores",
-		Zt,
+		tn,
 		"Family Organizer: chores",
 		"Today’s chores to check off, for everyone or one child."
 	]
 ];
-function en() {
-	customElements.get("family-organizer-card-editor") || customElements.define("family-organizer-card-editor", Qt);
+function an() {
+	customElements.get("family-organizer-card-editor") || customElements.define("family-organizer-card-editor", nn);
 	let e = window.customCards ??= [];
-	for (let [t, n, r, i] of $t) customElements.get(t) || customElements.define(t, n), e.some((e) => e.type === t) || e.push({
+	for (let [t, n, r, i] of rn) customElements.get(t) || customElements.define(t, n), e.some((e) => e.type === t) || e.push({
 		type: t,
 		name: r,
 		description: i,
@@ -2177,36 +2175,36 @@ function en() {
 }
 //#endregion
 //#region src/sweet-home.ts
-var tn = "family-organizer", nn = "custom:sweet-home-card", rn = "custom:sweet-home", an = "family-organizer-sweet-home", on = (e, t) => ({
+var on = "family-organizer", sn = "custom:sweet-home-card", cn = "custom:sweet-home", ln = "family-organizer-sweet-home", un = (e, t) => ({
 	path: e,
 	theme: typeof t.theme == "string" ? t.theme : "classic"
 });
-function sn(e) {
+function q(e) {
 	if (Array.isArray(e)) {
 		for (let t of e) {
-			let e = sn(t);
+			let e = q(t);
 			if (e) return e;
 		}
 		return;
 	}
 	if (!e || typeof e != "object") return;
 	let t = e;
-	return t.type === nn ? t : sn(t.cards) || sn(t.sections) || sn(t.card);
+	return t.type === sn ? t : q(t.cards) || q(t.sections) || q(t.card);
 }
-function cn(e, t) {
+function dn(e, t) {
 	if (!t) return;
-	if (t.strategy?.type === rn) return on(`/${e}`, t.strategy);
+	if (t.strategy?.type === cn) return un(`/${e}`, t.strategy);
 	let n = Array.isArray(t.views) ? t.views : [];
 	for (let t = 0; t < n.length; t++) {
-		let r = sn(n[t]);
-		if (r) return on(`/${e}/${n[t].path || t}`, r);
+		let r = q(n[t]);
+		if (r) return un(`/${e}/${n[t].path || t}`, r);
 	}
 }
-async function ln(e) {
+async function fn(e) {
 	let t = Object.entries(e.panels || {}).filter(([, e]) => e?.component_name === "lovelace").map(([e, t]) => t?.url_path || e);
 	return (await Promise.all(t.map(async (t) => {
 		try {
-			return cn(t, await e.callWS({
+			return dn(t, await e.callWS({
 				type: "lovelace/config",
 				url_path: t === "lovelace" ? null : t,
 				force: !1
@@ -2216,44 +2214,44 @@ async function ln(e) {
 		}
 	}))).find(Boolean);
 }
-function un() {
+function pn() {
 	try {
-		let e = JSON.parse(localStorage.getItem(an) || "null");
-		return e && typeof e.path == "string" ? on(e.path, e) : void 0;
+		let e = JSON.parse(localStorage.getItem(ln) || "null");
+		return e && typeof e.path == "string" ? un(e.path, e) : void 0;
 	} catch {
 		return;
 	}
 }
-function dn(e) {
-	e ? localStorage.setItem(an, JSON.stringify(e)) : localStorage.removeItem(an);
+function mn(e) {
+	e ? localStorage.setItem(ln, JSON.stringify(e)) : localStorage.removeItem(ln);
 }
-function fn(e) {
+function hn(e) {
 	history.pushState(null, "", e), window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: !1 } }));
 }
-function pn(e) {
+function gn(e) {
 	let t = document.createElement("button"), n = document.createElement("span"), r = document.createElement("ha-icon"), i = document.createElement("span");
 	return t.type = "button", t.className = "tb", t.dataset.gezin = "", t.title = e, t.setAttribute("aria-label", e), n.className = "ti", r.setAttribute("icon", "mdi:account-group"), n.append(r), i.className = "tl", i.textContent = e, t.append(n, i), t.addEventListener("click", (e) => {
-		e.stopPropagation(), fn(`/${tn}`);
+		e.stopPropagation(), hn(`/${on}`);
 	}), t;
 }
-function mn(e) {
+function _n(e) {
 	let t = e.shadowRoot?.getElementById("tabs");
 	if (!t) return;
 	let n = t.querySelector("[data-gezin]");
-	if (!e.hass?.panels?.[tn]) {
+	if (!e.hass?.panels?.[on]) {
 		n?.remove();
 		return;
 	}
 	let r = t.querySelector("[data-tab=\"calendar\"]");
 	if (r && r.style.display !== "none" && (r.style.display = "none"), n) return;
-	let i = pn((e.hass.locale?.language || e.hass.language || "").startsWith("nl") ? "Gezin" : "Family"), a = t.querySelector("[data-tab=\"home\"]");
+	let i = gn((e.hass.locale?.language || e.hass.language || "").startsWith("nl") ? "Gezin" : "Family"), a = t.querySelector("[data-tab=\"home\"]");
 	a ? a.after(i) : t.prepend(i);
 }
-function hn() {
+function vn() {
 	let e = /* @__PURE__ */ new WeakMap(), t = (t) => {
 		try {
 			let n = t.shadowRoot?.getElementById("tabs");
-			n && e.get(t) !== n && (e.set(t, n), new MutationObserver(() => mn(t)).observe(n, { childList: !0 })), mn(t);
+			n && e.get(t) !== n && (e.set(t, n), new MutationObserver(() => _n(t)).observe(n, { childList: !0 })), _n(t);
 		} catch (e) {
 			console.warn("Family Organizer could not add its button to Sweet Home", e);
 		}
@@ -2272,65 +2270,65 @@ function hn() {
 }
 //#endregion
 //#region src/kiosk.ts
-var gn = "family-organizer-kiosk", _n = "family-kiosk-changed", vn = 6e4, yn = ["/family-home", "/family-organizer"], bn = [
+var yn = "family-organizer-kiosk", bn = "family-kiosk-changed", xn = 6e4, Sn = ["/family-home", "/family-organizer"], Cn = [
 	"pointerdown",
 	"pointermove",
 	"keydown",
 	"wheel",
 	"touchmove"
-], X = () => window.familyKiosk ??= {
+], J = () => window.familyKiosk ??= {
 	free: !1,
 	hid: !1,
 	used: 0,
 	begun: !1
-}, xn = () => localStorage.getItem(gn) === "on";
-function Sn(e) {
-	localStorage.setItem(gn, e ? "on" : "off"), X().free = !1, window.dispatchEvent(new CustomEvent(_n));
+}, Y = () => localStorage.getItem(yn) === "on";
+function wn(e) {
+	localStorage.setItem(yn, e ? "on" : "off"), J().free = !1, window.dispatchEvent(new CustomEvent(bn));
 }
-var Cn = (e) => yn.some((t) => e === t || e.startsWith(`${t}/`)), wn = (e) => !!e && "kioskMode" in e, Tn = class {
+var Tn = (e) => Sn.some((t) => e === t || e.startsWith(`${t}/`)), En = (e) => !!e && "kioskMode" in e, Dn = class {
 	constructor(e, t) {
 		this.timer = 0, this.alive = !1, this.use = () => {
-			X().used = Date.now();
+			J().used = Date.now();
 		}, this.changed = () => this.apply(), this.stored = (e) => {
-			(!e.key || e.key === gn) && (X().free = !1, this.apply());
+			(!e.key || e.key === yn) && (J().free = !1, this.apply());
 		}, this.page = e, this.hass = t;
 	}
 	get open() {
-		return xn() && X().free;
+		return Y() && J().free;
 	}
 	connect() {
 		if (this.alive) return;
 		this.alive = !0;
-		let e = X();
+		let e = J();
 		if (!e.begun) {
 			e.begun = !0;
 			let t = performance.getEntriesByType("navigation")[0]?.name;
-			e.free = !(t && Cn(new URL(t).pathname)) && performance.now() > 15e3;
+			e.free = !(t && Tn(new URL(t).pathname)) && performance.now() > 15e3;
 		}
 		e.used = Date.now();
-		for (let e of bn) window.addEventListener(e, this.use, {
+		for (let e of Cn) window.addEventListener(e, this.use, {
 			passive: !0,
 			capture: !0
 		});
-		window.addEventListener(_n, this.changed), window.addEventListener("storage", this.stored), this.apply();
+		window.addEventListener(bn, this.changed), window.addEventListener("storage", this.stored), this.apply();
 	}
 	disconnect() {
 		if (this.alive) {
 			this.alive = !1, clearTimeout(this.timer);
-			for (let e of bn) window.removeEventListener(e, this.use, { capture: !0 });
-			window.removeEventListener(_n, this.changed), window.removeEventListener("storage", this.stored), setTimeout(() => {
-				Cn(location.pathname) || (xn() && (X().free = !0), X().hid && this.hide(!1));
+			for (let e of Cn) window.removeEventListener(e, this.use, { capture: !0 });
+			window.removeEventListener(bn, this.changed), window.removeEventListener("storage", this.stored), setTimeout(() => {
+				Tn(location.pathname) || (Y() && (J().free = !0), J().hid && this.hide(!1));
 			});
 		}
 	}
 	apply() {
-		if (clearTimeout(this.timer), !this.alive || !wn(this.hass())) return;
-		let e = X(), t = xn() && !e.free;
+		if (clearTimeout(this.timer), !this.alive || !En(this.hass())) return;
+		let e = J(), t = Y() && !e.free;
 		(t !== e.hid || t && !this.hass().kioskMode) && this.hide(t), this.open && this.wait(), this.page.requestUpdate();
 	}
 	press() {
-		let e = X();
-		if (!xn() || !wn(this.hass())) return this.menu();
+		let e = J();
+		if (!Y() || !En(this.hass())) return this.menu();
 		let t = this.over;
 		e.free = t || !e.free, e.used = Date.now(), this.apply(), t && this.menu(!0);
 	}
@@ -2346,16 +2344,16 @@ var Cn = (e) => yn.some((t) => e === t || e.startsWith(`${t}/`)), wn = (e) => !!
 		}));
 	}
 	hide(e) {
-		X().hid = e, window.dispatchEvent(new CustomEvent("hass-kiosk-mode", { detail: { enable: e } }));
+		J().hid = e, window.dispatchEvent(new CustomEvent("hass-kiosk-mode", { detail: { enable: e } }));
 	}
 	wait() {
-		let e = X().used + vn - Date.now();
+		let e = J().used + xn - Date.now();
 		this.timer = window.setTimeout(() => {
-			if (X().used + vn > Date.now()) return this.wait();
-			X().free = !1, this.over && this.menu(!1), this.apply();
+			if (J().used + xn > Date.now()) return this.wait();
+			J().free = !1, this.over && this.menu(!1), this.apply();
 		}, Math.max(e, 0));
 	}
-}, En = [
+}, X = [
 	{
 		id: "standard",
 		skin: "",
@@ -2433,7 +2431,7 @@ var Cn = (e) => yn.some((t) => e === t || e.startsWith(`${t}/`)), wn = (e) => !!
 			"var(--primary-color,#03a9f4)"
 		]
 	}
-], Dn = [
+], On = [
 	{
 		id: "auto",
 		icon: "◐",
@@ -2452,7 +2450,7 @@ var Cn = (e) => yn.some((t) => e === t || e.startsWith(`${t}/`)), wn = (e) => !!
 		en: "Dark",
 		nl: "Donker"
 	}
-], On = [
+], kn = [
 	{
 		id: "left",
 		icon: "◧",
@@ -2481,12 +2479,12 @@ var Cn = (e) => yn.some((t) => e === t || e.startsWith(`${t}/`)), wn = (e) => !!
 	theme: "family-organizer-theme",
 	palette: "family-organizer-palette",
 	menu: "family-organizer-layout"
-}, kn = "family-organizer-sweet-home", An = "family-look-changed", jn = (e) => e === "light" || e === "dark" ? e : "auto", Mn = (e) => En.some((t) => t.id === e) ? String(e) : "standard";
-function Nn(e, t) {
-	return On.some((t) => t.id === e) ? e : e === "sweethome" ? "top" : t === "bottom" ? "bottom" : "left";
+}, An = "family-organizer-sweet-home", jn = "family-look-changed", Mn = (e) => e === "light" || e === "dark" ? e : "auto", Nn = (e) => X.some((t) => t.id === e) ? String(e) : "standard";
+function Pn(e, t) {
+	return kn.some((t) => t.id === e) ? e : e === "sweethome" ? "top" : t === "bottom" ? "bottom" : "left";
 }
-function Pn(e, t, n) {
-	let r = En.find((t) => t.id === e)?.skin || "", i = t === "dark" || t === "auto" && !!n;
+function Fn(e, t, n) {
+	let r = X.find((t) => t.id === e)?.skin || "", i = t === "dark" || t === "auto" && !!n;
 	return r === "ha" ? {
 		skin: r,
 		look: n ? "dark" : "light"
@@ -2501,41 +2499,41 @@ function Pn(e, t, n) {
 		look: i ? "dark" : t === "light" ? "light" : "auto"
 	};
 }
-function Fn(e, t) {
-	return e === "sweethome" ? En.find((e) => e.skin && e.skin === t)?.id || "standard" : "";
+function In(e, t) {
+	return e === "sweethome" ? X.find((e) => e.skin && e.skin === t)?.id || "standard" : "";
 }
-function In() {
+function Ln() {
 	try {
-		return JSON.parse(localStorage.getItem(kn) || "null")?.theme;
+		return JSON.parse(localStorage.getItem(An) || "null")?.theme;
 	} catch {
 		return;
 	}
 }
-function Ln(e = {}) {
+function Rn(e = {}) {
 	let t = localStorage.getItem(Z.theme), n = localStorage.getItem(Z.palette), r = localStorage.getItem(Z.menu);
 	return {
-		theme: jn(t || e.theme),
-		palette: Mn(n || Fn(t, In()) || e.palette),
-		menu: Nn(r || e.layout, e.overview_position)
+		theme: Mn(t || e.theme),
+		palette: Nn(n || In(t, Ln()) || e.palette),
+		menu: Pn(r || e.layout, e.overview_position)
 	};
 }
-function Rn(e) {
-	let t = Fn(localStorage.getItem(Z.theme), In());
+function zn(e) {
+	let t = In(localStorage.getItem(Z.theme), Ln());
 	t && !localStorage.getItem(Z.palette) && localStorage.setItem(Z.palette, t);
 	for (let [t, n] of Object.entries(e)) localStorage.setItem(Z[t], n);
-	window.dispatchEvent(new CustomEvent(An));
+	window.dispatchEvent(new CustomEvent(jn));
 }
-function zn(e) {
+function Bn(e) {
 	let t = (t) => {
 		(!t.key || Object.values(Z).includes(t.key)) && e();
 	};
-	return window.addEventListener(An, e), window.addEventListener("storage", t), () => {
-		window.removeEventListener(An, e), window.removeEventListener("storage", t);
+	return window.addEventListener(jn, e), window.addEventListener("storage", t), () => {
+		window.removeEventListener(jn, e), window.removeEventListener("storage", t);
 	};
 }
 //#endregion
 //#region src/palette-styles.ts
-var Bn = o`
+var Vn = o`
   .app { --pink:#be185d; --amber:#a16207; --violet:#6d28d9; --blue:#1d4ed8; }
   .app[data-theme=dark] { --pink:#f472b6; --amber:#fbbf24; --violet:#a78bfa; --blue:#60a5fa; }
   .app[data-skin=classic][data-theme=dark] { --bg:#060a14; --surface:#0f172a; --panel:rgba(17,24,43,.62); --row:rgba(255,255,255,.04); --text:#e7ecf6; --muted:#a0abc2; --line:rgba(255,255,255,.1); --soft:#18213a; --orange:#2dd4bf; --orange-soft:#123640; --green:#34d399; --pink:#f472b6; --amber:#fbbf24; --violet:#a78bfa; --blue:#60a5fa; --button-bg:color-mix(in srgb,#2dd4bf 18%,transparent); --button-text:#2dd4bf; --button-line:color-mix(in srgb,#2dd4bf 45%,transparent); --today:#0f766e; --sky:radial-gradient(1200px 700px at 15% -10%,#17305e 0%,transparent 60%),radial-gradient(900px 600px at 100% 10%,#3b1b52 0%,transparent 55%),radial-gradient(900px 700px at 50% 120%,#0d3b44 0%,transparent 60%); --clock:linear-gradient(120deg,#fff 30%,#a5b4fc 70%,#5eead4); --radius:24px; --shadow:0 20px 50px -20px rgba(0,0,0,.6); }
@@ -2551,7 +2549,7 @@ var Bn = o`
   /* The theme of Home Assistant, as it sets its colors on the page. What a theme leaves out falls back to the colors of Home Assistant itself. */
   .app[data-skin=ha] { --bg:var(--primary-background-color,#fafafa); --surface:var(--card-background-color,var(--ha-card-background,#fff)); --panel:var(--ha-card-background,var(--card-background-color,#fff)); --row:color-mix(in srgb,var(--primary-text-color,#212121) 5%,transparent); --text:var(--primary-text-color,#212121); --muted:var(--secondary-text-color,#727272); --line:var(--divider-color,rgba(0,0,0,.12)); --soft:var(--secondary-background-color,#e5e5e5); --orange:var(--primary-color,#03a9f4); --orange-soft:color-mix(in srgb,var(--primary-color,#03a9f4) 18%,var(--card-background-color,#fff)); --green:var(--success-color,#43a047); --pink:var(--error-color,#db4437); --amber:var(--warning-color,#ffa600); --violet:var(--purple-color,#926bc7); --blue:var(--info-color,#039be5); --button-bg:var(--primary-color,#03a9f4); --button-text:var(--text-primary-color,#fff); --button-line:var(--primary-color,#03a9f4); --today:var(--primary-color,#03a9f4); --sky:linear-gradient(transparent,transparent); --clock:linear-gradient(var(--primary-text-color,#212121),var(--primary-text-color,#212121)); --radius:var(--ha-card-border-radius,12px); --shadow:var(--ha-card-box-shadow,none); }
   .app[data-skin=ha][data-theme=dark] { --bg:var(--primary-background-color,#111); --surface:var(--card-background-color,var(--ha-card-background,#1c1c1c)); --panel:var(--ha-card-background,var(--card-background-color,#1c1c1c)); --row:color-mix(in srgb,var(--primary-text-color,#e1e1e1) 6%,transparent); --text:var(--primary-text-color,#e1e1e1); --muted:var(--secondary-text-color,#9b9b9b); --line:var(--divider-color,rgba(225,225,225,.12)); --soft:var(--secondary-background-color,#282828); --orange-soft:color-mix(in srgb,var(--primary-color,#03a9f4) 22%,var(--card-background-color,#1c1c1c)); --button-bg:color-mix(in srgb,var(--primary-color,#03a9f4) 22%,transparent); --button-text:var(--primary-color,#03a9f4); --button-line:color-mix(in srgb,var(--primary-color,#03a9f4) 50%,transparent); --clock:linear-gradient(var(--primary-text-color,#e1e1e1),var(--primary-text-color,#e1e1e1)); }
-`, Vn = o`
+`, Hn = o`
   .app main a:not([class]) { color:var(--orange); }
   .house-button ha-icon { --mdc-icon-size:20px; }
   .layout-title { margin:4px 0 0; font-size:13px; }
@@ -2827,7 +2825,7 @@ var Bn = o`
     .app[data-layout=sweethome] .calendar-header-actions { flex-direction:row; flex-wrap:wrap; justify-self:start; justify-content:flex-start; }
   }
   .sweet-tab-end { display:flex; align-items:center; gap:8px; margin-left:auto; padding-left:8px; flex:none; } .sweet-tab-end .sweet-chip { min-height:40px; } .sweet-tab-end .ha-shell-menu>span:not(.ha-menu-icon) { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
-`, Hn = [
+`, Un = [
 	[
 		"produce",
 		"Fruit & vegetables",
@@ -2888,31 +2886,31 @@ var Bn = o`
 		"Verzorging",
 		"shampoo conditioner douchegel zeep handzeep tandpasta tandenborstel tandenborstels deodorant scheermesjes luiers billendoekjes maandverband tampons pleisters paracetamol zonnebrand wattenschijfjes zakdoekjes soap toothpaste toothbrush diapers wipes razors sunscreen tissues"
 	]
-], Un = "other", Wn = [...Hn.map(([e]) => e), Un], Gn = new Map(Hn.flatMap(([e, , , t]) => t.split(" ").map((t) => [t, e]))), Kn = [...Gn].filter(([e]) => e.length >= 4).sort((e, t) => t[0].length - e[0].length);
-function qn(e, t) {
-	let n = Hn.find((t) => t[0] === e);
+], Wn = "other", Gn = [...Un.map(([e]) => e), Wn], Kn = new Map(Un.flatMap(([e, , , t]) => t.split(" ").map((t) => [t, e]))), qn = [...Kn].filter(([e]) => e.length >= 4).sort((e, t) => t[0].length - e[0].length);
+function Jn(e, t) {
+	let n = Un.find((t) => t[0] === e);
 	return n ? n[t ? 2 : 1] : t ? "Overig" : "Other";
 }
-function Jn(e, t = {}) {
+function Yn(e, t = {}) {
 	let n = String(e.name || "").trim().toLowerCase(), r = e.aisle || t[n];
-	if (r && Wn.includes(r)) return r;
+	if (r && Gn.includes(r)) return r;
 	let i = n.split(/[\s,()/+&]+/).filter(Boolean);
-	for (let e of [n.replaceAll(" ", "-"), ...[...i].reverse()]) if (Gn.has(e)) return Gn.get(e);
+	for (let e of [n.replaceAll(" ", "-"), ...[...i].reverse()]) if (Kn.has(e)) return Kn.get(e);
 	for (let e of [...i].reverse()) {
-		let t = Kn.find(([t]) => e.endsWith(t));
+		let t = qn.find(([t]) => e.endsWith(t));
 		if (t) return t[1];
 	}
-	return Un;
+	return Wn;
 }
-function Yn(e, t = {}) {
-	return Wn.map((n) => ({
+function Xn(e, t = {}) {
+	return Gn.map((n) => ({
 		id: n,
-		items: e.filter((e) => Jn(e, t) === n)
+		items: e.filter((e) => Yn(e, t) === n)
 	})).filter((e) => e.items.length);
 }
 //#endregion
 //#region src/styles.ts
-var Xn = o`
+var Zn = o`
   :host { display:block; min-height:100vh; font:14px/1.5 Inter, "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--primary-text-color,#2f2a24); }
   * { box-sizing:border-box; }
   .app { --bg:var(--primary-background-color,#f6f0e8); --surface:var(--card-background-color,#fffaf4); --text:var(--primary-text-color,#2f2a24); --muted:var(--secondary-text-color,#71665d); --line:var(--divider-color,#e8ddd1); --soft:var(--secondary-background-color,#f4e9dd); --orange:#c85a23; --orange-soft:color-mix(in srgb,var(--orange) 12%,var(--surface)); --green:#3f7654; --shadow:0 16px 48px rgba(45, 28, 12, .08); display:flex; position:relative; min-height:100vh; background:radial-gradient(circle at top left, rgba(255,255,255,.72), transparent 34%), radial-gradient(circle at top right, rgba(232, 187, 146, .2), transparent 28%), var(--bg); color:var(--text); }
@@ -3518,6 +3516,7 @@ var Xn = o`
   .form-fields details>summary { cursor:pointer; font-weight:600; padding:6px 0; }
   .aisle { margin:12px 0 0; font-size:11px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
   .meal-choices { display:grid; gap:12px; }
+  .frame-users { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:4px 14px; } .frame-users .check { min-height:40px; } .idle-choice+.toolbar-actions { margin-top:12px; }
   .idle-choice { display:grid; gap:6px; margin-top:16px; }
   .device-row .check { flex:1; }
   .folder-path { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
@@ -3660,18 +3659,18 @@ var Xn = o`
 `;
 //#endregion
 //#region src/family-organizer-panel.ts
-_t("family-organizer-bar");
-function Zn(e) {
+bt("family-organizer-bar");
+function Qn(e) {
 	try {
 		return new Set(JSON.parse(localStorage.getItem(e) || "[]"));
 	} catch {
 		return /* @__PURE__ */ new Set();
 	}
 }
-function Qn(e, t) {
+function $n(e, t) {
 	localStorage.setItem(e, JSON.stringify([...t]));
 }
-var $n = [
+var er = [
 	"people",
 	"calendar",
 	"groceries",
@@ -3679,7 +3678,7 @@ var $n = [
 	"recipes",
 	"contacts",
 	"settings"
-], er = [
+], tr = [
 	"manage_people",
 	"manage_calendar_all",
 	"manage_calendar_own",
@@ -3742,7 +3741,7 @@ var $n = [
 		icon: "⚙",
 		subtitle: "Make your organizer feel like home."
 	}
-], tr = {
+], nr = {
 	today: "mdi:weather-sunny",
 	calendar: "mdi:calendar-month",
 	lists: "mdi:format-list-checks",
@@ -3751,11 +3750,11 @@ var $n = [
 	treasury: "mdi:treasure-chest",
 	contacts: "mdi:account-multiple",
 	settings: "mdi:cog"
-}, nr = {
+}, rr = {
 	groceries: ["mdi:cart-outline", "var(--violet)"],
 	shopping: ["mdi:shopping-outline", "var(--blue)"],
 	todo: ["mdi:clipboard-check-outline", "var(--amber)"]
-}, rr = {
+}, ir = {
 	en: {
 		settings: "Settings",
 		shopping: "Shopping",
@@ -3852,7 +3851,7 @@ var $n = [
 		unassigned: "Niet toegewezen",
 		unknown_error: "Onverwachte fout"
 	}
-}, ir = {
+}, ar = {
 	en: {},
 	nl: {
 		"This recipe link is malformed. Showing your cookbook instead.": "Deze receptenlink is ongeldig. Je kookboek wordt getoond.",
@@ -3891,7 +3890,7 @@ var $n = [
 		"The image is larger than": "De afbeelding is groter dan",
 		"No recipe data was found on that page. Try copying it in manually.": "Er is geen receptdata gevonden op die pagina. Voeg het recept handmatig toe."
 	}
-}, ar = {
+}, or = {
 	Saved: "Opgeslagen",
 	Edit: "Bewerken",
 	Delete: "Verwijderen",
@@ -4252,7 +4251,7 @@ var $n = [
 	"manage journal": "dagboek beheren",
 	"manage settings": "instellingen beheren",
 	"manage calendar sync": "agendasynchronisatie beheren"
-}, or = {
+}, sr = {
 	today: {
 		en: ["Today", "Everything your family has going on, at a glance."],
 		nl: ["Vandaag", "Alles wat je gezin gepland heeft, in één oogopslag."]
@@ -4293,11 +4292,11 @@ var $n = [
 		en: ["Settings", "Make your organizer feel like home."],
 		nl: ["Instellingen", "Maak je organizer helemaal van jullie."]
 	}
-}, $ = class extends P {
+}, $ = class extends N {
 	constructor(...e) {
-		super(...e), this.page = "today", this.data = {}, this.selectedDay = L(/* @__PURE__ */ new Date()), this.calendarView = "list", this.personFilter = /* @__PURE__ */ new Set(), this.listId = "default", this.groceryAssignee = "", this.groupAisles = localStorage.getItem("family-organizer-group-aisles") !== "false", this.idleMinutes = Number(localStorage.getItem("family-organizer-idle-minutes")) || 0, this.contactQuery = "", this.travelResult = "", this.scanning = !1, this.offers = {}, this.idlePhotos = localStorage.getItem("family-organizer-idle-photos") === "true", this.folderPath = [], this.lastActivity = Date.now(), this.noteActivity = () => {
+		super(...e), this.page = "today", this.data = {}, this.selectedDay = I(/* @__PURE__ */ new Date()), this.calendarView = "list", this.personFilter = /* @__PURE__ */ new Set(), this.listId = "default", this.groceryAssignee = "", this.groupAisles = localStorage.getItem("family-organizer-group-aisles") !== "false", this.idleMinutes = Number(localStorage.getItem("family-organizer-idle-minutes")) || 0, this.contactQuery = "", this.travelResult = "", this.scanning = !1, this.offers = {}, this.framePhotos = localStorage.getItem("family-organizer-idle-photos") || "", this.askedUsers = !1, this.folderPath = [], this.lastActivity = Date.now(), this.noteActivity = () => {
 			this.lastActivity = Date.now();
-		}, this.mealWeek = 0, this.scorePeriod = "week", this.recipeSearch = "", this.recipeCategory = "", this.recipeId = "", this.recipeBook = !1, this.recipeFromBook = !1, this.bookPage = 0, this.bookSingle = !1, this.servings = {}, this.selectedIngredients = {}, this.routes = {}, this.look = Ln(), this.kiosk = new Tn(this, () => this._hass), this.sweetHome = un(), this.error = "", this.calendarOverlay = null, this.hiddenCalendarSources = Zn("family-organizer-hidden-calendar-sources"), this.hiddenCalendarCategories = Zn("family-organizer-hidden-calendar-categories"), this.notice = "", this.pinPersonId = localStorage.getItem("family-organizer-person-id") || "", this.todayPersonId = localStorage.getItem("family-organizer-today-person-id") || "", this.settingsPinPersonId = localStorage.getItem("family-organizer-settings-person-id") || "", this.settingsUnlocked = !1, this.loading = !0, this.saving = !1, this.ingredientDraft = [], this.mealTitleQuery = "", this.haUsers = [], this.calendarSearch = "", this.celebrate = !1, this.coinCelebration = !1, this.choresManageOpen = !1, this.choresManageUnlocked = !1, this.choresPinPersonId = localStorage.getItem("family-organizer-chores-person-id") || "", this.treasuryManageOpen = !1, this.treasuryManageUnlocked = !1, this.treasuryPersonId = "", this.subscribing = !1, this.initialized = !1, this.loadSequence = 0, this.bookTurn = "", this.bookPageCount = 0, this.bookMedia = window.matchMedia("(max-width:900px)"), this.syncBookLayout = () => {
+		}, this.mealWeek = 0, this.scorePeriod = "week", this.recipeSearch = "", this.recipeCategory = "", this.recipeId = "", this.recipeBook = !1, this.recipeFromBook = !1, this.bookPage = 0, this.bookSingle = !1, this.servings = {}, this.selectedIngredients = {}, this.routes = {}, this.look = Rn(), this.kiosk = new Dn(this, () => this._hass), this.sweetHome = pn(), this.error = "", this.calendarOverlay = null, this.hiddenCalendarSources = Qn("family-organizer-hidden-calendar-sources"), this.hiddenCalendarCategories = Qn("family-organizer-hidden-calendar-categories"), this.notice = "", this.pinPersonId = localStorage.getItem("family-organizer-person-id") || "", this.todayPersonId = localStorage.getItem("family-organizer-today-person-id") || "", this.settingsPinPersonId = localStorage.getItem("family-organizer-settings-person-id") || "", this.settingsUnlocked = !1, this.loading = !0, this.saving = !1, this.ingredientDraft = [], this.mealTitleQuery = "", this.haUsers = [], this.calendarSearch = "", this.celebrate = !1, this.coinCelebration = !1, this.choresManageOpen = !1, this.choresManageUnlocked = !1, this.choresPinPersonId = localStorage.getItem("family-organizer-chores-person-id") || "", this.treasuryManageOpen = !1, this.treasuryManageUnlocked = !1, this.treasuryPersonId = "", this.subscribing = !1, this.initialized = !1, this.loadSequence = 0, this.bookTurn = "", this.bookPageCount = 0, this.bookMedia = window.matchMedia("(max-width:900px)"), this.syncBookLayout = () => {
 			this.bookTurn = "", this.bookSingle = this.bookMedia.matches;
 		}, this.bookTouchStart = {
 			passive: !0,
@@ -4317,9 +4316,9 @@ var $n = [
 				Math.abs(r) > 60 && Math.abs(r) > Math.abs(i) * 2 && this.turnBook(r < 0 ? 1 : -1);
 			}
 		}, this.syncLook = () => {
-			this.look = Ln(this.settingsData);
+			this.look = Rn(this.settingsData);
 		}, this.readRoute = () => {
-			let e = $e(location.hash);
+			let e = et(location.hash);
 			e && (this.page = e.page, this.showRecipeRoute(e.recipeId), this.lockPin(), e.malformed && (this.notice = this.tm("This recipe link is malformed. Showing your cookbook instead.")));
 		};
 	}
@@ -4328,7 +4327,7 @@ var $n = [
 		this._hass = e, t && (this.kiosk.apply(), this.load(), this.findSweetHome(), this.loadHome()), this.requestUpdate();
 	}
 	connectedCallback() {
-		super.connectedCallback(), window.addEventListener("hashchange", this.readRoute), this.syncLook(), this.stopLook = zn(this.syncLook), this.kiosk.connect(), this.bookMedia.addEventListener("change", this.syncBookLayout), this.syncBookLayout();
+		super.connectedCallback(), window.addEventListener("hashchange", this.readRoute), this.syncLook(), this.stopLook = Bn(this.syncLook), this.kiosk.connect(), this.bookMedia.addEventListener("change", this.syncBookLayout), this.syncBookLayout();
 		for (let e of [
 			"pointerdown",
 			"keydown",
@@ -4349,13 +4348,13 @@ var $n = [
 	}
 	bar() {
 		let e = this._hass;
-		if (!e) return A;
+		if (!e) return k;
 		let t = e.states || {}, n = (e, t) => this.s(e, t), r = (this.homeHouse?.floors || []).flatMap((e) => e.rooms).filter((e) => !e.outdoor && e.sensor).map((e) => e.sensor);
-		return O`<family-organizer-bar class="top-bar" .hass=${e} .language=${this.locale} ?twelve=${this.settingsData.time_format === "12"} news-title="Family Home" .news=${Ft(this.homeHouse, t, e, n, this.housePath || "/family-home")} .chips=${Rt(t, e, n, r)}></family-organizer-bar>`;
+		return D`<family-organizer-bar class="top-bar" .hass=${e} .language=${this.locale} ?twelve=${this.settingsData.time_format === "12"} news-title="Family Home" .news=${zt(this.homeHouse, t, e, n, this.housePath || "/family-home")} .chips=${Ht(t, e, n, r)}></family-organizer-bar>`;
 	}
 	async findSweetHome() {
-		let e = await ln(this._hass);
-		this.sweetHome = e, dn(e);
+		let e = await fn(this._hass);
+		this.sweetHome = e, mn(e);
 	}
 	updated() {
 		let e = this.renderRoot.querySelector("dialog.photo-frame");
@@ -4377,9 +4376,61 @@ var $n = [
 		this.page = e, this.showRecipeRoute(t), this.lockPin(), location.hash = `fo/${e}${t ? `/${encodeURIComponent(t)}` : ""}`;
 	}
 	checkIdle() {
-		if (this.look.menu === "top" && !this.editor && this.requestUpdate(), !this.idleMinutes || this.saving || Date.now() - this.lastActivity < this.idleMinutes * 6e4) return;
-		let e = L(/* @__PURE__ */ new Date());
-		this.editor && this.closeEditor(), this.selectedDay !== e && (this.selectedDay = e), this.page !== "today" && this.navigate("today"), this.idlePhotos && !this.frame ? this.startFrame() : this.frame && this.requestUpdate();
+		if (this.look.menu === "top" && !this.editor && this.requestUpdate(), this.saving) return;
+		let e = Date.now() - this.lastActivity, t = this.frameOn && e >= this.frameMinutes * 6e4;
+		if (!t && !(this.idleMinutes && e >= this.idleMinutes * 6e4)) return;
+		let n = I(/* @__PURE__ */ new Date());
+		this.editor && this.closeEditor(), this.selectedDay !== n && (this.selectedDay = n), this.page !== "today" && this.navigate("today"), t && !this.frame ? this.startFrame() : this.frame && this.requestUpdate();
+	}
+	get userId() {
+		return String(this._hass?.user?.id || "");
+	}
+	get frameOn() {
+		return _t(this.framePhotos, this.settingsData.photo_frame_users, this.userId);
+	}
+	get frameMinutes() {
+		return this.settingsData.photo_frame_minutes || this.idleMinutes || 5;
+	}
+	setFrame(e) {
+		this.framePhotos = e, this.lastActivity = Date.now(), e ? localStorage.setItem("family-organizer-idle-photos", e) : localStorage.removeItem("family-organizer-idle-photos");
+	}
+	frameChoice(e) {
+		let t = this.can("manage_settings"), n = e.photo_frame_users || [], r = n.includes(this.userId), i = this.s("Photo frame", "Fotolijst");
+		t && this.can("manage_people") && !this.askedUsers && (this.askedUsers = !0, this.loadHaUsers());
+		let a = (e) => void this.action(() => this._hass.callWS({
+			type: "family_organizer/settings",
+			settings: e
+		}), this.s("Saved", "Opgeslagen")), o = [
+			[
+				"",
+				"mdi:account",
+				r ? this.s("As the user (on)", "Als de gebruiker (aan)") : this.s("As the user (off)", "Als de gebruiker (uit)")
+			],
+			[
+				"true",
+				"mdi:image-frame",
+				this.s("On", "Aan")
+			],
+			[
+				"false",
+				"mdi:image-off-outline",
+				this.s("Off", "Uit")
+			]
+		];
+		return D`<hr><span class="eyebrow">${this.s("WHEN NOBODY IS THERE", "ALS ER NIEMAND IS")}</span><h3>${this.titleIcon("mdi:image-frame", "var(--amber)")}${i}</h3><p class="muted">${this.s("Shows photos with the time and the next events when nobody touches the screen.", "Toont foto’s met de tijd en de volgende afspraken als niemand het scherm aanraakt.")}</p>
+      ${t && this.haUsers.length ? D`<h4 class="layout-title">${this.s("Users with the photo frame", "Gebruikers met de fotolijst")}</h4><div class="frame-users" role="group" aria-label=${this.s("Users with the photo frame", "Gebruikers met de fotolijst")}>${this.haUsers.map((e) => D`<label class="check"><input type="checkbox" .checked=${n.includes(e.id)} ?disabled=${this.saving} @change=${(t) => a({ photo_frame_users: this.haUsers.map((e) => e.id).filter((r) => r === e.id ? t.target.checked : n.includes(r)) })}>${e.name || e.id}${e.id === this.userId ? D` <small class="muted">${this.s("signed in here", "hier ingelogd")}</small>` : k}</label>`)}</div>` : k}
+      <h4 class="layout-title">${this.s("On this device", "Op dit apparaat")}</h4><div class="theme-options layout-options" role="group" aria-label=${this.s("Photo frame on this device", "Fotolijst op dit apparaat")}>${o.map(([e, t, n]) => D`<button class=${this.framePhotos === e ? "active" : ""} aria-pressed=${this.framePhotos === e} @click=${() => this.setFrame(e)}><ha-icon icon=${t} aria-hidden="true"></ha-icon>${n}</button>`)}</div>
+      ${t ? D`<label class="idle-choice">${this.s("Starts after", "Begint na")}<select ?disabled=${this.saving} @change=${(e) => a({ photo_frame_minutes: Number(e.target.value) })}>${[.../* @__PURE__ */ new Set([
+			1,
+			2,
+			5,
+			10,
+			15,
+			30,
+			60,
+			this.frameMinutes
+		])].sort((e, t) => e - t).map((e) => D`<option value=${e} ?selected=${e === this.frameMinutes}>${e} min</option>`)}</select></label>` : k}
+      <div class="toolbar-actions">${this.addButton(e.photo_folder ? `${this.s("Photo folder", "Fotomap")}: ${e.photo_folder_name}` : this.s("Choose photo folder", "Fotomap kiezen"), "photo-frame", t)}<button @click=${() => void this.startFrame()}>${this.s("Show now", "Nu bekijken")}</button></div>`;
 	}
 	async listPhotos(e, t = !0) {
 		let n = (await this._hass.callWS({
@@ -4436,19 +4487,19 @@ var $n = [
 		window.clearInterval(this.frameTimer), this.frame = void 0, this.lastActivity = Date.now();
 	}
 	photoFrame() {
-		let e = /* @__PURE__ */ new Date(), t = L(e), n = U((this.data.calendar?.items || []).filter((e) => e.shared !== !1), t, z(t, 1)).filter((t) => new Date(t.occurrence_end) > e).slice(0, 4);
-		return O`<dialog class="photo-frame" aria-label=${this.s("Photo frame", "Fotolijst")} @click=${() => this.stopFrame()} @cancel=${() => this.stopFrame()} @keydown=${() => this.stopFrame()}>
-      ${this.frame.url ? O`<img class="frame-back" src=${this.frame.url} alt=""><img class="frame-photo" src=${this.frame.url} alt="" @error=${() => {
+		let e = /* @__PURE__ */ new Date(), t = I(e), n = V((this.data.calendar?.items || []).filter((e) => e.shared !== !1), t, R(t, 1)).filter((t) => new Date(t.occurrence_end) > e).slice(0, 4);
+		return D`<dialog class="photo-frame" aria-label=${this.s("Photo frame", "Fotolijst")} @click=${() => this.stopFrame()} @cancel=${() => this.stopFrame()} @keydown=${() => this.stopFrame()}>
+      ${this.frame.url ? D`<img class="frame-back" src=${this.frame.url} alt=""><img class="frame-photo" src=${this.frame.url} alt="" @error=${() => {
 			this.frame &&= {
 				...this.frame,
 				url: ""
 			};
-		}}>` : A}
+		}}>` : k}
       <div class="frame-info"><div><strong class="frame-clock">${this.time(e.toISOString())}</strong><span>${this.date(t)}</span></div>
-        ${n.length ? O`<ul>${n.map((e) => {
-			let n = L(new Date(e.occurrence_start));
-			return O`<li><span class="event-dot" style=${`background:${this.eventColor(e)}`}></span>${n > t ? `${this.x("Tomorrow")} ` : ""}${e.all_day ? "" : `${this.time(e.occurrence_start)} `}${e.title}</li>`;
-		})}</ul>` : A}</div>
+        ${n.length ? D`<ul>${n.map((e) => {
+			let n = I(new Date(e.occurrence_start));
+			return D`<li><span class="event-dot" style=${`background:${this.eventColor(e)}`}></span>${n > t ? `${this.x("Tomorrow")} ` : ""}${e.all_day ? "" : `${this.time(e.occurrence_start)} `}${e.title}</li>`;
+		})}</ul>` : k}</div>
     </dialog>`;
 	}
 	async browse(e) {
@@ -4468,10 +4519,10 @@ var $n = [
 	}
 	folderFields() {
 		let e = this.folder?.children || [], t = this.folderPath.at(-1), n = e.filter((e) => this.isPhoto(e)).length;
-		return O`<p class="muted full">${this.s("Choose a folder from the Home Assistant media page. You can upload photos there too.", "Kies een map van de Media-pagina van Home Assistant. Daar kun je ook foto’s uploaden.")}</p>
-      <div class="full folder-path"><button type="button" @click=${() => void this.browse()}>${this.s("Media", "Media")}</button>${this.folderPath.map((e) => O` › <button type="button" @click=${() => void this.browse(e)}>${e.title}</button>`)}</div>
-      <div class="full folder-list">${this.folder ? e.filter((e) => e.can_expand).map((e) => O`<button type="button" @click=${() => void this.browse(e)}>📁 ${e.title}</button>`) : O`<p class="muted" role="status">…</p>`}</div>
-      <p class="full" role="status">${this.folder && t ? this.s(`${n} photos in “${t.title}”. Folders in it are used too. Save to choose this folder.`, `${n} foto’s in “${t.title}”. Mappen daarin doen ook mee. Kies Opslaan om deze map te gebruiken.`) : this.settingsData.photo_folder ? this.s(`Now: ${this.settingsData.photo_folder_name}`, `Nu: ${this.settingsData.photo_folder_name}`) : A}</p>`;
+		return D`<p class="muted full">${this.s("Choose a folder from the Home Assistant media page. You can upload photos there too.", "Kies een map van de Media-pagina van Home Assistant. Daar kun je ook foto’s uploaden.")}</p>
+      <div class="full folder-path"><button type="button" @click=${() => void this.browse()}>${this.s("Media", "Media")}</button>${this.folderPath.map((e) => D` › <button type="button" @click=${() => void this.browse(e)}>${e.title}</button>`)}</div>
+      <div class="full folder-list">${this.folder ? e.filter((e) => e.can_expand).map((e) => D`<button type="button" @click=${() => void this.browse(e)}>📁 ${e.title}</button>`) : D`<p class="muted" role="status">…</p>`}</div>
+      <p class="full" role="status">${this.folder && t ? this.s(`${n} photos in “${t.title}”. Folders in it are used too. Save to choose this folder.`, `${n} foto’s in “${t.title}”. Mappen daarin doen ook mee. Kies Opslaan om deze map te gebruiken.`) : this.settingsData.photo_folder ? this.s(`Now: ${this.settingsData.photo_folder_name}`, `Nu: ${this.settingsData.photo_folder_name}`) : k}</p>`;
 	}
 	async shrink(e) {
 		let t = await createImageBitmap(e, { imageOrientation: "from-image" }), n = Math.min(1, 1800 / Math.max(t.width, t.height)), r = document.createElement("canvas");
@@ -4504,11 +4555,11 @@ var $n = [
 	}
 	scanFields() {
 		let e = this.scanned;
-		return O`<label class="full">${this.s("Take a photo or choose one, for example of a letter from school", "Maak een foto of kies er een, bijvoorbeeld van een brief van school")}<input name="photo" type="file" accept="image/*" ?disabled=${this.scanning} @change=${(e) => void this.scan(e)}></label>
-      ${this.scanning ? O`<p class="full" role="status"><strong>${this.s("Reading the photo… With a local AI this can take a few minutes.", "Foto lezen… Met een lokale AI kan dit een paar minuten duren.")}</strong></p>` : A}
-      ${e && !e.length ? O`<p class="full" role="status">${this.s("No dates found in this photo. Try a sharper photo from closer by.", "Geen datums gevonden op deze foto. Probeer een scherpere foto van dichterbij.")}</p>` : A}
-      ${e?.length ? O`<p class="full" role="status">${this.s("Check the dates and times. Only what you tick is added.", "Controleer de datums en tijden. Alleen wat je aanvinkt, wordt toegevoegd.")}</p>${e.map((e, t) => O`<fieldset class="full notify-box"><legend>${this.s("Event", "Afspraak")} ${t + 1}</legend>
-        <label class="check full"><input name=${`use_${t}`} type="checkbox" ?checked=${!e.past}>${this.s("Add", "Toevoegen")}${e.past ? O`<span class="muted">${this.s("This date is in the past", "Deze datum is al voorbij")}</span>` : A}</label>
+		return D`<label class="full">${this.s("Take a photo or choose one, for example of a letter from school", "Maak een foto of kies er een, bijvoorbeeld van een brief van school")}<input name="photo" type="file" accept="image/*" ?disabled=${this.scanning} @change=${(e) => void this.scan(e)}></label>
+      ${this.scanning ? D`<p class="full" role="status"><strong>${this.s("Reading the photo… With a local AI this can take a few minutes.", "Foto lezen… Met een lokale AI kan dit een paar minuten duren.")}</strong></p>` : k}
+      ${e && !e.length ? D`<p class="full" role="status">${this.s("No dates found in this photo. Try a sharper photo from closer by.", "Geen datums gevonden op deze foto. Probeer een scherpere foto van dichterbij.")}</p>` : k}
+      ${e?.length ? D`<p class="full" role="status">${this.s("Check the dates and times. Only what you tick is added.", "Controleer de datums en tijden. Alleen wat je aanvinkt, wordt toegevoegd.")}</p>${e.map((e, t) => D`<fieldset class="full notify-box"><legend>${this.s("Event", "Afspraak")} ${t + 1}</legend>
+        <label class="check full"><input name=${`use_${t}`} type="checkbox" ?checked=${!e.past}>${this.s("Add", "Toevoegen")}${e.past ? D`<span class="muted">${this.s("This date is in the past", "Deze datum is al voorbij")}</span>` : k}</label>
         ${this.field("Event title", `title_${t}`, e.title, "text", !0)}${this.field("Location", `location_${t}`, e.location)}
         ${this.field(this.s("Date", "Datum"), `date_${t}`, e.date, "date", !0)}${this.field(this.s("Until", "Tot en met"), `end_date_${t}`, e.end_date, "date", !0)}
         ${this.field(this.s("Start (empty: all day)", "Begin (leeg: hele dag)"), `start_${t}`, e.start, "time")}${this.field(this.s("End (empty: one hour)", "Einde (leeg: een uur)"), `end_${t}`, e.end, "time")}
@@ -4518,7 +4569,7 @@ var $n = [
 			["", this.s("No notification", "Geen melding")],
 			["60", this.s("1 hour before", "1 uur ervoor")],
 			["evening", this.s("The evening before at 20:00", "De avond ervoor om 20:00")]
-		])}` : A}`;
+		])}` : k}`;
 	}
 	scannedEvents(e, t) {
 		let n = [], r = e("scan_notify");
@@ -4527,7 +4578,7 @@ var $n = [
 			let a = e(`date_${i}`), o = e(`end_date_${i}`) || a, s = e(`start_${i}`), c = e(`title_${i}`), l = e(`end_${i}`), u = o;
 			if (s && !l) {
 				let e = /* @__PURE__ */ new Date(`${o}T${s}:00`);
-				e.setHours(e.getHours() + 1), l = e.toTimeString().slice(0, 5), u = L(e);
+				e.setHours(e.getHours() + 1), l = e.toTimeString().slice(0, 5), u = I(e);
 			}
 			let d = {
 				title: c,
@@ -4535,7 +4586,7 @@ var $n = [
 				description: e(`notes_${i}`),
 				all_day: !s,
 				start: s ? `${a}T${s}:00` : a,
-				end: s ? `${u}T${l}:00` : z(o, 1),
+				end: s ? `${u}T${l}:00` : R(o, 1),
 				person_ids: t,
 				shared: !0,
 				notify_to: "people",
@@ -4572,35 +4623,35 @@ var $n = [
 		return this.settingsData.language === "nl" ? "nl" : "en";
 	}
 	t(e) {
-		return rr[this.languageCode][e] || rr.en[e] || e;
+		return ir[this.languageCode][e] || ir.en[e] || e;
 	}
 	s(e, t) {
 		return this.languageCode === "nl" ? t : e;
 	}
 	x(e) {
-		return this.languageCode === "nl" ? ar[e] ?? e : e;
+		return this.languageCode === "nl" ? or[e] ?? e : e;
 	}
 	tm(e) {
 		if (!e) return e;
-		let t = ir[this.languageCode] || {};
+		let t = ar[this.languageCode] || {};
 		if (t[e]) return t[e];
 		for (let [n, r] of Object.entries(t)) if (e.includes(n)) return e.replace(n, r);
 		return e;
 	}
 	pageName(e, t) {
-		return or[e]?.[this.languageCode]?.[0] || t;
+		return sr[e]?.[this.languageCode]?.[0] || t;
 	}
 	pageSubtitle(e, t) {
-		return or[e]?.[this.languageCode]?.[1] || t;
+		return sr[e]?.[this.languageCode]?.[1] || t;
 	}
 	get people() {
 		return this.data.people?.items || [];
 	}
 	get locale() {
-		return We(this.settingsData.language || this._hass?.locale?.language);
+		return Ge(this.settingsData.language || this._hass?.locale?.language);
 	}
 	get firstDay() {
-		return Ge(this.settingsData.week_start, this.locale);
+		return Ke(this.settingsData.week_start, this.locale);
 	}
 	get me() {
 		if (this.pinPersonId) return this.people.find((e) => e.id === this.pinPersonId) || this.people.find((e) => e.id === this.settingsData.current_user?.person_id);
@@ -4614,7 +4665,7 @@ var $n = [
 		let n = this.me;
 		if (n?.role === "parent" || n?.role === "parent_admin" || this._hass?.user?.is_admin) return !0;
 		let r = this.settingsData.current_user?.capabilities?.[e];
-		return typeof r == "boolean" ? r : n ? n.permissions?.[e] ?? Je(n.role, e) : !1;
+		return typeof r == "boolean" ? r : n ? n.permissions?.[e] ?? Ye(n.role, e) : !1;
 	}
 	canEvent(e) {
 		return this.can("manage_calendar_all") || this.can("manage_calendar_own") && (!e || (e.person_ids || []).includes(this.me?.id) || [this.me?.id, this._hass?.user?.id].includes(e.creator_id));
@@ -4624,7 +4675,7 @@ var $n = [
 	}
 	avatar(e) {
 		let t = this.person(e), n = t?.profile_picture || t?.avatar_url;
-		return n ? O`<img class="avatar" src=${n} alt=${t.name} style=${`--person-color:${this.color(t?.color)}`} loading="lazy" referrerpolicy="no-referrer">` : O`<span class="avatar fallback" style=${`--person-color:${this.color(t?.color)}`} aria-label=${t?.name || this.t("unassigned")}>${t?.initials || t?.name?.split(/\s+/).map((e) => e[0]).join("").slice(0, 2).toUpperCase() || "?"}</span>`;
+		return n ? D`<img class="avatar" src=${n} alt=${t.name} style=${`--person-color:${this.color(t?.color)}`} loading="lazy" referrerpolicy="no-referrer">` : D`<span class="avatar fallback" style=${`--person-color:${this.color(t?.color)}`} aria-label=${t?.name || this.t("unassigned")}>${t?.initials || t?.name?.split(/\s+/).map((e) => e[0]).join("").slice(0, 2).toUpperCase() || "?"}</span>`;
 	}
 	color(e) {
 		return /^#[0-9a-f]{3,8}$/i.test(e || "") ? e : "#64748b";
@@ -4634,7 +4685,7 @@ var $n = [
 		month: "long",
 		day: "numeric"
 	}) {
-		return R(e).toLocaleDateString(this.locale, t);
+		return L(e).toLocaleDateString(this.locale, t);
 	}
 	time(e) {
 		return new Date(e).toLocaleTimeString(this.locale, {
@@ -4644,7 +4695,7 @@ var $n = [
 		});
 	}
 	peopleOptions(e) {
-		return this.people.map((t) => O`<option value=${t.id} ?selected=${t.id === e}>${t.name}</option>`);
+		return this.people.map((t) => D`<option value=${t.id} ?selected=${t.id === e}>${t.name}</option>`);
 	}
 	groceryDefaultLabel(e) {
 		return {
@@ -4657,14 +4708,14 @@ var $n = [
 		if (!this._hass) return;
 		let e = ++this.loadSequence;
 		try {
-			let t = await Promise.all($n.map((e) => this._hass.callWS({
+			let t = await Promise.all(er.map((e) => this._hass.callWS({
 				type: "family_organizer/list",
 				resource: e
 			})));
 			if (e !== this.loadSequence) return;
-			this.data = Object.fromEntries($n.map((e, n) => [e, t[n]]));
+			this.data = Object.fromEntries(er.map((e, n) => [e, t[n]]));
 			let n = this.settingsData;
-			this.listId = Ze(this.data.groceries.lists || [], this.listId, n.default_grocery_list_id, !this.initialized), this.initialized ||= (this.calendarView = this.normalizedCalendarView(n.default_calendar_view || "list", n), this.scorePeriod = n.competition_default || "week", this.syncLook(), !0), this.error = "", this.loadOffers(e), !this.pinPersonId && !this.pinUnlocked && (this.pinPersonId = this.settingsData.current_user?.person_id || "");
+			this.listId = Qe(this.data.groceries.lists || [], this.listId, n.default_grocery_list_id, !this.initialized), this.initialized ||= (this.calendarView = this.normalizedCalendarView(n.default_calendar_view || "list", n), this.scorePeriod = n.competition_default || "week", this.syncLook(), !0), this.error = "", this.loadOffers(e), !this.pinPersonId && !this.pinUnlocked && (this.pinPersonId = this.settingsData.current_user?.person_id || "");
 			let r = this.pinPersonId || this.me?.id || this.people[0]?.id || "";
 			this.people.some((e) => e.id === this.todayPersonId) || (this.todayPersonId = r);
 			let i = this.people.filter((e) => ["parent", "parent_admin"].includes(e.role));
@@ -4759,7 +4810,7 @@ var $n = [
 		}
 	}
 	mutate(e, t, n = "items") {
-		let r = e === "calendar" && n === "items" ? Ye(t) : t;
+		let r = e === "calendar" && n === "items" ? Xe(t) : t;
 		return this._hass.callWS({
 			type: `family_organizer/${t.id ? "update" : "create"}`,
 			resource: e,
@@ -4778,7 +4829,7 @@ var $n = [
 			resource: n,
 			collection: r
 		}, e === "recipe" && (this.ingredientDraft = (t.ingredients || []).map((e) => ({
-			...Vt(e, this.settingsData.recipe_unit_system || "metric"),
+			...Gt(e, this.settingsData.recipe_unit_system || "metric"),
 			_originalIngredient: e
 		}))), this.mealTitleQuery = "", this.travelResult = "", this.scanned = void 0, e === "photo-frame" && this.browse(), e === "ai" && this.loadList("ai_entities").then((e) => this.aiEntities = e), e === "offers" && (this.offerStores = void 0, this._hass.callWS({ type: "family_organizer/offer_stores" }).then((e) => this.offerStores = e, (e) => {
 			this.offerStores = {
@@ -4858,8 +4909,8 @@ var $n = [
 	}
 	recipeImageFields(e) {
 		let t = this.remoteImage(e.image), n = !!e.image && !t;
-		return O`${this.field(n ? this.s("Replace image (URL)", "Afbeelding vervangen (URL)") : "Image URL", "image", t ? e.image : "", "url", !1, { placeholder: "https://…" })}
-      ${e.image ? O`<div class="chore-image-preview recipe-image-preview full"><img src=${e.image} alt="" loading="lazy" referrerpolicy="no-referrer">${String(e.image).startsWith("/api/family_organizer/recipe_image/") ? O`<span class="muted">${this.s("Stored locally in Home Assistant", "Lokaal opgeslagen in Home Assistant")}</span>` : A}<button type="button" class="subtle" @click=${() => {
+		return D`${this.field(n ? this.s("Replace image (URL)", "Afbeelding vervangen (URL)") : "Image URL", "image", t ? e.image : "", "url", !1, { placeholder: "https://…" })}
+      ${e.image ? D`<div class="chore-image-preview recipe-image-preview full"><img src=${e.image} alt="" loading="lazy" referrerpolicy="no-referrer">${String(e.image).startsWith("/api/family_organizer/recipe_image/") ? D`<span class="muted">${this.s("Stored locally in Home Assistant", "Lokaal opgeslagen in Home Assistant")}</span>` : k}<button type="button" class="subtle" @click=${() => {
 			this.editor &&= {
 				...this.editor,
 				item: {
@@ -4867,7 +4918,7 @@ var $n = [
 					image: null
 				}
 			};
-		}}>${this.s("Remove image", "Afbeelding verwijderen")}</button></div>` : A}
+		}}>${this.s("Remove image", "Afbeelding verwijderen")}</button></div>` : k}
       <p class="muted full">${this.s("When you save, the image is downloaded once and stored locally in Home Assistant.", "Bij het opslaan wordt de afbeelding één keer gedownload en lokaal in Home Assistant opgeslagen.")}</p>`;
 	}
 	async pickRewardImage(e) {
@@ -4978,7 +5029,7 @@ var $n = [
 					cook_time: t.cook_time,
 					tags: t.tags,
 					steps: t.steps,
-					ingredients: Gt(t.ingredient_lines || [], this.settingsData.recipe_unit_system || "metric"),
+					ingredients: Yt(t.ingredient_lines || [], this.settingsData.recipe_unit_system || "metric"),
 					source_url: t.source_url
 				});
 			} catch (e) {
@@ -5025,7 +5076,7 @@ var $n = [
 				...c,
 				title: u("title"),
 				start: s ? l : `${l}T${u("start")}:00`,
-				end: s ? z(f, 1) : `${f}T${u("end")}:00`,
+				end: s ? R(f, 1) : `${f}T${u("end")}:00`,
 				all_day: s,
 				description: u("description"),
 				location: u("location"),
@@ -5045,7 +5096,7 @@ var $n = [
 					type: "family_organizer/ha_event",
 					action: "create",
 					entity_id: u("calendar"),
-					item: Ye(c)
+					item: Xe(c)
 				}), this.s("Added to your calendar", "Toegevoegd aan je agenda"), !0);
 				return;
 			}
@@ -5055,12 +5106,12 @@ var $n = [
 					action: "update",
 					event_id: a.id,
 					scope: a._scope || "one",
-					item: Ye(c)
+					item: Xe(c)
 				}), i, !0);
 				return;
 			}
 			if (a._occurrence) {
-				let { recurrence: e, exdates: t, ...n } = Ye(c);
+				let { recurrence: e, exdates: t, ...n } = Xe(c);
 				await this.action(() => this._hass.callWS({
 					type: "family_organizer/change_occurrence",
 					event_id: a.id,
@@ -5139,7 +5190,7 @@ var $n = [
 				interval_days: l("interval_days"),
 				due_date: u("due_date") || null,
 				due_time: u("due_time") || null,
-				created: a.created || L(/* @__PURE__ */ new Date()),
+				created: a.created || I(/* @__PURE__ */ new Date()),
 				shared: d("shared"),
 				is_free: e,
 				retry_allowed: d("retry_allowed"),
@@ -5200,7 +5251,7 @@ var $n = [
 					amount: Number(t.amount),
 					unit: String(t.unit || "").trim(),
 					name: String(t.name || "").trim()
-				}, r = e && Vt(e, this.settingsData.recipe_unit_system || "metric");
+				}, r = e && Gt(e, this.settingsData.recipe_unit_system || "metric");
 				return r && n.amount === Number(r.amount) && n.unit === (r.unit || "") && n.name === r.name ? e : n;
 			});
 			if (e.some((e) => !e.name || !Number.isFinite(e.amount) || e.amount < 0)) {
@@ -5255,7 +5306,7 @@ var $n = [
 		} else if (i === "person") {
 			o = "people";
 			let e = {}, t = u("role"), n = t === "parent" || t === "parent_admin";
-			er.forEach((t) => {
+			tr.forEach((t) => {
 				let n = u(t);
 				n !== "default" && (e[t] = n === "allow");
 			}), c = {
@@ -5434,10 +5485,10 @@ var $n = [
 			await this.action(() => this._hass.callWS({
 				type: "family_organizer/settings",
 				settings: e
-			}), this.languageCode === "nl" ? "Voorkeuren opgeslagen" : "Preferences saved", !0) && (this.localOverview = void 0, this.calendarView = this.normalizedCalendarView(e.default_calendar_view || this.calendarView, e), Rn({
+			}), this.languageCode === "nl" ? "Voorkeuren opgeslagen" : "Preferences saved", !0) && (this.localOverview = void 0, this.calendarView = this.normalizedCalendarView(e.default_calendar_view || this.calendarView, e), zn({
 				theme: e.theme,
 				palette: e.palette,
-				menu: Nn(e.layout)
+				menu: Pn(e.layout)
 			}));
 			return;
 		}
@@ -5453,7 +5504,7 @@ var $n = [
 		}), await this.action(() => this.mutate(o, c, s), a.id ? this.languageCode === "nl" ? "Wijzigingen opgeslagen" : "Changes saved" : this.languageCode === "nl" ? "Toegevoegd aan je gezinsorganizer" : "Added to your family organizer", !0));
 	}
 	render() {
-		let e = Q.find((e) => e.id === this.page), { skin: t, look: n } = Pn(this.look.palette, this.look.theme, this._hass?.themes?.darkMode), r = this.look.menu === "top", i = this.look.menu === "bottom", a = [
+		let e = Q.find((e) => e.id === this.page), { skin: t, look: n } = Fn(this.look.palette, this.look.theme, this._hass?.themes?.darkMode), r = this.look.menu === "top", i = this.look.menu === "bottom", a = [
 			{
 				label: this.x("Plan"),
 				description: this.s("Calendar, daily planning and meals.", "Agenda, dagplanning en maaltijden."),
@@ -5478,28 +5529,28 @@ var $n = [
 				pages: ["contacts", "settings"]
 			}
 		];
-		return O`<div class="app" data-theme=${n} data-skin=${t || A} data-layout=${r ? "sweethome" : "classic"} data-bottom-nav=${i} data-menu=${this.look.menu}>
+		return D`<div class="app" data-theme=${n} data-skin=${t || k} data-layout=${r ? "sweethome" : "classic"} data-bottom-nav=${i} data-menu=${this.look.menu}>
       <a class="skip-link" href="#main" @click=${(e) => {
 			e.preventDefault(), this.renderRoot.querySelector("main").focus();
 		}}>${this.t("skip_content")}</a>
-      ${r ? this.sweetHeader() : O`<aside class="sidebar"><a class="brand" href="#fo/today" @click=${() => this.navigate("today")}><span class="brand-symbol">⌂</span><span>Family<br><strong>Planner</strong></span></a><p class="eyebrow">${this.x("Daily planning made calm")}</p>
+      ${r ? this.sweetHeader() : D`<aside class="sidebar"><a class="brand" href="#fo/today" @click=${() => this.navigate("today")}><span class="brand-symbol">⌂</span><span>Family<br><strong>Planner</strong></span></a><p class="eyebrow">${this.x("Daily planning made calm")}</p>
         <button class="quick-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><span aria-hidden="true">+</span> ${this.t("quick_add")}</button>
-        ${a.map((e) => O`<div class="sidebar-family"><span class="eyebrow">${e.label}</span><nav aria-label=${e.label}>${e.pages.map((e) => {
+        ${a.map((e) => D`<div class="sidebar-family"><span class="eyebrow">${e.label}</span><nav aria-label=${e.label}>${e.pages.map((e) => {
 			let t = Q.find((t) => t.id === e);
-			return O`<button class=${this.page === t.id ? "active" : ""} aria-current=${this.page === t.id ? "page" : A} @click=${() => this.navigate(t.id)}><span class="nav-icon" aria-hidden="true">${t.icon}</span>${this.pageName(t.id, t.name)}</button>`;
+			return D`<button class=${this.page === t.id ? "active" : ""} aria-current=${this.page === t.id ? "page" : k} @click=${() => this.navigate(t.id)}><span class="nav-icon" aria-hidden="true">${t.icon}</span>${this.pageName(t.id, t.name)}</button>`;
 		})}</nav><p>${e.description}</p></div>`)}
         ${this.houseButton("sidebar-ha-menu")}${this.haMenuButton()}
         <small class="sidebar-note">${this.t("made_together")}</small>
       </aside>`}
-      <div class="workspace">${r ? A : this.bar()}${r ? O`<h1 class="sr-only">${this.pageName(this.page, Q.find((e) => e.id === this.page)?.name || "")}</h1>` : this.page === "calendar" || this.page === "today" ? A : O`<header class="topbar"><div><h1>${this.pageName(e.id, e.name)}</h1><p>${this.pageSubtitle(e.id, e.subtitle)}</p></div></header>`}
+      <div class="workspace">${r ? k : this.bar()}${r ? D`<h1 class="sr-only">${this.pageName(this.page, Q.find((e) => e.id === this.page)?.name || "")}</h1>` : this.page === "calendar" || this.page === "today" ? k : D`<header class="topbar"><div><h1>${this.pageName(e.id, e.name)}</h1><p>${this.pageSubtitle(e.id, e.subtitle)}</p></div></header>`}
         <main id="main" tabindex="-1" aria-busy=${this.loading || this.saving}>
-          ${this.error && !this.editor ? O`<div class="banner error" role="alert"><span>${this.error}</span><button @click=${() => void this.load()}>${this.t("retry")}</button></div>` : A}
-          ${this.loading ? O`<div class="empty loading" role="status"><span class="spinner"></span><h2>${this.t("getting_together")}</h2><p>${this.t("loading_copy")}</p></div>` : this.data.people ? this.renderPage() : O`<div class="empty"><h2>${this.t("could_not_load")}</h2><p>${this.t("check_connection_permissions")}</p><button class="primary" @click=${() => void this.load()}>${this.t("try_again")}</button></div>`}
+          ${this.error && !this.editor ? D`<div class="banner error" role="alert"><span>${this.error}</span><button @click=${() => void this.load()}>${this.t("retry")}</button></div>` : k}
+          ${this.loading ? D`<div class="empty loading" role="status"><span class="spinner"></span><h2>${this.t("getting_together")}</h2><p>${this.t("loading_copy")}</p></div>` : this.data.people ? this.renderPage() : D`<div class="empty"><h2>${this.t("could_not_load")}</h2><p>${this.t("check_connection_permissions")}</p><button class="primary" @click=${() => void this.load()}>${this.t("try_again")}</button></div>`}
         </main>
       </div>
-      ${r ? A : i ? this.floatingNavigationBar() : O`<nav class="mobile-nav" aria-label=${this.x("Mobile navigation")}>${Q.map((e) => O`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : A} @click=${() => this.navigate(e.id)}><span aria-hidden="true">${e.icon}</span>${this.pageName(e.id, e.name)}</button>`)}${this.houseButton()}${this.haMenuButton(!0)}</nav>`}
-      ${this.editor ? this.dialog() : A}
-      ${this.frame ? this.photoFrame() : A}
+      ${r ? k : i ? this.floatingNavigationBar() : D`<nav class="mobile-nav" aria-label=${this.x("Mobile navigation")}>${Q.map((e) => D`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : k} @click=${() => this.navigate(e.id)}><span aria-hidden="true">${e.icon}</span>${this.pageName(e.id, e.name)}</button>`)}${this.houseButton()}${this.haMenuButton(!0)}</nav>`}
+      ${this.editor ? this.dialog() : k}
+      ${this.frame ? this.photoFrame() : k}
     </div>`;
 	}
 	async exportCalendar() {
@@ -5513,18 +5564,18 @@ var $n = [
 		}
 	}
 	haMenuButton(e = !1) {
-		return O`<button type="button" class=${`ha-shell-menu ${e ? "" : "sidebar-ha-menu"}`} aria-label=${this.kiosk.open ? this.s("Hide the menu of Home Assistant", "Menu van Home Assistant verbergen") : this.t("open_ha_navigation")} @click=${() => this.kiosk.press()}><span class="ha-menu-icon" aria-hidden="true"></span><span>${e ? this.t("ha_menu") : this.t("home_assistant")}</span></button>`;
+		return D`<button type="button" class=${`ha-shell-menu ${e ? "" : "sidebar-ha-menu"}`} aria-label=${this.kiosk.open ? this.s("Hide the menu of Home Assistant", "Menu van Home Assistant verbergen") : this.t("open_ha_navigation")} @click=${() => this.kiosk.press()}><span class="ha-menu-icon" aria-hidden="true"></span><span>${e ? this.t("ha_menu") : this.t("home_assistant")}</span></button>`;
 	}
 	kioskChoice() {
-		let e = this.s("Kiosk mode", "Kiosk mode"), t = xn(), n = wn(this._hass);
-		return O`<h4 class="layout-title">${e}</h4><div class="theme-options layout-options" role="group" aria-label=${e}>${[!1, !0].map((e) => O`<button class=${t === e ? "active" : ""} aria-pressed=${t === e} ?disabled=${!n} @click=${() => Sn(e)}><ha-icon icon=${e ? "mdi:fullscreen" : "mdi:dock-left"} aria-hidden="true"></ha-icon>${e ? this.s("On", "Aan") : this.s("Off", "Uit")}</button>`)}</div>
+		let e = this.s("Kiosk mode", "Kiosk mode"), t = Y(), n = En(this._hass);
+		return D`<h4 class="layout-title">${e}</h4><div class="theme-options layout-options" role="group" aria-label=${e}>${[!1, !0].map((e) => D`<button class=${t === e ? "active" : ""} aria-pressed=${t === e} ?disabled=${!n} @click=${() => wn(e)}><ha-icon icon=${e ? "mdi:fullscreen" : "mdi:dock-left"} aria-hidden="true"></ha-icon>${e ? this.s("On", "Aan") : this.s("Off", "Uit")}</button>`)}</div>
       <p class="muted">${n ? this.s("The menu of Home Assistant disappears on this device. The button Home Assistant brings it back, and after a minute without touching the screen it goes away again.", "Het menu van Home Assistant verdwijnt op dit apparaat. Met de knop Home Assistant haal je het terug, en na een minuut niets doen verdwijnt het weer.") : this.s("This needs Home Assistant 2026.1 or newer.", "Hiervoor is Home Assistant 2026.1 of nieuwer nodig.")}</p>`;
 	}
 	lookChoice(e, t, n) {
-		return O`<h4 class="layout-title">${e}</h4><div class="theme-options layout-options" role="group" aria-label=${e}>${n.map((e) => O`<button class=${this.look[t] === e.id ? "active" : ""} aria-pressed=${this.look[t] === e.id} @click=${() => Rn({ [t]: e.id })}><span aria-hidden="true">${e.icon}</span>${this.s(e.en, e.nl)}</button>`)}</div>`;
+		return D`<h4 class="layout-title">${e}</h4><div class="theme-options layout-options" role="group" aria-label=${e}>${n.map((e) => D`<button class=${this.look[t] === e.id ? "active" : ""} aria-pressed=${this.look[t] === e.id} @click=${() => zn({ [t]: e.id })}><span aria-hidden="true">${e.icon}</span>${this.s(e.en, e.nl)}</button>`)}</div>`;
 	}
 	floatingNavigationBar() {
-		return O`<nav class="floating-nav" aria-label=${this.x("Navigation")}><button class="floating-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><span aria-hidden="true">+</span><span>${this.t("quick_add")}</span></button>${Q.map((e) => O`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : A} @click=${() => this.navigate(e.id)}><span aria-hidden="true">${e.icon}</span><span>${this.pageName(e.id, e.name)}</span></button>`)}${this.houseButton()}${this.haMenuButton()}</nav>`;
+		return D`<nav class="floating-nav" aria-label=${this.x("Navigation")}><button class="floating-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><span aria-hidden="true">+</span><span>${this.t("quick_add")}</span></button>${Q.map((e) => D`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : k} @click=${() => this.navigate(e.id)}><span aria-hidden="true">${e.icon}</span><span>${this.pageName(e.id, e.name)}</span></button>`)}${this.houseButton()}${this.haMenuButton()}</nav>`;
 	}
 	get housePath() {
 		let e = this.homePanel;
@@ -5535,27 +5586,27 @@ var $n = [
 	}
 	houseButton(e = "") {
 		let t = this.housePath;
-		return t ? O`<button type="button" class=${`ha-shell-menu house-button ${e}`} @click=${() => fn(t)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : A;
+		return t ? D`<button type="button" class=${`ha-shell-menu house-button ${e}`} @click=${() => hn(t)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : k;
 	}
 	titleIcon(e, t) {
-		return this.look.menu === "top" ? O`<span class="list-card-icon" style=${`--list-color:${t}`}><ha-icon icon=${e} aria-hidden="true"></ha-icon></span>` : A;
+		return this.look.menu === "top" ? D`<span class="list-card-icon" style=${`--list-color:${t}`}><ha-icon icon=${e} aria-hidden="true"></ha-icon></span>` : k;
 	}
 	todayHeading(e, t, n, r, i, a) {
-		return this.look.menu === "top" ? O`<div class="title-row">${this.titleIcon(e, t)}<h3>${n}</h3>${r ? O`<span class="list-card-count" style=${`--list-color:${t}`}>${r}</span>` : A}</div>` : O`<div><span class="eyebrow">${i}</span><h3>${a}</h3></div>`;
+		return this.look.menu === "top" ? D`<div class="title-row">${this.titleIcon(e, t)}<h3>${n}</h3>${r ? D`<span class="list-card-count" style=${`--list-color:${t}`}>${r}</span>` : k}</div>` : D`<div><span class="eyebrow">${i}</span><h3>${a}</h3></div>`;
 	}
 	sweetHeader() {
-		let e = /* @__PURE__ */ new Date(), t = L(e), n = e.getHours(), r = this.housePath;
-		this.x(n < 12 ? "Good morning" : n < 18 ? "Good afternoon" : "Good evening"), U((this.data.calendar?.items || []).filter((e) => e.shared !== !1 && !e.all_day), t, t).filter((t) => new Date(t.start) > e).sort((e, t) => String(e.start).localeCompare(String(t.start)))[0];
+		let e = /* @__PURE__ */ new Date(), t = I(e), n = e.getHours(), r = this.housePath;
+		this.x(n < 12 ? "Good morning" : n < 18 ? "Good afternoon" : "Good evening"), V((this.data.calendar?.items || []).filter((e) => e.shared !== !1 && !e.all_day), t, t).filter((t) => new Date(t.start) > e).sort((e, t) => String(e.start).localeCompare(String(t.start)))[0];
 		let i = (this.data.groceries?.meal_slots || []).find((e) => e.day === t && (e.slot || e.meal) === "dinner");
-		return i && (i.title || (this.data.recipes?.items || []).find((e) => e.id === i.recipe_id)?.title), O`<header class="sweet-header">${this.bar()}
-      <nav class="sweet-tabs" aria-label=${this.x("Navigation")}>${Q.map((e) => O`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : A} aria-label=${this.pageName(e.id, e.name)} title=${this.pageName(e.id, e.name)} @click=${() => this.navigate(e.id)}><ha-icon icon=${tr[e.id]} aria-hidden="true"></ha-icon><span>${this.pageName(e.id, e.name)}</span></button>`)}<span class="sweet-tab-end">${r ? O`<button class="sweet-chip" style="--c:var(--green)" @click=${() => fn(r)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : A}
+		return i && (i.title || (this.data.recipes?.items || []).find((e) => e.id === i.recipe_id)?.title), D`<header class="sweet-header">${this.bar()}
+      <nav class="sweet-tabs" aria-label=${this.x("Navigation")}>${Q.map((e) => D`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : k} aria-label=${this.pageName(e.id, e.name)} title=${this.pageName(e.id, e.name)} @click=${() => this.navigate(e.id)}><ha-icon icon=${nr[e.id]} aria-hidden="true"></ha-icon><span>${this.pageName(e.id, e.name)}</span></button>`)}<span class="sweet-tab-end">${r ? D`<button class="sweet-chip" style="--c:var(--green)" @click=${() => hn(r)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : k}
           <button class="sweet-chip sweet-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon><span>${this.t("quick_add")}</span></button>
           ${this.haMenuButton()}</span></nav>
     </header>`;
 	}
 	settingsPinGate() {
 		let e = this.people.filter((e) => ["parent", "parent_admin"].includes(e.role));
-		return O`<section class="surface lock-screen"><h2>${this.s("Unlock settings", "Instellingen ontgrendelen")}</h2><p class="muted">${this.s("Enter a PIN from a parent or family administrator to open Settings.", "Voer een pincode van een ouder of gezinsbeheerder in om Instellingen te openen.")}</p>${e.length ? O`<form @submit=${(e) => void this.verifySettingsPin(e)}><label>${this.t("family_member")}<select name="person" @change=${(e) => this.switchSettingsPinPerson(e.target.value)}>${e.map((e) => O`<option value=${e.id} ?selected=${e.id === this.settingsPinPersonId}>${e.name}</option>`)}</select></label><label>${this.t("pin")}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autofocus></label><div class="dialog-footer"><button class="primary" type="submit" ?disabled=${this.saving}>${this.t("unlock")}</button></div></form>` : O`<p class="muted">${this.s("No parent/admin profile is available yet.", "Er is nog geen ouder/beheerder-profiel beschikbaar.")}</p>`}</section>`;
+		return D`<section class="surface lock-screen"><h2>${this.s("Unlock settings", "Instellingen ontgrendelen")}</h2><p class="muted">${this.s("Enter a PIN from a parent or family administrator to open Settings.", "Voer een pincode van een ouder of gezinsbeheerder in om Instellingen te openen.")}</p>${e.length ? D`<form @submit=${(e) => void this.verifySettingsPin(e)}><label>${this.t("family_member")}<select name="person" @change=${(e) => this.switchSettingsPinPerson(e.target.value)}>${e.map((e) => D`<option value=${e.id} ?selected=${e.id === this.settingsPinPersonId}>${e.name}</option>`)}</select></label><label>${this.t("pin")}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autofocus></label><div class="dialog-footer"><button class="primary" type="submit" ?disabled=${this.saving}>${this.t("unlock")}</button></div></form>` : D`<p class="muted">${this.s("No parent/admin profile is available yet.", "Er is nog geen ouder/beheerder-profiel beschikbaar.")}</p>`}</section>`;
 	}
 	renderPage() {
 		switch (this.page) {
@@ -5570,10 +5621,10 @@ var $n = [
 		}
 	}
 	empty(e, t, n) {
-		return O`<div class="empty"><span class="empty-icon" aria-hidden="true">✧</span><h3>${this.x(e)}</h3><p>${this.x(t)}</p>${n || A}</div>`;
+		return D`<div class="empty"><span class="empty-icon" aria-hidden="true">✧</span><h3>${this.x(e)}</h3><p>${this.x(t)}</p>${n || k}</div>`;
 	}
 	addButton(e, t, n, r = {}) {
-		return n ? O`<button class="primary" @click=${() => this.openEditor(t, r)}>+ ${this.x(e)}</button>` : A;
+		return n ? D`<button class="primary" @click=${() => this.openEditor(t, r)}>+ ${this.x(e)}</button>` : k;
 	}
 	choresAdmins() {
 		return this.people.filter((e) => ["parent", "parent_admin"].includes(e.role));
@@ -5608,7 +5659,7 @@ var $n = [
 		}
 	}
 	calendarCategories() {
-		return pt(this.data.calendar.categories, (e, t) => this.s(e, t));
+		return ht(this.data.calendar.categories, (e, t) => this.s(e, t));
 	}
 	calendarCategory(e) {
 		return this.calendarCategories().find((t) => t.id === (e || "other")) || this.calendarCategories().at(-1);
@@ -5618,11 +5669,11 @@ var $n = [
 	}
 	toggleCalendarSource(e) {
 		let t = new Set(this.hiddenCalendarSources);
-		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarSources = t, Qn("family-organizer-hidden-calendar-sources", t);
+		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarSources = t, $n("family-organizer-hidden-calendar-sources", t);
 	}
 	toggleCalendarCategory(e) {
 		let t = new Set(this.hiddenCalendarCategories);
-		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarCategories = t, Qn("family-organizer-hidden-calendar-categories", t);
+		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarCategories = t, $n("family-organizer-hidden-calendar-categories", t);
 	}
 	togglePersonFilter(e) {
 		let t = new Set(this.personFilter);
@@ -5677,25 +5728,25 @@ var $n = [
 			month: "short",
 			day: "numeric"
 		}), r = this.personFilter.size === 1 ? this.person([...this.personFilter][0]) : void 0;
-		return O`<div class="calendar-header"><button class="calendar-header-day" @click=${() => this.openDatePicker()}><span class="calendar-header-kicker">${this.s("Day", "Dag")}</span><strong>${n}</strong><small>${t}</small></button><div class="calendar-header-people">${this.people.map((e) => O`<button class=${this.personFilter.has(e.id) && r ? "calendar-person active" : "calendar-person"} style=${`--person-color:${this.color(e.color)}`} @click=${() => {
+		return D`<div class="calendar-header"><button class="calendar-header-day" @click=${() => this.openDatePicker()}><span class="calendar-header-kicker">${this.s("Day", "Dag")}</span><strong>${n}</strong><small>${t}</small></button><div class="calendar-header-people">${this.people.map((e) => D`<button class=${this.personFilter.has(e.id) && r ? "calendar-person active" : "calendar-person"} style=${`--person-color:${this.color(e.color)}`} @click=${() => {
 			this.selectTodayPerson(e.id), this.page = "today", this.navigate("today");
-		}} title=${e.name}>${this.avatar(e.id)}</button>`)}</div><div class="calendar-header-actions"><button class="calendar-header-filter" @click=${() => this.openCalendarFilters()} aria-label=${this.s("Open filters", "Open filters")}><span aria-hidden="true">⚙</span><span>${this.s("Filters", "Filters")}</span></button><button class="calendar-header-add" ?disabled=${!this.canEvent()} @click=${() => this.openEditor("event", { day: this.selectedDay })} aria-label=${this.s("Add appointment", "Afspraak toevoegen")}><span aria-hidden="true">+</span><span>${this.s("Add appointment", "Afspraak toevoegen")}</span></button><div class="calendar-header-nav"><button class="icon-button" aria-label=${this.s("Previous period", "Vorige periode")} @click=${() => this.selectedDay = Ue(this.selectedDay, e, -1)}>‹</button><button @click=${() => this.selectedDay = L(/* @__PURE__ */ new Date())}>${this.s("Today", "Vandaag")}</button><button class="icon-button" aria-label=${this.s("Next period", "Volgende periode")} @click=${() => this.selectedDay = Ue(this.selectedDay, e, 1)}>›</button></div></div></div>`;
+		}} title=${e.name}>${this.avatar(e.id)}</button>`)}</div><div class="calendar-header-actions"><button class="calendar-header-filter" @click=${() => this.openCalendarFilters()} aria-label=${this.s("Open filters", "Open filters")}><span aria-hidden="true">⚙</span><span>${this.s("Filters", "Filters")}</span></button><button class="calendar-header-add" ?disabled=${!this.canEvent()} @click=${() => this.openEditor("event", { day: this.selectedDay })} aria-label=${this.s("Add appointment", "Afspraak toevoegen")}><span aria-hidden="true">+</span><span>${this.s("Add appointment", "Afspraak toevoegen")}</span></button><div class="calendar-header-nav"><button class="icon-button" aria-label=${this.s("Previous period", "Vorige periode")} @click=${() => this.selectedDay = We(this.selectedDay, e, -1)}>‹</button><button @click=${() => this.selectedDay = I(/* @__PURE__ */ new Date())}>${this.s("Today", "Vandaag")}</button><button class="icon-button" aria-label=${this.s("Next period", "Volgende periode")} @click=${() => this.selectedDay = We(this.selectedDay, e, 1)}>›</button></div></div></div>`;
 	}
 	calendarFilterPanel(e) {
 		let t = this.calendarFilterSummary(), n = (e) => this.togglePersonFilter(e);
-		return this.calendarOverlay ? O`<div class="calendar-popup-backdrop" @click=${() => this.calendarOverlay = null}><section class="calendar-popup" role="dialog" aria-modal="true" @click=${(e) => e.stopPropagation()}><header class="calendar-popup-header"><div><span class="eyebrow">${this.s("Applied filters", "Toegepaste filters")}</span><p>${t.length ? t.join(" · ") : this.s("No filters applied", "Geen filters toegepast")}</p></div><button class="icon-button" @click=${() => this.calendarOverlay = null}>×</button></header><div class="segmented popup-tabs" role="tablist"><button class=${this.calendarOverlay === "filters" ? "active" : ""} aria-selected=${this.calendarOverlay === "filters"} @click=${() => this.openCalendarFilters()}>${this.s("Filters", "Filters")}</button><button class=${this.calendarOverlay === "views" ? "active" : ""} aria-selected=${this.calendarOverlay === "views"} @click=${() => this.openCalendarViews()}>${this.s("View options", "Weergave opties")}</button><button class=${this.calendarOverlay === "date" ? "active" : ""} aria-selected=${this.calendarOverlay === "date"} @click=${() => this.openDatePicker()}>${this.s("Date", "Datum")}</button></div>${this.calendarOverlay === "date" ? O`<div class="popup-section"><label>${this.s("Go to date", "Ga naar datum")}<input type="date" .value=${this.selectedDay} @change=${(e) => {
+		return this.calendarOverlay ? D`<div class="calendar-popup-backdrop" @click=${() => this.calendarOverlay = null}><section class="calendar-popup" role="dialog" aria-modal="true" @click=${(e) => e.stopPropagation()}><header class="calendar-popup-header"><div><span class="eyebrow">${this.s("Applied filters", "Toegepaste filters")}</span><p>${t.length ? t.join(" · ") : this.s("No filters applied", "Geen filters toegepast")}</p></div><button class="icon-button" @click=${() => this.calendarOverlay = null}>×</button></header><div class="segmented popup-tabs" role="tablist"><button class=${this.calendarOverlay === "filters" ? "active" : ""} aria-selected=${this.calendarOverlay === "filters"} @click=${() => this.openCalendarFilters()}>${this.s("Filters", "Filters")}</button><button class=${this.calendarOverlay === "views" ? "active" : ""} aria-selected=${this.calendarOverlay === "views"} @click=${() => this.openCalendarViews()}>${this.s("View options", "Weergave opties")}</button><button class=${this.calendarOverlay === "date" ? "active" : ""} aria-selected=${this.calendarOverlay === "date"} @click=${() => this.openDatePicker()}>${this.s("Date", "Datum")}</button></div>${this.calendarOverlay === "date" ? D`<div class="popup-section"><label>${this.s("Go to date", "Ga naar datum")}<input type="date" .value=${this.selectedDay} @change=${(e) => {
 			let t = e.target.value;
 			t && (this.selectedDay = t);
-		}}></label></div>` : this.calendarOverlay === "views" ? O`<div class="popup-section"><div class="view-option-list">${this.availableCalendarViews().map(([t, n]) => O`<button class=${e === t ? "active" : ""} aria-pressed=${e === t} @click=${() => {
+		}}></label></div>` : this.calendarOverlay === "views" ? D`<div class="popup-section"><div class="view-option-list">${this.availableCalendarViews().map(([t, n]) => D`<button class=${e === t ? "active" : ""} aria-pressed=${e === t} @click=${() => {
 			this.calendarView = String(t), this.calendarOverlay = null;
-		}}>${n}</button>`)}</div></div>` : O`<div class="popup-section"><label class="full-search">${this.s("Search events", "Zoek afspraken")}<input class="calendar-search" type="search" placeholder=${this.s("Search events…", "Zoek afspraken…")} .value=${this.calendarSearch} @input=${(e) => this.calendarSearch = e.target.value}></label><div class="popup-columns"><section><h4>${this.s("Agendas", "Agenda's")}</h4>${(this.data.calendar.sources || []).map((e) => O`<button class=${this.hiddenCalendarSources.has(e.id) ? "toggle-row hidden" : "toggle-row"} @click=${() => this.toggleCalendarSource(e.id)}><span><strong>${e.name}</strong><small>${this.calendarSourceSource(e)}</small></span><span aria-hidden="true">${this.hiddenCalendarSources.has(e.id) ? this.s("Hidden", "Verborgen") : this.s("Shown", "Zichtbaar")}</span></button>`)}<h4>${this.s("Categories", "Categorieën")}</h4>${this.calendarCategories().map((e) => O`<button class=${this.hiddenCalendarCategories.has(e.id) ? "toggle-row hidden" : "toggle-row"} @click=${() => this.toggleCalendarCategory(e.id)} style=${`--event-color:${e.color}`}><span><strong><span class="category-emoji" aria-hidden="true">${e.icon}</span>${e.label}</strong><small>${this.s("Use this color", "Gebruik deze kleur")}</small></span><span aria-hidden="true">${this.hiddenCalendarCategories.has(e.id) ? this.s("Hidden", "Verborgen") : this.s("Shown", "Zichtbaar")}</span></button>`)}${this.can("manage_calendar_all") ? O`<button class="text-button" @click=${() => this.openEditor("calendar-categories", {})}>${this.s("Manage categories", "Categorieën beheren")}</button>` : A}</section><section><h4>${this.s("Family members", "Gezinsleden")}</h4><button class=${this.personFilter.size ? "toggle-row" : "toggle-row active"} @click=${() => this.personFilter = /* @__PURE__ */ new Set()}><span><strong>${this.s("Everyone", "Iedereen")}</strong><small>${this.s("Show all appointments", "Toon alle afspraken")}</small></span><span aria-hidden="true">✓</span></button>${this.people.map((e) => O`<button class=${this.personFilter.has(e.id) ? "toggle-row active" : "toggle-row"} @click=${() => n(e.id)}><span><strong>${e.name}</strong><small>${this.personFilter.has(e.id) ? this.s("Visible", "Zichtbaar") : this.s("Hidden", "Verborgen")}</small></span>${this.avatar(e.id)}</button>`)}</section></div></div>`}</section></div>` : A;
+		}}>${n}</button>`)}</div></div>` : D`<div class="popup-section"><label class="full-search">${this.s("Search events", "Zoek afspraken")}<input class="calendar-search" type="search" placeholder=${this.s("Search events…", "Zoek afspraken…")} .value=${this.calendarSearch} @input=${(e) => this.calendarSearch = e.target.value}></label><div class="popup-columns"><section><h4>${this.s("Agendas", "Agenda's")}</h4>${(this.data.calendar.sources || []).map((e) => D`<button class=${this.hiddenCalendarSources.has(e.id) ? "toggle-row hidden" : "toggle-row"} @click=${() => this.toggleCalendarSource(e.id)}><span><strong>${e.name}</strong><small>${this.calendarSourceSource(e)}</small></span><span aria-hidden="true">${this.hiddenCalendarSources.has(e.id) ? this.s("Hidden", "Verborgen") : this.s("Shown", "Zichtbaar")}</span></button>`)}<h4>${this.s("Categories", "Categorieën")}</h4>${this.calendarCategories().map((e) => D`<button class=${this.hiddenCalendarCategories.has(e.id) ? "toggle-row hidden" : "toggle-row"} @click=${() => this.toggleCalendarCategory(e.id)} style=${`--event-color:${e.color}`}><span><strong><span class="category-emoji" aria-hidden="true">${e.icon}</span>${e.label}</strong><small>${this.s("Use this color", "Gebruik deze kleur")}</small></span><span aria-hidden="true">${this.hiddenCalendarCategories.has(e.id) ? this.s("Hidden", "Verborgen") : this.s("Shown", "Zichtbaar")}</span></button>`)}${this.can("manage_calendar_all") ? D`<button class="text-button" @click=${() => this.openEditor("calendar-categories", {})}>${this.s("Manage categories", "Categorieën beheren")}</button>` : k}</section><section><h4>${this.s("Family members", "Gezinsleden")}</h4><button class=${this.personFilter.size ? "toggle-row" : "toggle-row active"} @click=${() => this.personFilter = /* @__PURE__ */ new Set()}><span><strong>${this.s("Everyone", "Iedereen")}</strong><small>${this.s("Show all appointments", "Toon alle afspraken")}</small></span><span aria-hidden="true">✓</span></button>${this.people.map((e) => D`<button class=${this.personFilter.has(e.id) ? "toggle-row active" : "toggle-row"} @click=${() => n(e.id)}><span><strong>${e.name}</strong><small>${this.personFilter.has(e.id) ? this.s("Visible", "Zichtbaar") : this.s("Hidden", "Verborgen")}</small></span>${this.avatar(e.id)}</button>`)}</section></div></div>`}</section></div>` : k;
 	}
 	calendar() {
-		let e = this.normalizedCalendarView(this.calendarView), t = qe(this.selectedDay, e, this.firstDay), n = U(this.data.calendar.items || [], t[0], t.at(-1)), r = this.calendarSearch.trim().toLowerCase(), i = this.filteredCalendarEvents(n).filter((e) => !r || [
+		let e = this.normalizedCalendarView(this.calendarView), t = Je(this.selectedDay, e, this.firstDay), n = V(this.data.calendar.items || [], t[0], t.at(-1)), r = this.calendarSearch.trim().toLowerCase(), i = this.filteredCalendarEvents(n).filter((e) => !r || [
 			e.title,
 			e.location,
 			e.description
-		].some((e) => String(e || "").toLowerCase().includes(r))), a = W(i, this.selectedDay), o = (this.data.calendar.items || []).filter((e) => ut(e.recurrence) && (!this.personFilter.size || (e.person_ids || []).some((e) => this.personFilter.has(e)))), s = this.localOverview ?? this.settingsData.overview_collapsed, c = e === "month" ? this.date(this.selectedDay, {
+		].some((e) => String(e || "").toLowerCase().includes(r))), a = H(i, this.selectedDay), o = (this.data.calendar.items || []).filter((e) => ft(e.recurrence) && (!this.personFilter.size || (e.person_ids || []).some((e) => this.personFilter.has(e)))), s = this.localOverview ?? this.settingsData.overview_collapsed, c = e === "month" ? this.date(this.selectedDay, {
 			month: "long",
 			year: "numeric"
 		}) : e === "day" ? this.date(this.selectedDay) : `${this.date(t[0], {
@@ -5706,40 +5757,40 @@ var $n = [
 			day: "numeric",
 			year: "numeric"
 		})}`;
-		return O`<section aria-label=${this.s("Family calendar", "Gezinsagenda")}>${e === "list" ? A : this.calendarHeader(e, c)}${this.calendarFilterPanel(e)}<div class=${`calendar-shell overview-${this.settingsData.overview_position || "right"} ${s || this.settingsData.overview_position === "hidden" ? "overview-closed" : ""}`}><div class="calendar-surface">${this.calendarView === "month" ? O`<div class="weekday-row">${t.slice(0, 7).map((e) => O`<span>${this.date(e, { weekday: "short" })}</span>`)}</div><div class="month-grid">${t.map((e) => {
-			let t = W(i, e);
-			return O`<div class=${`month-cell ${e.slice(0, 7) === this.selectedDay.slice(0, 7) ? "" : "outside"} ${e === this.selectedDay ? "selected" : ""}`}>
-            <div class="cell-heading"><button class=${e === L(/* @__PURE__ */ new Date()) ? "day-number today" : "day-number"} aria-label=${`${this.s("Agenda for", "Agenda voor")} ${this.date(e)}`} aria-pressed=${e === this.selectedDay} @click=${() => this.selectedDay = e}>${R(e).getDate()}</button>${this.canEvent() ? O`<button class="date-add" aria-label=${`${this.s("Add event on", "Afspraak toevoegen op")} ${this.date(e)}`} @click=${() => {
+		return D`<section aria-label=${this.s("Family calendar", "Gezinsagenda")}>${e === "list" ? k : this.calendarHeader(e, c)}${this.calendarFilterPanel(e)}<div class=${`calendar-shell overview-${this.settingsData.overview_position || "right"} ${s || this.settingsData.overview_position === "hidden" ? "overview-closed" : ""}`}><div class="calendar-surface">${this.calendarView === "month" ? D`<div class="weekday-row">${t.slice(0, 7).map((e) => D`<span>${this.date(e, { weekday: "short" })}</span>`)}</div><div class="month-grid">${t.map((e) => {
+			let t = H(i, e);
+			return D`<div class=${`month-cell ${e.slice(0, 7) === this.selectedDay.slice(0, 7) ? "" : "outside"} ${e === this.selectedDay ? "selected" : ""}`}>
+            <div class="cell-heading"><button class=${e === I(/* @__PURE__ */ new Date()) ? "day-number today" : "day-number"} aria-label=${`${this.s("Agenda for", "Agenda voor")} ${this.date(e)}`} aria-pressed=${e === this.selectedDay} @click=${() => this.selectedDay = e}>${L(e).getDate()}</button>${this.canEvent() ? D`<button class="date-add" aria-label=${`${this.s("Add event on", "Afspraak toevoegen op")} ${this.date(e)}`} @click=${() => {
 				this.selectedDay = e, this.openEditor("event", { day: e });
-			}}>+</button>` : A}</div>
+			}}>+</button>` : k}</div>
             <button class="cell-create" aria-label=${`${this.s("Create event on", "Afspraak maken op")} ${this.date(e)}`} ?disabled=${!this.canEvent()} @click=${() => {
 				this.selectedDay = e, this.openEditor("event", { day: e });
 			}}></button>
-            <div class="cell-events">${t.slice(0, 3).map((e) => this.eventChip(e))}${t.length > 3 ? O`<button class="more-events" @click=${() => this.selectedDay = e}>+${t.length - 3} ${this.s("more", "meer")}</button>` : A}</div>
+            <div class="cell-events">${t.slice(0, 3).map((e) => this.eventChip(e))}${t.length > 3 ? D`<button class="more-events" @click=${() => this.selectedDay = e}>+${t.length - 3} ${this.s("more", "meer")}</button>` : k}</div>
           </div>`;
 		})}</div>` : e === "list" ? this.listView(t, i) : this.timeGrid(t, i)}
-      </div>${this.settingsData.overview_position === "hidden" ? A : O`<aside class="agenda"><button class="agenda-toggle" aria-expanded=${!s} @click=${() => {
+      </div>${this.settingsData.overview_position === "hidden" ? k : D`<aside class="agenda"><button class="agenda-toggle" aria-expanded=${!s} @click=${() => {
 			this.localOverview = !s, this.requestUpdate(), this.can("manage_settings") && this.action(() => this._hass.callWS({
 				type: "family_organizer/settings",
 				settings: { overview_collapsed: !s }
 			}), this.s("Overview updated", "Overzicht bijgewerkt"));
-		}}>${s ? this.s("Show", "Toon") : this.s("Hide", "Verberg")} ${this.s("day agenda", "dagagenda")} <span aria-hidden="true">${s ? "+" : "−"}</span></button>${s ? A : O`<span class="eyebrow">${this.s("THE DAY AT A GLANCE", "DE DAG IN ÉÉN OOGOPSLAG")}</span><h2>${this.date(this.selectedDay, { weekday: "long" })}</h2><p class="muted">${this.date(this.selectedDay, {
+		}}>${s ? this.s("Show", "Toon") : this.s("Hide", "Verberg")} ${this.s("day agenda", "dagagenda")} <span aria-hidden="true">${s ? "+" : "−"}</span></button>${s ? k : D`<span class="eyebrow">${this.s("THE DAY AT A GLANCE", "DE DAG IN ÉÉN OOGOPSLAG")}</span><h2>${this.date(this.selectedDay, { weekday: "long" })}</h2><p class="muted">${this.date(this.selectedDay, {
 			month: "long",
 			day: "numeric"
-		})} · ${a.length} ${this.s("events", "afspraken")}</p><div class="agenda-events">${a.length ? a.map((e) => O`<button class="agenda-event" style=${`--event-color:${this.eventColor(e)}`} @click=${() => this.openEditor("event-detail", e)}><span class="event-time">${e.all_day ? this.s("All day", "Hele dag") : this.time(e.occurrence_start)}</span><strong>${e.title}</strong><span class="muted">${e.location || this.s("No location", "Geen locatie")}</span><span class="event-people">${(e.person_ids || []).map((e) => this.avatar(e))}</span></button>`) : this.empty(this.s("Room to breathe", "Even rust"), this.personFilter.size ? this.s("No events for the selected family members.", "Geen afspraken voor de geselecteerde familieleden.") : this.s("Nothing on the calendar for this day.", "Geen afspraken op deze dag."))}</div>${this.addButton(this.s("Add an event", "Afspraak toevoegen"), "event", this.canEvent(), { day: this.selectedDay })}`}</aside>`}</div>
+		})} · ${a.length} ${this.s("events", "afspraken")}</p><div class="agenda-events">${a.length ? a.map((e) => D`<button class="agenda-event" style=${`--event-color:${this.eventColor(e)}`} @click=${() => this.openEditor("event-detail", e)}><span class="event-time">${e.all_day ? this.s("All day", "Hele dag") : this.time(e.occurrence_start)}</span><strong>${e.title}</strong><span class="muted">${e.location || this.s("No location", "Geen locatie")}</span><span class="event-people">${(e.person_ids || []).map((e) => this.avatar(e))}</span></button>`) : this.empty(this.s("Room to breathe", "Even rust"), this.personFilter.size ? this.s("No events for the selected family members.", "Geen afspraken voor de geselecteerde familieleden.") : this.s("Nothing on the calendar for this day.", "Geen afspraken op deze dag."))}</div>${this.addButton(this.s("Add an event", "Afspraak toevoegen"), "event", this.canEvent(), { day: this.selectedDay })}`}</aside>`}</div>
       <p class="calendar-hint">${this.s("Select a day number to see its agenda. Select an empty day or + to add an event.", "Selecteer een dagnummer om de agenda te zien. Kies een lege dag of + om een afspraak toe te voegen.")}</p>
-      ${o.length ? O`<div class="banner recurrence-warning" role="status"><p>${this.s("These recurrence rules cannot be expanded in this calendar. Their original text is preserved; only the original event is shown when it falls in the displayed period.", "Deze herhaalregels kunnen in deze agenda niet worden uitgewerkt. De originele tekst blijft bewaard; alleen de originele afspraak wordt getoond als die binnen de periode valt.")}</p><ul>${o.map((e) => O`<li><strong>${e.title}</strong>: <code>${e.recurrence}</code></li>`)}</ul></div>` : A}
+      ${o.length ? D`<div class="banner recurrence-warning" role="status"><p>${this.s("These recurrence rules cannot be expanded in this calendar. Their original text is preserved; only the original event is shown when it falls in the displayed period.", "Deze herhaalregels kunnen in deze agenda niet worden uitgewerkt. De originele tekst blijft bewaard; alleen de originele afspraak wordt getoond als die binnen de periode valt.")}</p><ul>${o.map((e) => D`<li><strong>${e.title}</strong>: <code>${e.recurrence}</code></li>`)}</ul></div>` : k}
     </section>`;
 	}
 	listView(e, t) {
-		let n = L(/* @__PURE__ */ new Date()), r = z(n, 1), i = (e) => e === n ? this.s("Today", "Vandaag") : e === r ? this.s("Tomorrow", "Morgen") : this.date(e, { weekday: "long" }), a = this.settingsData.calendar_list_mode === "all", o = e.map((e) => ({
+		let n = I(/* @__PURE__ */ new Date()), r = R(n, 1), i = (e) => e === n ? this.s("Today", "Vandaag") : e === r ? this.s("Tomorrow", "Morgen") : this.date(e, { weekday: "long" }), a = this.settingsData.calendar_list_mode === "all", o = e.map((e) => ({
 			day: e,
-			items: W(t, e)
-		})).filter(({ day: e, items: t }) => a || t.length || e === n), s = O`<header class="list-hero" aria-label=${this.s("Agenda overview", "Agenda-overzicht")}>
-        ${this.selectedDay === n ? O`<button class="list-hero-date compact" @click=${() => this.openDatePicker()} aria-label=${this.s("Select a date", "Kies een datum")}><ha-icon icon="mdi:calendar-search" aria-hidden="true"></ha-icon><span>${this.s("Today", "Vandaag")}</span></button>` : O`<button class="list-hero-date" @click=${() => this.openDatePicker()} aria-label=${this.s("Select a date", "Kies een datum")}>
+			items: H(t, e)
+		})).filter(({ day: e, items: t }) => a || t.length || e === n), s = D`<header class="list-hero" aria-label=${this.s("Agenda overview", "Agenda-overzicht")}>
+        ${this.selectedDay === n ? D`<button class="list-hero-date compact" @click=${() => this.openDatePicker()} aria-label=${this.s("Select a date", "Kies een datum")}><ha-icon icon="mdi:calendar-search" aria-hidden="true"></ha-icon><span>${this.s("Today", "Vandaag")}</span></button>` : D`<button class="list-hero-date" @click=${() => this.openDatePicker()} aria-label=${this.s("Select a date", "Kies een datum")}>
           <p>${this.date(this.selectedDay, { weekday: "long" })}</p><strong>${this.date(this.selectedDay, { day: "numeric" })}</strong><span>${this.date(this.selectedDay, { month: "long" })}</span>
         </button>`}
-        <div class="list-hero-people">${this.people.map((e) => O`<button class="list-hero-person" style=${`--person-color:${this.color(e.color)}`} @click=${() => {
+        <div class="list-hero-people">${this.people.map((e) => D`<button class="list-hero-person" style=${`--person-color:${this.color(e.color)}`} @click=${() => {
 			this.selectTodayPerson(e.id), this.page = "today", this.navigate("today");
 		}} title=${e.name}>${this.avatar(e.id)}</button>`)}</div>
         <div class="list-hero-actions">
@@ -5747,22 +5798,22 @@ var $n = [
           <button class="list-hero-add" ?disabled=${!this.canEvent()} @click=${() => this.openEditor("event", { day: this.selectedDay })} aria-label=${this.s("Add appointment", "Afspraak toevoegen")}><span aria-hidden="true">+</span><span>${this.s("Add appointment", "Afspraak toevoegen")}</span></button>
         </div>
       </header>`;
-		return o.length ? O`<div class="list-view qudoo-list">
+		return o.length ? D`<div class="list-view qudoo-list">
       ${s}
-      ${o.map(({ day: e, items: t }) => O`<section class=${`list-day ${e === n ? "is-today" : ""}`}>
+      ${o.map(({ day: e, items: t }) => D`<section class=${`list-day ${e === n ? "is-today" : ""}`}>
         <h3><span>${i(e)}</span><small>${this.date(e, {
 			day: "numeric",
 			month: "long"
 		})}</small><span class="list-day-icon" aria-hidden="true">🗓</span></h3>
-        ${t.length ? t.map((e) => this.listEvent(e)) : O`<p class="muted empty-day">${this.s("Nothing on the calendar for this day.", "Geen afspraken op deze dag.")}</p>`}
-      </section>`)}</div>` : O`<div class="list-view qudoo-list">${s}${this.empty(this.s("Room to breathe", "Even rust"), this.calendarSearch ? this.s("No events match your search.", "Geen afspraken gevonden voor je zoekopdracht.") : this.s("Nothing planned in this period.", "Niets gepland in deze periode."))}</div>`;
+        ${t.length ? t.map((e) => this.listEvent(e)) : D`<p class="muted empty-day">${this.s("Nothing on the calendar for this day.", "Geen afspraken op deze dag.")}</p>`}
+      </section>`)}</div>` : D`<div class="list-view qudoo-list">${s}${this.empty(this.s("Room to breathe", "Even rust"), this.calendarSearch ? this.s("No events match your search.", "Geen afspraken gevonden voor je zoekopdracht.") : this.s("Nothing planned in this period.", "Niets gepland in deze periode."))}</div>`;
 	}
 	listEvent(e) {
 		let t = this.calendarCategory(e.category);
-		return O`<button class="list-event" style=${`--event-color:${this.eventColor(e)}`} @click=${() => this.openEditor("event-detail", e)}>
+		return D`<button class="list-event" style=${`--event-color:${this.eventColor(e)}`} @click=${() => this.openEditor("event-detail", e)}>
       <span class="event-time">${e.all_day ? this.s("All day", "Hele dag") : `${this.time(e.occurrence_start)} - ${this.time(e.occurrence_end)}`}</span>
-      <span class="event-type" aria-hidden="true">${O`<span class="event-category-icon">${t.icon}</span>`}</span>
-      <span class="event-copy"><strong>${e.title}</strong>${e.location ? O`<small class="muted">${e.location}</small>` : A}</span>
+      <span class="event-type" aria-hidden="true">${D`<span class="event-category-icon">${t.icon}</span>`}</span>
+      <span class="event-copy"><strong>${e.title}</strong>${e.location ? D`<small class="muted">${e.location}</small>` : k}</span>
       <span class="event-people">${(e.person_ids || []).map((e) => this.avatar(e))}</span>
     </button>`;
 	}
@@ -5772,19 +5823,19 @@ var $n = [
 	}
 	eventChip(e, t = "") {
 		let n = this.calendarCategory(e.category);
-		return O`<button class=${`event-chip ${e.all_day ? "all-day-event" : ""}`} style=${`--event-color:${this.eventColor(e)};${t}`} @click=${() => this.openEditor("event-detail", e)} title=${`${e.all_day ? this.s("All day", "Hele dag") : this.time(e.occurrence_start)} · ${e.title}`}><span class="event-dot" aria-hidden="true"></span><span class="event-chip-icon" aria-hidden="true">${n.icon}</span><span>${e.all_day ? A : O`<time class="event-start" datetime=${e.occurrence_start}>${this.time(e.occurrence_start)}</time> `}<strong>${e.title}</strong></span>${e.recurrence ? O`<span aria-label=${this.s("Repeating event", "Herhalende afspraak")}>↻</span>` : A}</button>`;
+		return D`<button class=${`event-chip ${e.all_day ? "all-day-event" : ""}`} style=${`--event-color:${this.eventColor(e)};${t}`} @click=${() => this.openEditor("event-detail", e)} title=${`${e.all_day ? this.s("All day", "Hele dag") : this.time(e.occurrence_start)} · ${e.title}`}><span class="event-dot" aria-hidden="true"></span><span class="event-chip-icon" aria-hidden="true">${n.icon}</span><span>${e.all_day ? k : D`<time class="event-start" datetime=${e.occurrence_start}>${this.time(e.occurrence_start)}</time> `}<strong>${e.title}</strong></span>${e.recurrence ? D`<span aria-label=${this.s("Repeating event", "Herhalende afspraak")}>↻</span>` : k}</button>`;
 	}
 	timeGrid(e, t) {
 		let n = Array.from({ length: 24 }, (e, t) => t), r = /* @__PURE__ */ new Date();
-		return O`<div class="time-scroll"><div class="time-calendar" style=${`--days:${e.length}`}><div class="time-header"><span></span>${e.map((e) => O`<button class=${e === this.selectedDay ? "active" : ""} @click=${() => this.selectedDay = e}><small>${this.date(e, { weekday: "short" })}</small><strong class=${e === L(r) ? "today" : ""}>${R(e).getDate()}</strong></button>`)}</div><div class="all-day-row"><span>${this.x("All day")}</span>${e.map((e) => O`<div>${W(t, e).filter((e) => e.all_day).map((e) => this.eventChip(e))}</div>`)}</div>
-      <div class="time-body"><div class="time-labels">${n.map((t) => O`<span>${this.time(`${e[0]}T${String(t).padStart(2, "0")}:00:00`)}</span>`)}</div>${e.map((e) => O`<div class="time-column">${n.map((t) => O`<button class="hour-slot" aria-label=${`${this.s("Add event", "Afspraak toevoegen")} ${this.date(e)} ${this.s("at", "om")} ${t}:00`} ?disabled=${!this.canEvent()} @click=${() => this.openEditor("event", {
+		return D`<div class="time-scroll"><div class="time-calendar" style=${`--days:${e.length}`}><div class="time-header"><span></span>${e.map((e) => D`<button class=${e === this.selectedDay ? "active" : ""} @click=${() => this.selectedDay = e}><small>${this.date(e, { weekday: "short" })}</small><strong class=${e === I(r) ? "today" : ""}>${L(e).getDate()}</strong></button>`)}</div><div class="all-day-row"><span>${this.x("All day")}</span>${e.map((e) => D`<div>${H(t, e).filter((e) => e.all_day).map((e) => this.eventChip(e))}</div>`)}</div>
+      <div class="time-body"><div class="time-labels">${n.map((t) => D`<span>${this.time(`${e[0]}T${String(t).padStart(2, "0")}:00:00`)}</span>`)}</div>${e.map((e) => D`<div class="time-column">${n.map((t) => D`<button class="hour-slot" aria-label=${`${this.s("Add event", "Afspraak toevoegen")} ${this.date(e)} ${this.s("at", "om")} ${t}:00`} ?disabled=${!this.canEvent()} @click=${() => this.openEditor("event", {
 			day: e,
 			start_time: `${String(t).padStart(2, "0")}:00`,
 			end_time: `${String(Math.min(t + 1, 23)).padStart(2, "0")}:${t === 23 ? "59" : "00"}`
-		})}></button>`)}<div class="positioned-events">${mt(W(t, e).filter((e) => !e.all_day)).map(({ event: t, lane: n, columns: r }, i) => {
-			let a = new Date(t.occurrence_start), o = new Date(t.occurrence_end), s = L(a) < e ? 0 : a.getHours() * 60 + a.getMinutes(), c = L(o) > e ? 1440 : o.getHours() * 60 + o.getMinutes();
+		})}></button>`)}<div class="positioned-events">${gt(H(t, e).filter((e) => !e.all_day)).map(({ event: t, lane: n, columns: r }, i) => {
+			let a = new Date(t.occurrence_start), o = new Date(t.occurrence_end), s = I(a) < e ? 0 : a.getHours() * 60 + a.getMinutes(), c = I(o) > e ? 1440 : o.getHours() * 60 + o.getMinutes();
 			return this.eventChip(t, `top:${s / 60 * 60}px;height:${Math.max(22, (c - s) / 60 * 60 - 2)}px;left:calc(${n / r * 100}% + 2px);width:calc(${100 / r}% - 4px);z-index:${i + 1}`);
-		})}</div>${e === L(r) ? O`<div class="now-line" style=${`top:${(r.getHours() + r.getMinutes() / 60) * 60}px`} aria-label=${this.s("Current time", "Huidige tijd")}></div>` : A}</div>`)}</div></div></div>`;
+		})}</div>${e === I(r) ? D`<div class="now-line" style=${`top:${(r.getHours() + r.getMinutes() / 60) * 60}px`} aria-label=${this.s("Current time", "Huidige tijd")}></div>` : k}</div>`)}</div></div></div>`;
 	}
 	step(e, t) {
 		let n = Math.max(0, Number(e.quantity || 0) + t);
@@ -5795,33 +5846,33 @@ var $n = [
 	}
 	lists() {
 		let e = this.data.groceries, t = e.lists || [], n = this.can("manage_groceries"), r = this.look.menu === "top", i = (e) => e === "todo" ? this.s("To-Do", "Taken") : e === "shopping" ? this.s("Shopping", "Winkelen") : this.s("Groceries", "Boodschappen"), a = (t) => (e.items || []).filter((e) => e.list_id === t && (!this.groceryAssignee || e.assignee_id === this.groceryAssignee));
-		return O`<section><div class="section-toolbar lists-toolbar"><div><span class="eyebrow">${this.x("LISTS")}</span><h2>${this.s("Lists", "Lijstjes")}</h2></div><div class="toolbar-actions"><label>${this.x("Assigned to")}<select .value=${this.groceryAssignee} @change=${(e) => this.groceryAssignee = e.target.value}><option value="">${this.x("Everyone")}</option>${this.peopleOptions()}</select></label><label class="check"><input type="checkbox" .checked=${this.groupAisles} @change=${(e) => {
+		return D`<section><div class="section-toolbar lists-toolbar"><div><span class="eyebrow">${this.x("LISTS")}</span><h2>${this.s("Lists", "Lijstjes")}</h2></div><div class="toolbar-actions"><label>${this.x("Assigned to")}<select .value=${this.groceryAssignee} @change=${(e) => this.groceryAssignee = e.target.value}><option value="">${this.x("Everyone")}</option>${this.peopleOptions()}</select></label><label class="check"><input type="checkbox" .checked=${this.groupAisles} @change=${(e) => {
 			this.groupAisles = e.target.checked, localStorage.setItem("family-organizer-group-aisles", String(this.groupAisles));
 		}}>${this.s("Sort by aisle", "Sorteer op schap")}</label></div></div>
       <div class="list-type-chips" role="group" aria-label=${this.s("Create a list", "Maak een lijst")}>${[
 			"groceries",
 			"shopping",
 			"todo"
-		].map((e) => O`<button class="chip" style=${`--list-color:${nr[e][1]}`} ?disabled=${!n} @click=${() => this.openEditor("list", { list_type: e })}>+ ${i(e)}</button>`)}</div>
+		].map((e) => D`<button class="chip" style=${`--list-color:${rr[e][1]}`} ?disabled=${!n} @click=${() => this.openEditor("list", { list_type: e })}>+ ${i(e)}</button>`)}</div>
       <div class="lists-overview">${t.map((t) => {
 			let i = t.list_type || "groceries", o = i !== "todo", s = a(t.id), c = e.aisle_memory || {}, l = s.filter((e) => !e.checked), u = s.filter((e) => e.checked), d = (e.items || []).some((e) => e.list_id === t.id && e.checked), f = (e) => {
-				let i = o && t.offers && !e.checked ? this.itemOffers(e, n) : A;
-				return O`<div class=${`list-item-row ${e.checked ? "checked" : ""} ${i === A ? "" : "with-offers"}`}><label class="check"><input type="checkbox" aria-label=${`${this.x("Mark")} ${e.name} ${this.x(e.checked ? "to buy" : "bought")}`} .checked=${He(!!e.checked)} ?disabled=${!n || this.saving} @change=${() => void this.action(() => this.mutate("groceries", {
+				let i = o && t.offers && !e.checked ? this.itemOffers(e, n) : k;
+				return D`<div class=${`list-item-row ${e.checked ? "checked" : ""} ${i === k ? "" : "with-offers"}`}><label class="check"><input type="checkbox" aria-label=${`${this.x("Mark")} ${e.name} ${this.x(e.checked ? "to buy" : "bought")}`} .checked=${Ue(!!e.checked)} ?disabled=${!n || this.saving} @change=${() => void this.action(() => this.mutate("groceries", {
 					id: e.id,
 					checked: !e.checked
-				}), e.checked ? "Moved back to your list" : "Added to the basket")}><span>${e.name}${r && e.assignee_id ? O`<small class="list-item-person">${String(this.person(e.assignee_id)?.name || "").split(/\s+/)[0]}</small>` : A}</span></label>${o ? O`<div class="qty-stepper"><button class="icon-button" ?disabled=${!n || this.saving} aria-label=${`${this.x("Decrease")} ${e.name}`} @click=${() => this.step(e, -1)}>−</button><span>${B(Number(e.quantity))}</span><button class="icon-button" ?disabled=${!n || this.saving} aria-label=${`${this.x("Increase")} ${e.name}`} @click=${() => this.step(e, 1)}>+</button></div>` : A}${n ? O`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor("grocery", e)}>⋮</button>` : A}${i}</div>`;
+				}), e.checked ? "Moved back to your list" : "Added to the basket")}><span>${e.name}${r && e.assignee_id ? D`<small class="list-item-person">${String(this.person(e.assignee_id)?.name || "").split(/\s+/)[0]}</small>` : k}</span></label>${o ? D`<div class="qty-stepper"><button class="icon-button" ?disabled=${!n || this.saving} aria-label=${`${this.x("Decrease")} ${e.name}`} @click=${() => this.step(e, -1)}>−</button><span>${z(Number(e.quantity))}</span><button class="icon-button" ?disabled=${!n || this.saving} aria-label=${`${this.x("Increase")} ${e.name}`} @click=${() => this.step(e, 1)}>+</button></div>` : k}${n ? D`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor("grocery", e)}>⋮</button>` : k}${i}</div>`;
 			}, p = o ? s : l, m = this.s("Remove checked items", "Afgevinkte boodschappen weghalen");
-			return O`<article class="surface list-card" style=${`--list-color:${(nr[i] || nr.groceries)[1]}`}><div class="list-card-heading">${r ? O`<span class="list-card-icon"><ha-icon icon=${(nr[i] || nr.groceries)[0]} aria-hidden="true"></ha-icon></span>` : A}<h3>${t.name}</h3>${r ? O`<span class="list-card-count">${l.length}<span> ${this.x("open")}</span></span>` : A}${n ? O`<div class="list-card-menu">${o ? O`<button class="icon-button" ?disabled=${!d || this.saving} aria-label=${`${m}: ${t.name}`} title=${m} @click=${() => void this.action(() => this._hass.callWS({
+			return D`<article class="surface list-card" style=${`--list-color:${(rr[i] || rr.groceries)[1]}`}><div class="list-card-heading">${r ? D`<span class="list-card-icon"><ha-icon icon=${(rr[i] || rr.groceries)[0]} aria-hidden="true"></ha-icon></span>` : k}<h3>${t.name}</h3>${r ? D`<span class="list-card-count">${l.length}<span> ${this.x("open")}</span></span>` : k}${n ? D`<div class="list-card-menu">${o ? D`<button class="icon-button" ?disabled=${!d || this.saving} aria-label=${`${m}: ${t.name}`} title=${m} @click=${() => void this.action(() => this._hass.callWS({
 				type: "family_organizer/clear_checked_groceries",
 				list_id: t.id
-			}), this.s("Checked items removed", "Afgevinkte boodschappen verwijderd"))}><ha-icon icon="mdi:delete-sweep-outline" aria-hidden="true"></ha-icon></button>` : A}<button class="icon-button" aria-label=${`${this.x("Edit list")} ${t.name}`} @click=${() => this.openEditor("list", t)}>✎</button><button class="icon-button" ?disabled=${t.id === "default"} aria-label=${`${this.x("Delete list")} ${t.name}`} @click=${() => this.confirmDelete("groceries", t, "lists")}>×</button></div>` : A}</div>
-          ${o && t.offers && (this.offers.loading || this.offers.failed) ? O`<p class="muted offer-status" role="status">${this.offers.loading ? this.s("Looking for offers…", "Aanbiedingen zoeken…") : this.offers.generated ? this.s("The offers could not be renewed, so some may be out of date.", "De aanbiedingen konden niet worden ververst en zijn misschien verouderd.") : this.s("The offers cannot be loaded right now.", "De aanbiedingen zijn nu niet op te halen.")}</p>` : A}
-          <div class="list-card-items">${p.length ? o && this.groupAisles ? O`${Yn(l, c).map((e) => O`<h4 class="aisle">${qn(e.id, this.languageCode === "nl")}</h4>${e.items.map(f)}`)}${u.length ? O`<h4 class="aisle">${this.s("In the basket", "In de mand")}</h4>${u.map(f)}` : A}` : p.map(f) : O`<p class="muted list-card-empty">${this.x("Nothing here yet.")}</p>`}</div>
-          ${n ? O`<button class="text-button" @click=${() => this.openEditor("grocery", {
+			}), this.s("Checked items removed", "Afgevinkte boodschappen verwijderd"))}><ha-icon icon="mdi:delete-sweep-outline" aria-hidden="true"></ha-icon></button>` : k}<button class="icon-button" aria-label=${`${this.x("Edit list")} ${t.name}`} @click=${() => this.openEditor("list", t)}>✎</button><button class="icon-button" ?disabled=${t.id === "default"} aria-label=${`${this.x("Delete list")} ${t.name}`} @click=${() => this.confirmDelete("groceries", t, "lists")}>×</button></div>` : k}</div>
+          ${o && t.offers && (this.offers.loading || this.offers.failed) ? D`<p class="muted offer-status" role="status">${this.offers.loading ? this.s("Looking for offers…", "Aanbiedingen zoeken…") : this.offers.generated ? this.s("The offers could not be renewed, so some may be out of date.", "De aanbiedingen konden niet worden ververst en zijn misschien verouderd.") : this.s("The offers cannot be loaded right now.", "De aanbiedingen zijn nu niet op te halen.")}</p>` : k}
+          <div class="list-card-items">${p.length ? o && this.groupAisles ? D`${Xn(l, c).map((e) => D`<h4 class="aisle">${Jn(e.id, this.languageCode === "nl")}</h4>${e.items.map(f)}`)}${u.length ? D`<h4 class="aisle">${this.s("In the basket", "In de mand")}</h4>${u.map(f)}` : k}` : p.map(f) : D`<p class="muted list-card-empty">${this.x("Nothing here yet.")}</p>`}</div>
+          ${n ? D`<button class="text-button" @click=${() => this.openEditor("grocery", {
 				list_id: t.id,
 				list_type: i
-			})}>+ ${this.s("Add", "Toevoegen")}</button>${o ? O`<button class="text-button" @click=${() => this.openEditor("staples", { list_id: t.id })}>★ ${this.s("Regular groceries", "Vaste boodschappen")}</button>` : A}` : A}
-          ${!o && u.length ? O`<details class="list-card-done"><summary>${this.s("Done", "Voltooid")} (${u.length})</summary>${u.map(f)}</details>` : A}
+			})}>+ ${this.s("Add", "Toevoegen")}</button>${o ? D`<button class="text-button" @click=${() => this.openEditor("staples", { list_id: t.id })}>★ ${this.s("Regular groceries", "Vaste boodschappen")}</button>` : k}` : k}
+          ${!o && u.length ? D`<details class="list-card-done"><summary>${this.s("Done", "Voltooid")} (${u.length})</summary>${u.map(f)}</details>` : k}
         </article>`;
 		})}</div>
       <div class="lists-footer"><button @click=${() => this.navigate("recipes")}>${this.x("Meal planner & recipes →")}</button></div></section>`;
@@ -5841,14 +5892,14 @@ var $n = [
 			day: "numeric",
 			month: "short"
 		});
-		return e.upcoming ? e.valid_from ? `${this.s("from", "vanaf")} ${t(e.valid_from)}` : this.s("next week", "volgende week") : e.valid_until ? e.valid_until === L(/* @__PURE__ */ new Date()) ? this.s("last day", "laatste dag") : `${this.s("until", "t/m")} ${t(e.valid_until)}` : "";
+		return e.upcoming ? e.valid_from ? `${this.s("from", "vanaf")} ${t(e.valid_from)}` : this.s("next week", "volgende week") : e.valid_until ? e.valid_until === I(/* @__PURE__ */ new Date()) ? this.s("last day", "laatste dag") : `${this.s("until", "t/m")} ${t(e.valid_until)}` : "";
 	}
 	offerDeal(e) {
 		return e.deal_text || (e.discount ? `${e.discount}% ${this.s("off", "korting")}` : this.s("On offer", "Aanbieding"));
 	}
 	itemOffers(e, t) {
 		let n = this.offers.items?.[e.id], r = this.offers.suggestions?.[e.id];
-		if (!n && !r) return A;
+		if (!n && !r) return k;
 		let i = n?.offers[0], a = n?.wait, o = a?.valid_from ? `${this.s("from", "vanaf")} ${this.date(a.valid_from, {
 			weekday: "short",
 			day: "numeric",
@@ -5859,20 +5910,20 @@ var $n = [
 			suggestion: r,
 			accept: t
 		}), t ? this.s("Changed", "Aangepast") : this.s("Kept as it is", "Zo gelaten"));
-		return O`<div class="item-offers">
-      ${r ? O`<p class="offer-suggestion"><span>${this.s("Did you mean", "Bedoel je")} <strong>${r}</strong>?</span>${t ? O`<button ?disabled=${this.saving} aria-label=${`${this.s("Yes, change", "Ja, wijzig")} ${e.name} ${this.s("to", "in")} ${r}`} @click=${() => s(!0)}>${this.s("Yes", "Ja")}</button><button ?disabled=${this.saving} aria-label=${`${this.s("No, keep", "Nee, laat staan:")} ${e.name}`} @click=${() => s(!1)}>${this.s("No", "Nee")}</button>` : A}</p>` : A}
-      ${a ? O`<p class="offer-wait"><ha-icon icon="mdi:clock-outline" aria-hidden="true"></ha-icon><span><strong>${this.s("Waiting may pay off", "Wachten kan lonen")}</strong>${i.upcoming && i.store === a.store && i.title === a.title ? O`: ${this.s("this offer starts", "deze actie geldt")} ${o}` : O`: ${this.offerDeal(a)} ${this.s("at", "bij")} ${a.store} ${o}<small>${a.title}</small>`}</span></p>` : A}
-      ${i ? O`<details><summary><ha-icon icon="mdi:tag-outline" aria-hidden="true"></ha-icon><span class="offer-best"><strong>${i.store}</strong> · ${this.offerDeal(i)}${this.offerDate(i) ? ` · ${this.offerDate(i)}` : ""}<small>${i.title}</small></span>${n.count > 1 ? O`<span class="offer-more" aria-label=${`${n.count - 1} ${this.s("more offers", "andere aanbiedingen")}`}>+${n.count - 1}</span>` : A}</summary>
-        <ul>${n.offers.map((e) => O`<li><strong>${e.url ? O`<a href=${e.url} target="_blank" rel="noopener noreferrer">${e.title}</a>` : e.title}</strong>${e.size ? O` <span class="muted">${e.size}</span>` : A}<span>${e.store} · ${this.offerDeal(e)}${e.price_now ? O` · ${this.money(e.price_now)}` : A}${e.price_was && e.price_was > (e.price_now || 0) ? O` <s>${this.money(e.price_was)}</s>` : A}</span>${this.offerDate(e) ? O`<span class="muted">${this.offerDate(e)}</span>` : A}${e.general ? O`<span class="muted">${this.s("Offer for a whole brand: check that your product is included.", "Actie voor een heel merk: controleer of jouw product meedoet.")}</span>` : A}</li>`)}</ul>
-        ${n.count > n.offers.length ? O`<p class="muted">${this.s(`And ${n.count - n.offers.length} more.`, `En nog ${n.count - n.offers.length} andere.`)}</p>` : A}</details>` : A}
+		return D`<div class="item-offers">
+      ${r ? D`<p class="offer-suggestion"><span>${this.s("Did you mean", "Bedoel je")} <strong>${r}</strong>?</span>${t ? D`<button ?disabled=${this.saving} aria-label=${`${this.s("Yes, change", "Ja, wijzig")} ${e.name} ${this.s("to", "in")} ${r}`} @click=${() => s(!0)}>${this.s("Yes", "Ja")}</button><button ?disabled=${this.saving} aria-label=${`${this.s("No, keep", "Nee, laat staan:")} ${e.name}`} @click=${() => s(!1)}>${this.s("No", "Nee")}</button>` : k}</p>` : k}
+      ${a ? D`<p class="offer-wait"><ha-icon icon="mdi:clock-outline" aria-hidden="true"></ha-icon><span><strong>${this.s("Waiting may pay off", "Wachten kan lonen")}</strong>${i.upcoming && i.store === a.store && i.title === a.title ? D`: ${this.s("this offer starts", "deze actie geldt")} ${o}` : D`: ${this.offerDeal(a)} ${this.s("at", "bij")} ${a.store} ${o}<small>${a.title}</small>`}</span></p>` : k}
+      ${i ? D`<details><summary><ha-icon icon="mdi:tag-outline" aria-hidden="true"></ha-icon><span class="offer-best"><strong>${i.store}</strong> · ${this.offerDeal(i)}${this.offerDate(i) ? ` · ${this.offerDate(i)}` : ""}<small>${i.title}</small></span>${n.count > 1 ? D`<span class="offer-more" aria-label=${`${n.count - 1} ${this.s("more offers", "andere aanbiedingen")}`}>+${n.count - 1}</span>` : k}</summary>
+        <ul>${n.offers.map((e) => D`<li><strong>${e.url ? D`<a href=${e.url} target="_blank" rel="noopener noreferrer">${e.title}</a>` : e.title}</strong>${e.size ? D` <span class="muted">${e.size}</span>` : k}<span>${e.store} · ${this.offerDeal(e)}${e.price_now ? D` · ${this.money(e.price_now)}` : k}${e.price_was && e.price_was > (e.price_now || 0) ? D` <s>${this.money(e.price_was)}</s>` : k}</span>${this.offerDate(e) ? D`<span class="muted">${this.offerDate(e)}</span>` : k}${e.general ? D`<span class="muted">${this.s("Offer for a whole brand: check that your product is included.", "Actie voor een heel merk: controleer of jouw product meedoet.")}</span>` : k}</li>`)}</ul>
+        ${n.count > n.offers.length ? D`<p class="muted">${this.s(`And ${n.count - n.offers.length} more.`, `En nog ${n.count - n.offers.length} andere.`)}</p>` : k}</details>` : k}
     </div>`;
 	}
 	offerFields() {
 		let e = this.settingsData, t = this.offerStores;
-		if (!t) return O`<p class="muted full" role="status">${this.s("Getting the shops…", "Winkels ophalen…")}</p>`;
+		if (!t) return D`<p class="muted full" role="status">${this.s("Getting the shops…", "Winkels ophalen…")}</p>`;
 		let n = e.offer_stores || [], r = [...t.stores, ...t.stores.length ? n.filter((e) => !t.stores.some((t) => t.name === e)).map((e) => ({ name: e })) : []], i = this.offerLists();
-		return O`<fieldset class="full"><legend>${this.s("Shops", "Winkels")}</legend>${r.length ? O`<div class="checkbox-group">${r.map((e) => O`<label class="check"><input type="checkbox" name="offer_stores" value=${e.name} ?checked=${n.includes(e.name)}>${e.name}${e.failed ? O`<span class="muted">(${this.s("no offers right now", "nu geen aanbiedingen")})</span>` : A}</label>`)}</div><p class="muted">${this.s("Nothing ticked: all shops.", "Niets aangevinkt: alle winkels.")}</p>` : O`<p role="status">${this.s("The shops cannot be loaded right now. Try again later.", "De winkels zijn nu niet op te halen. Probeer het later opnieuw.")}</p>`}</fieldset>
-      <fieldset class="full"><legend>${this.s("Show offers on", "Aanbiedingen tonen op")}</legend><div class="checkbox-group">${i.map((e) => O`<label class="check"><input type="checkbox" name="offer_lists" value=${e.id} ?checked=${!!e.offers}>${e.name}</label>`)}</div></fieldset>
+		return D`<fieldset class="full"><legend>${this.s("Shops", "Winkels")}</legend>${r.length ? D`<div class="checkbox-group">${r.map((e) => D`<label class="check"><input type="checkbox" name="offer_stores" value=${e.name} ?checked=${n.includes(e.name)}>${e.name}${e.failed ? D`<span class="muted">(${this.s("no offers right now", "nu geen aanbiedingen")})</span>` : k}</label>`)}</div><p class="muted">${this.s("Nothing ticked: all shops.", "Niets aangevinkt: alle winkels.")}</p>` : D`<p role="status">${this.s("The shops cannot be loaded right now. Try again later.", "De winkels zijn nu niet op te halen. Probeer het later opnieuw.")}</p>`}</fieldset>
+      <fieldset class="full"><legend>${this.s("Show offers on", "Aanbiedingen tonen op")}</legend><div class="checkbox-group">${i.map((e) => D`<label class="check"><input type="checkbox" name="offer_lists" value=${e.id} ?checked=${!!e.offers}>${e.name}</label>`)}</div></fieldset>
       <label class="check full"><input type="checkbox" name="offer_ai" ?checked=${e.offer_ai !== !1}>${this.s("Let the AI help with words that are not recognised", "Laat de AI meekijken bij woorden die niet herkend worden")}</label>
       <p class="muted full">${t.ai ? this.s("Only the names of items that are not recognised are sent, never the whole list. With a cloud AI they go to that company.", "Alleen de namen van niet-herkende items gaan mee, nooit de hele lijst. Bij een cloud-AI gaan ze naar dat bedrijf.") : this.s("Home Assistant has no AI yet. Spelling mistakes are still recognised without one.", "Home Assistant heeft nog geen AI. Typefouten worden ook zonder AI herkend.")}</p>
       <p class="muted full">${this.s("The offers are Dutch and come from the Bonusscanner project.", "De aanbiedingen komen van het project Bonusscanner.")}${t.generated ? ` ${this.s("Updated", "Bijgewerkt")}: ${new Date(t.generated).toLocaleString(this.locale, {
@@ -5881,45 +5932,45 @@ var $n = [
 		})}.` : ""}</p>`;
 	}
 	weekMeals(e) {
-		let t = z(e, 6);
+		let t = R(e, 6);
 		return (this.data.groceries.meal_slots || []).filter((n) => n.recipe_id && n.day >= e && n.day <= t && (this.data.recipes.items || []).some((e) => e.id === n.recipe_id)).sort((e, t) => e.day.localeCompare(t.day));
 	}
 	shoppingListOptions() {
 		return (this.data.groceries.lists || []).filter((e) => e.list_type !== "todo").map((e) => [e.id, e.name]);
 	}
 	mealPlanner() {
-		let e = this.data.groceries, t = z(Ke(L(/* @__PURE__ */ new Date()), this.firstDay), this.mealWeek * 7), n = e.meal_slots || e.meal_plans || [];
-		return O`<div class="section-toolbar meal-heading"><div><span class="eyebrow">${this.x("LESS “WHAT’S FOR DINNER?”")}</span><h2>${this.titleIcon("mdi:silverware-fork-knife", "var(--amber)")}${this.x("Your weekly meal plan")}</h2></div><div class="date-navigation"><button class="icon-button" aria-label=${this.x("Previous meal week")} @click=${() => this.mealWeek--}>‹</button><button @click=${() => this.mealWeek = 0}>${this.x("This week")}</button><button class="icon-button" aria-label=${this.x("Next meal week")} @click=${() => this.mealWeek++}>›</button>${this.can("manage_groceries") ? O`<button class="primary" ?disabled=${!this.weekMeals(t).length} @click=${() => this.openEditor("week-groceries", { start: t })}>${this.s("Week to shopping list", "Week naar boodschappenlijst")}</button>` : A}</div></div>
+		let e = this.data.groceries, t = R(qe(I(/* @__PURE__ */ new Date()), this.firstDay), this.mealWeek * 7), n = e.meal_slots || e.meal_plans || [];
+		return D`<div class="section-toolbar meal-heading"><div><span class="eyebrow">${this.x("LESS “WHAT’S FOR DINNER?”")}</span><h2>${this.titleIcon("mdi:silverware-fork-knife", "var(--amber)")}${this.x("Your weekly meal plan")}</h2></div><div class="date-navigation"><button class="icon-button" aria-label=${this.x("Previous meal week")} @click=${() => this.mealWeek--}>‹</button><button @click=${() => this.mealWeek = 0}>${this.x("This week")}</button><button class="icon-button" aria-label=${this.x("Next meal week")} @click=${() => this.mealWeek++}>›</button>${this.can("manage_groceries") ? D`<button class="primary" ?disabled=${!this.weekMeals(t).length} @click=${() => this.openEditor("week-groceries", { start: t })}>${this.s("Week to shopping list", "Week naar boodschappenlijst")}</button>` : k}</div></div>
       <div class="meal-grid">${Array.from({ length: 7 }, (e, r) => {
-			let i = z(t, r);
-			return O`<article class=${`meal-day ${i === L(/* @__PURE__ */ new Date()) ? "meal-today" : ""}`}><header><span>${this.date(i, { weekday: "short" })}</span><strong>${R(i).getDate()}</strong></header>${(this.settingsData.meal_slots || [
+			let i = R(t, r);
+			return D`<article class=${`meal-day ${i === I(/* @__PURE__ */ new Date()) ? "meal-today" : ""}`}><header><span>${this.date(i, { weekday: "short" })}</span><strong>${L(i).getDate()}</strong></header>${(this.settingsData.meal_slots || [
 				"breakfast",
 				"lunch",
 				"dinner"
 			]).map((e) => {
 				let t = n.find((t) => t.day === i && (t.slot || t.meal) === e);
-				return O`<div class="meal-slot"><span class="eyebrow">${this.x(e)}</span>${t ? O`<button class="meal-title" @click=${() => this.can("manage_meal_plan") ? this.openEditor("meal", t) : t.recipe_id ? this.navigate("recipes", t.recipe_id) : void 0}>${t.title}<small>${B(Number(t.servings || 1))} ${this.x("servings")}</small></button>${t.recipe_id ? O`<button class="text-button" @click=${() => this.navigate("recipes", t.recipe_id)}>${this.x("Recipe →")}</button>` : A}${this.can("manage_meal_plan") ? O`<button class="text-button danger" aria-label=${`${this.x("Remove")} ${t.title} · ${i} ${this.x(e)}`} @click=${() => this.confirmDelete("groceries", t, "meal_slots")}>${this.x("Remove")}</button>` : A}` : this.can("manage_meal_plan") ? O`<button class="meal-empty" aria-label=${`${this.x("Plan")} ${this.x(e)} ${this.x("on")} ${this.date(i)}`} @click=${() => this.openEditor("meal", {
+				return D`<div class="meal-slot"><span class="eyebrow">${this.x(e)}</span>${t ? D`<button class="meal-title" @click=${() => this.can("manage_meal_plan") ? this.openEditor("meal", t) : t.recipe_id ? this.navigate("recipes", t.recipe_id) : void 0}>${t.title}<small>${z(Number(t.servings || 1))} ${this.x("servings")}</small></button>${t.recipe_id ? D`<button class="text-button" @click=${() => this.navigate("recipes", t.recipe_id)}>${this.x("Recipe →")}</button>` : k}${this.can("manage_meal_plan") ? D`<button class="text-button danger" aria-label=${`${this.x("Remove")} ${t.title} · ${i} ${this.x(e)}`} @click=${() => this.confirmDelete("groceries", t, "meal_slots")}>${this.x("Remove")}</button>` : k}` : this.can("manage_meal_plan") ? D`<button class="meal-empty" aria-label=${`${this.x("Plan")} ${this.x(e)} ${this.x("on")} ${this.date(i)}`} @click=${() => this.openEditor("meal", {
 					day: i,
 					slot: e,
 					servings: 4
-				})}>+ ${this.x("Plan meal")}</button>` : O`<span class="muted">${this.x("Not planned")}</span>`}</div>`;
+				})}>+ ${this.x("Plan meal")}</button>` : D`<span class="muted">${this.x("Not planned")}</span>`}</div>`;
 			})}</article>`;
 		})}</div>`;
 	}
 	choreIcon(e) {
-		return e.chore_image ? O`<img class="chore-image" src=${e.chore_image} alt="" loading="lazy" referrerpolicy="no-referrer">` : O`<ha-icon .icon=${e.icon || "mdi:check-circle-outline"} aria-hidden="true"></ha-icon><span class="chore-icon-fallback" aria-hidden="true">✓</span>`;
+		return e.chore_image ? D`<img class="chore-image" src=${e.chore_image} alt="" loading="lazy" referrerpolicy="no-referrer">` : D`<ha-icon .icon=${e.icon || "mdi:check-circle-outline"} aria-hidden="true"></ha-icon><span class="chore-icon-fallback" aria-hidden="true">✓</span>`;
 	}
 	choreCompleted(e, t, n) {
-		return ot(e, t, n);
+		return ct(e, t, n);
 	}
 	choreAssigneeIds(e) {
-		return V(e);
+		return ot(e);
 	}
 	activeChorePersonId(e) {
-		return H(e) || V(e)[0] || "";
+		return B(e) || ot(e)[0] || "";
 	}
 	choreVisibleForPerson(e, t) {
-		return at(e, t);
+		return st(e, t);
 	}
 	choreOwn(e) {
 		let t = e.rotate ? [this.activeChorePersonId(e)] : this.choreAssigneeIds(e);
@@ -6062,37 +6113,37 @@ var $n = [
 		}), this.s("Updated", "Bijgewerkt"));
 	}
 	choreTile(e, t, n, r, i) {
-		let a = this.choreCompleted(e, r, n), o = ct(e, r, /* @__PURE__ */ new Date(), this.settingsData.chore_dayparts || st, !!a), s = i ? this.can("manage_chores") || this.can("complete_own_chores") || this.can("complete_any_chore") : this.choreCanComplete(e);
-		return O`<article class=${`task-tile ${e.schedule && e.schedule !== "once" ? "tile-routine" : "tile-task"} ${o === "active" || o === "retry" ? "is-available" : ""} status-${o}`}>
+		let a = this.choreCompleted(e, r, n), o = ut(e, r, /* @__PURE__ */ new Date(), this.settingsData.chore_dayparts || lt, !!a), s = i ? this.can("manage_chores") || this.can("complete_own_chores") || this.can("complete_any_chore") : this.choreCanComplete(e);
+		return D`<article class=${`task-tile ${e.schedule && e.schedule !== "once" ? "tile-routine" : "tile-task"} ${o === "active" || o === "retry" ? "is-available" : ""} status-${o}`}>
       <span class="task-icon" aria-hidden="true">${this.choreIcon(e)}</span>
       <div class="task-main">
         <strong class="task-title">${e.title || this.s("Untitled task", "Naamloos taakje")}</strong>
         <span class="task-meta">${Number(e.points || 0)} ${this.x("pts")} · ${this.statusLabel(o)}</span>
       </div>
-      ${o === "done" ? O`<button class="icon-button task-action" title=${this.s("Undo", "Ongedaan maken")} @click=${() => void this.undoChore(e, r)}>↺</button>` : O`<button class="icon-button task-action" ?disabled=${!s || this.saving || ["upcoming", "expired"].includes(o)} title=${this.s("Check off", "Afvinken")} @click=${() => this.completeChore(e, t || this.me?.id || "", i)}>○</button>`}
+      ${o === "done" ? D`<button class="icon-button task-action" title=${this.s("Undo", "Ongedaan maken")} @click=${() => void this.undoChore(e, r)}>↺</button>` : D`<button class="icon-button task-action" ?disabled=${!s || this.saving || ["upcoming", "expired"].includes(o)} title=${this.s("Check off", "Afvinken")} @click=${() => this.completeChore(e, t || this.me?.id || "", i)}>○</button>`}
     </article>`;
 	}
 	personChoreCard(e, t, n, r) {
 		let i = t.filter((t) => this.choreVisibleForPerson(t, e.id)).filter((e) => !this.choreCompleted(e, r, n)), a = i.filter((e) => !e.schedule || e.schedule === "once"), o = i.filter((e) => e.schedule && e.schedule !== "once"), s = this.personRemainingPoints(e.id), c = this.personCoinTotal(e.id);
-		return O`<article class="surface person-task-card">
+		return D`<article class="surface person-task-card">
       <header class="person-task-header">${this.avatar(e.id)}<div class="row-copy"><strong>${e.name}</strong></div><div class="points-stack"><span class="points-badge">🏆 ${s}</span><span class="coin-badge">🪙 ${c}</span></div></header>
       <div class="task-group"><span class="group-title">${this.s("Taakjes", "Taakjes")} (${a.length})</span>
-        <div class="task-list">${a.length ? a.map((t) => this.choreTile(t, e.id, n, r, !1)) : O`<p class="muted task-empty">${this.s("No active chores", "Geen actieve taakjes")}</p>`}</div>
+        <div class="task-list">${a.length ? a.map((t) => this.choreTile(t, e.id, n, r, !1)) : D`<p class="muted task-empty">${this.s("No active chores", "Geen actieve taakjes")}</p>`}</div>
       </div>
       <div class="task-group"><span class="group-title">${this.s("Routines", "Routines")} (${o.length})</span>
-        <div class="task-list">${o.length ? o.map((t) => this.choreTile(t, e.id, n, r, !1)) : O`<p class="muted task-empty">${this.s("No active routines", "Geen actieve routines")}</p>`}</div>
+        <div class="task-list">${o.length ? o.map((t) => this.choreTile(t, e.id, n, r, !1)) : D`<p class="muted task-empty">${this.s("No active routines", "Geen actieve routines")}</p>`}</div>
       </div>
     </article>`;
 	}
 	freeChoreCard(e, t, n) {
 		let r = e.filter((e) => e.is_free).filter((e) => !this.choreCompleted(e, n, t)), i = r.filter((e) => !e.schedule || e.schedule === "once"), a = r.filter((e) => e.schedule && e.schedule !== "once");
-		return O`<article class="surface person-task-card free-task-card">
+		return D`<article class="surface person-task-card free-task-card">
       <header class="person-task-header"><span class="free-icon" aria-hidden="true">✋</span><div class="row-copy"><strong>${this.s("Vrij op te pakken taakjes", "Vrij op te pakken taakjes")}</strong></div></header>
       <div class="task-group"><span class="group-title">${this.s("Taakjes", "Taakjes")} (${i.length})</span>
-        <div class="task-list">${i.length ? i.map((e) => this.choreTile(e, void 0, t, n, !0)) : O`<p class="muted task-empty">${this.s("No free chores", "Geen vrije taakjes")}</p>`}</div>
+        <div class="task-list">${i.length ? i.map((e) => this.choreTile(e, void 0, t, n, !0)) : D`<p class="muted task-empty">${this.s("No free chores", "Geen vrije taakjes")}</p>`}</div>
       </div>
       <div class="task-group"><span class="group-title">${this.s("Routines", "Routines")} (${a.length})</span>
-        <div class="task-list">${a.length ? a.map((e) => this.choreTile(e, void 0, t, n, !0)) : O`<p class="muted task-empty">${this.s("No free routines", "Geen vrije routines")}</p>`}</div>
+        <div class="task-list">${a.length ? a.map((e) => this.choreTile(e, void 0, t, n, !0)) : D`<p class="muted task-empty">${this.s("No free routines", "Geen vrije routines")}</p>`}</div>
       </div>
     </article>`;
 	}
@@ -6147,43 +6198,43 @@ var $n = [
 	}
 	rewardCoins(e) {
 		let t = Math.max(0, Number(e.coins) || 0), n = this.treasuryPersonId ? Math.min(t, Math.max(0, this.personCoinTotal(this.treasuryPersonId))) : 0;
-		return O`<div class="reward-coins" aria-label=${`${t} ${this.s("coins", "muntjes")}`}>${Array.from({ length: t }, (e, t) => O`<span class=${t < n ? "reward-coin owned" : "reward-coin missing"} aria-hidden="true">🪙</span>`)}</div>`;
+		return D`<div class="reward-coins" aria-label=${`${t} ${this.s("coins", "muntjes")}`}>${Array.from({ length: t }, (e, t) => D`<span class=${t < n ? "reward-coin owned" : "reward-coin missing"} aria-hidden="true">🪙</span>`)}</div>`;
 	}
 	treasury() {
 		let e = [...this.data.chores.rewards || []].sort((e, t) => (Number(e.coins) || 0) - (Number(t.coins) || 0) || `${e.name || ""}`.localeCompare(`${t.name || ""}`)), t = this.treasuryPersonId, n = t ? this.personCoinTotal(t) : 0;
-		return O`<section class="treasury">
+		return D`<section class="treasury">
       <div class="section-toolbar tasks-toolbar"><div><span class="eyebrow">${this.s("TREASURE ROOM", "SCHATKAMER")}</span><h2>${this.titleIcon("mdi:treasure-chest", "var(--amber)")}${this.s("Treasure Room", "Schatkamer")}</h2></div>
         <div class="toolbar-actions">
           <button class="icon-button manage-toggle" @click=${() => this.toggleTreasuryManage()}>${this.s("Manage", "Beheer")}</button>
         </div>
       </div>
-      ${this.treasuryManageOpen ? O`<section class="surface chores-manage-panel">
-        ${this.treasuryManageUnlocked ? O`<div class="manage-actions">
+      ${this.treasuryManageOpen ? D`<section class="surface chores-manage-panel">
+        ${this.treasuryManageUnlocked ? D`<div class="manage-actions">
             ${this.addButton(this.s("New prize", "Nieuwe prijs"), "reward", !0)}
           </div>
           <div class="manage-existing">
             <h3>${this.s("Existing prizes", "Bestaande prijzen")}</h3>
-            ${e.length ? O`<div class="manage-list">${e.map((e) => O`<article class="manage-item"><div class="row-copy"><strong>${e.name || this.s("Untitled prize", "Naamloze prijs")}</strong><small class="muted">${Number(e.coins) || 0} ${this.s("coins", "muntjes")}</small></div><div class="manage-item-actions"><button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name || ""}`} @click=${() => this.openEditor("reward", e)}>✎</button><button class="icon-button danger" aria-label=${`${this.x("Delete")} ${e.name || ""}`} @click=${() => this.confirmDelete("chores", e, "rewards")}>×</button></div></article>`)}</div>` : O`<p class="muted">${this.s("No prizes yet.", "Nog geen prijzen.")}</p>`}
-          </div>` : O`${(() => {
+            ${e.length ? D`<div class="manage-list">${e.map((e) => D`<article class="manage-item"><div class="row-copy"><strong>${e.name || this.s("Untitled prize", "Naamloze prijs")}</strong><small class="muted">${Number(e.coins) || 0} ${this.s("coins", "muntjes")}</small></div><div class="manage-item-actions"><button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name || ""}`} @click=${() => this.openEditor("reward", e)}>✎</button><button class="icon-button danger" aria-label=${`${this.x("Delete")} ${e.name || ""}`} @click=${() => this.confirmDelete("chores", e, "rewards")}>×</button></div></article>`)}</div>` : D`<p class="muted">${this.s("No prizes yet.", "Nog geen prijzen.")}</p>`}
+          </div>` : D`${(() => {
 			let e = this.choresAdmins();
-			return e.length ? O`<form class="manage-pin-form" @submit=${(e) => void this.verifyTreasuryPin(e)}>
-            <label>${this.t("family_member")}<select name="person" @change=${(e) => this.switchChoresPinPerson(e.target.value)}>${e.map((e) => O`<option value=${e.id} ?selected=${e.id === this.choresPinPersonId}>${e.name}</option>`)}</select></label>
+			return e.length ? D`<form class="manage-pin-form" @submit=${(e) => void this.verifyTreasuryPin(e)}>
+            <label>${this.t("family_member")}<select name="person" @change=${(e) => this.switchChoresPinPerson(e.target.value)}>${e.map((e) => D`<option value=${e.id} ?selected=${e.id === this.choresPinPersonId}>${e.name}</option>`)}</select></label>
             <label>${this.t("pin")}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8"></label>
             <button class="primary" type="submit" ?disabled=${this.saving}>${this.s("Unlock management", "Beheer ontgrendelen")}</button>
-          </form>` : O`<p class="muted">${this.s("No parent/admin profile is available yet.", "Er is nog geen ouder/beheerder-profiel beschikbaar.")}</p>`;
+          </form>` : D`<p class="muted">${this.s("No parent/admin profile is available yet.", "Er is nog geen ouder/beheerder-profiel beschikbaar.")}</p>`;
 		})()}`}
-      </section>` : A}
+      </section>` : k}
       <div class="treasury-people">
-        <div class="person-day-strip-avatars">${this.people.map((e) => O`<button class=${t === e.id ? "person-pick active" : "person-pick"} style=${`--person-color:${this.color(e.color)}`} aria-pressed=${t === e.id} title=${e.name} @click=${() => {
+        <div class="person-day-strip-avatars">${this.people.map((e) => D`<button class=${t === e.id ? "person-pick active" : "person-pick"} style=${`--person-color:${this.color(e.color)}`} aria-pressed=${t === e.id} title=${e.name} @click=${() => {
 			this.treasuryPersonId = t === e.id ? "" : e.id;
 		}}>${this.avatar(e.id)}</button>`)}</div>
-        ${t ? O`<p class="treasury-balance">${this.person(t)?.name || ""}: <strong>${n}</strong> ${this.s("coins", "muntjes")}</p>` : O`<p class="muted">${this.s("Pick a family member to see how close they are to each prize.", "Kies een familielid om te zien hoe dichtbij elke prijs is.")}</p>`}
+        ${t ? D`<p class="treasury-balance">${this.person(t)?.name || ""}: <strong>${n}</strong> ${this.s("coins", "muntjes")}</p>` : D`<p class="muted">${this.s("Pick a family member to see how close they are to each prize.", "Kies een familielid om te zien hoe dichtbij elke prijs is.")}</p>`}
       </div>
-      ${e.length ? O`<div class="treasury-grid">${e.map((e) => {
+      ${e.length ? D`<div class="treasury-grid">${e.map((e) => {
 			let r = Math.max(0, Number(e.coins) || 0), i = !!t && n >= r;
-			return O`<article class=${i ? "reward-tile affordable" : "reward-tile"}>
+			return D`<article class=${i ? "reward-tile affordable" : "reward-tile"}>
           <h3 class="reward-name">${e.name || this.s("Prize", "Prijs")}</h3>
-          <div class="reward-image">${e.image ? O`<img src=${e.image} alt=${e.name || ""} loading="lazy" referrerpolicy="no-referrer">` : O`<span class="reward-placeholder" aria-hidden="true">🏆</span>`}</div>
+          <div class="reward-image">${e.image ? D`<img src=${e.image} alt=${e.name || ""} loading="lazy" referrerpolicy="no-referrer">` : D`<span class="reward-placeholder" aria-hidden="true">🏆</span>`}</div>
           ${this.rewardCoins(e)}
           <button class="primary reward-buy" ?disabled=${!t || !i || this.saving} @click=${() => void this.buyReward(e)}>${i ? this.s("Buy", "Kopen") : this.s(`${r} coins`, `${r} muntjes`)}</button>
         </article>`;
@@ -6191,44 +6242,44 @@ var $n = [
     </section>`;
 	}
 	chores() {
-		let e = this.data.chores.items || [], t = this.data.chores.completions || [], n = L(/* @__PURE__ */ new Date()), r = e.filter((e) => it(e, n, this.choresPaused()));
-		return O`<section class="tasks-routines">
+		let e = this.data.chores.items || [], t = this.data.chores.completions || [], n = I(/* @__PURE__ */ new Date()), r = e.filter((e) => at(e, n, this.choresPaused()));
+		return D`<section class="tasks-routines">
       <div class="section-toolbar tasks-toolbar"><div><span class="eyebrow">${this.x("TAAKJES & ROUTINES")}</span><h2>${this.titleIcon("mdi:checkbox-marked-circle-plus-outline", "var(--green)")}${this.s("Taakjes & Routines", "Taakjes & Routines")}</h2></div>
         <div class="toolbar-actions">
           <button class="icon-button manage-toggle" @click=${() => this.toggleChoresManage()}>${this.s("Manage", "Beheer")}</button>
           <button class="icon-button pause-toggle" title=${this.choresPaused() ? this.s("Resume routines", "Routines hervatten") : this.s("Pause routines", "Routines pauzeren")} ?disabled=${!this.can("manage_chores")} @click=${() => void this.toggleChoresPaused()}>${this.choresPaused() ? "▶" : "⏸"}</button>
         </div>
       </div>
-      ${this.choresManageOpen ? O`<section class="surface chores-manage-panel">
-        ${this.choresManageUnlocked ? O`${(() => {
+      ${this.choresManageOpen ? D`<section class="surface chores-manage-panel">
+        ${this.choresManageUnlocked ? D`${(() => {
 			let t = [...e].sort((e, t) => `${e.title || ""}`.localeCompare(`${t.title || ""}`)), n = (e) => {
 				let t = e.assignee_ids || (e.assignee_id ? [e.assignee_id] : []);
 				return e.is_free || !t.length ? this.s("Vrij op te pakken", "Vrij op te pakken") : t.map((e) => this.person(e)?.name || this.x("Family member")).join(", ");
 			};
-			return O`<div class="manage-actions">
+			return D`<div class="manage-actions">
             ${this.addButton("New chore", "chore", !0)}
             ${this.addButton(this.s("Adjust points", "Punten aanpassen"), "points", !0)}
           </div>
           <div class="manage-existing">
             <h3>${this.s("Existing tasks & routines", "Bestaande taakjes en routines")}</h3>
-            ${t.length ? O`<div class="manage-list">${t.map((e) => O`<article class="manage-item ${e.schedule && e.schedule !== "once" ? "routine" : "task"}"><div class="row-copy"><strong>${e.title || this.s("Untitled task", "Naamloos taakje")}</strong><small class="muted">${e.schedule && e.schedule !== "once" ? this.s("Routine", "Routine") : this.s("Task", "Taakje")} · ${n(e)}</small></div><div class="manage-item-actions"><button class="icon-button" aria-label=${`${this.x("Edit")} ${e.title || this.s("task", "taakje")}`} @click=${() => this.openEditor("chore", e)}>✎</button><button class="icon-button danger" aria-label=${`${this.x("Delete")} ${e.title || this.s("task", "taakje")}`} @click=${() => this.confirmDelete("chores", e)}>×</button></div></article>`)}</div>` : O`<p class="muted">${this.s("No tasks or routines yet.", "Nog geen taakjes of routines.")}</p>`}
+            ${t.length ? D`<div class="manage-list">${t.map((e) => D`<article class="manage-item ${e.schedule && e.schedule !== "once" ? "routine" : "task"}"><div class="row-copy"><strong>${e.title || this.s("Untitled task", "Naamloos taakje")}</strong><small class="muted">${e.schedule && e.schedule !== "once" ? this.s("Routine", "Routine") : this.s("Task", "Taakje")} · ${n(e)}</small></div><div class="manage-item-actions"><button class="icon-button" aria-label=${`${this.x("Edit")} ${e.title || this.s("task", "taakje")}`} @click=${() => this.openEditor("chore", e)}>✎</button><button class="icon-button danger" aria-label=${`${this.x("Delete")} ${e.title || this.s("task", "taakje")}`} @click=${() => this.confirmDelete("chores", e)}>×</button></div></article>`)}</div>` : D`<p class="muted">${this.s("No tasks or routines yet.", "Nog geen taakjes of routines.")}</p>`}
           </div>`;
-		})()}` : O`${(() => {
+		})()}` : D`${(() => {
 			let e = this.choresAdmins();
-			return e.length ? O`<form class="manage-pin-form" @submit=${(e) => void this.verifyChoresPin(e)}>
-            <label>${this.t("family_member")}<select name="person" @change=${(e) => this.switchChoresPinPerson(e.target.value)}>${e.map((e) => O`<option value=${e.id} ?selected=${e.id === this.choresPinPersonId}>${e.name}</option>`)}</select></label>
+			return e.length ? D`<form class="manage-pin-form" @submit=${(e) => void this.verifyChoresPin(e)}>
+            <label>${this.t("family_member")}<select name="person" @change=${(e) => this.switchChoresPinPerson(e.target.value)}>${e.map((e) => D`<option value=${e.id} ?selected=${e.id === this.choresPinPersonId}>${e.name}</option>`)}</select></label>
             <label>${this.t("pin")}<input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8"></label>
             <button class="primary" type="submit" ?disabled=${this.saving}>${this.s("Unlock management", "Beheer ontgrendelen")}</button>
-          </form>` : O`<p class="muted">${this.s("No parent/admin profile is available yet.", "Er is nog geen ouder/beheerder-profiel beschikbaar.")}</p>`;
+          </form>` : D`<p class="muted">${this.s("No parent/admin profile is available yet.", "Er is nog geen ouder/beheerder-profiel beschikbaar.")}</p>`;
 		})()}`}
-      </section>` : A}
-      ${this.choresPaused() ? O`<div class="banner paused-banner">${this.s("All routines paused", "Alle routines gepauzeerd")}</div>` : A}
+      </section>` : k}
+      ${this.choresPaused() ? D`<div class="banner paused-banner">${this.s("All routines paused", "Alle routines gepauzeerd")}</div>` : k}
       <div class="person-task-grid">
         ${this.people.map((e) => this.personChoreCard(e, r, t, n))}
         ${this.freeChoreCard(r, t, n)}
       </div>
-      <div class="surface history"><div class="surface-heading"><div><span class="eyebrow">${this.x("EVERY CONTRIBUTION COUNTS")}</span><h2>${this.titleIcon("mdi:history", "var(--blue)")}${this.x("Recent activity")}</h2></div></div>${t.length ? [...t].sort((e, t) => t.completed_at.localeCompare(e.completed_at)).slice(0, 30).map((t) => O`<div class="compact-row">${this.avatar(t.person_id)}<span class="row-copy"><strong>${this.person(t.person_id)?.name || this.x("Family member")}</strong><span class="muted">${t.note || e.find((e) => e.id === t.chore_id)?.title || (t.adjustment ? this.x("Manual adjustment") : this.x("Completed chore"))}</span></span></div>`) : this.empty("Nothing yet", "Completions will show up here.")}</div>
-      ${this.celebrate ? O`<div class="confetti-overlay" aria-hidden="true">${Array.from({ length: 26 }, (e, t) => {
+      <div class="surface history"><div class="surface-heading"><div><span class="eyebrow">${this.x("EVERY CONTRIBUTION COUNTS")}</span><h2>${this.titleIcon("mdi:history", "var(--blue)")}${this.x("Recent activity")}</h2></div></div>${t.length ? [...t].sort((e, t) => t.completed_at.localeCompare(e.completed_at)).slice(0, 30).map((t) => D`<div class="compact-row">${this.avatar(t.person_id)}<span class="row-copy"><strong>${this.person(t.person_id)?.name || this.x("Family member")}</strong><span class="muted">${t.note || e.find((e) => e.id === t.chore_id)?.title || (t.adjustment ? this.x("Manual adjustment") : this.x("Completed chore"))}</span></span></div>`) : this.empty("Nothing yet", "Completions will show up here.")}</div>
+      ${this.celebrate ? D`<div class="confetti-overlay" aria-hidden="true">${Array.from({ length: 26 }, (e, t) => {
 			let n = [
 				"🎉",
 				"🎊",
@@ -6236,19 +6287,19 @@ var $n = [
 				"🎈",
 				"🎀"
 			], r = t % 3 == 0, i = t * 37 % 100, a = t * 53 % 90 / 100, o = 1.6 + t * 29 % 80 / 100;
-			return r ? O`<span class="streamer-piece" style=${`left:${i}%;animation-delay:${a}s;animation-duration:${o}s;background:${[
+			return r ? D`<span class="streamer-piece" style=${`left:${i}%;animation-delay:${a}s;animation-duration:${o}s;background:${[
 				"#f3ab66",
 				"#ce7238",
 				"#7cb686",
 				"#6d9bd1",
 				"#d16d9b"
-			][t % 5]}`}></span>` : O`<span class="confetti-piece" style=${`left:${i}%;animation-delay:${a}s;animation-duration:${o}s`}>${n[t % n.length]}</span>`;
-		})}</div>` : A}
-      ${this.coinCelebration ? O`<div class="coin-overlay" aria-hidden="true">${Array.from({ length: 14 }, (e, t) => O`<span class="coin-rain-piece" style=${`left:${t * 41 % 100}%;animation-delay:${t * 67 % 100 / 100}s;animation-duration:${1.4 + t * 31 % 70 / 100}s`}>🪙</span>`)}<span class="coin-hero">🪙</span></div>` : A}
-      ${this.pointsCelebration ? O`<div class="points-runup"><div class="points-runup-person">${this.avatar(this.pointsCelebration.personId)}<strong>${this.person(this.pointsCelebration.personId)?.name || this.x("Family member")}</strong></div><div class="points-runup-track"><div class="points-runup-fill" style=${`width:${Math.round(this.pointsCelebration.progress * 100)}%`}></div></div><div class="points-runup-values"><span>${Math.round(this.pointsCelebration.from + (this.pointsCelebration.to - this.pointsCelebration.from) * this.pointsCelebration.progress)}</span><small>${this.s("total points", "totaal punten")}</small></div></div>` : A}
-      ${this.pendingFreeCompletion ? O`<dialog open class="editor-dialog picker-dialog"><header class="dialog-heading"><h2>${this.s("Who completed this?", "Wie heeft dit afgerond?")}</h2></header><div class="dialog-content face-picker">${this.people.map((e) => O`<button class="face-option" @click=${() => this.chooseFreeCompletion(e.id)}>${this.avatar(e.id)}<span>${e.name}</span></button>`)}<button @click=${() => {
+			][t % 5]}`}></span>` : D`<span class="confetti-piece" style=${`left:${i}%;animation-delay:${a}s;animation-duration:${o}s`}>${n[t % n.length]}</span>`;
+		})}</div>` : k}
+      ${this.coinCelebration ? D`<div class="coin-overlay" aria-hidden="true">${Array.from({ length: 14 }, (e, t) => D`<span class="coin-rain-piece" style=${`left:${t * 41 % 100}%;animation-delay:${t * 67 % 100 / 100}s;animation-duration:${1.4 + t * 31 % 70 / 100}s`}>🪙</span>`)}<span class="coin-hero">🪙</span></div>` : k}
+      ${this.pointsCelebration ? D`<div class="points-runup"><div class="points-runup-person">${this.avatar(this.pointsCelebration.personId)}<strong>${this.person(this.pointsCelebration.personId)?.name || this.x("Family member")}</strong></div><div class="points-runup-track"><div class="points-runup-fill" style=${`width:${Math.round(this.pointsCelebration.progress * 100)}%`}></div></div><div class="points-runup-values"><span>${Math.round(this.pointsCelebration.from + (this.pointsCelebration.to - this.pointsCelebration.from) * this.pointsCelebration.progress)}</span><small>${this.s("total points", "totaal punten")}</small></div></div>` : k}
+      ${this.pendingFreeCompletion ? D`<dialog open class="editor-dialog picker-dialog"><header class="dialog-heading"><h2>${this.s("Who completed this?", "Wie heeft dit afgerond?")}</h2></header><div class="dialog-content face-picker">${this.people.map((e) => D`<button class="face-option" @click=${() => this.chooseFreeCompletion(e.id)}>${this.avatar(e.id)}<span>${e.name}</span></button>`)}<button @click=${() => {
 			this.pendingFreeCompletion = void 0;
-		}}>${this.t("cancel")}</button></div></dialog>` : A}
+		}}>${this.t("cancel")}</button></div></dialog>` : k}
     </section>`;
 	}
 	recipes() {
@@ -6256,19 +6307,19 @@ var $n = [
 		if (this.recipeBook) return this.recipeBookView(e, t);
 		if (this.recipeId) {
 			let t = e.find((e) => e.id === this.recipeId);
-			return t ? this.recipeDetail(t) : O`${this.recipeBackButton()}${this.empty(this.t("recipe_not_found"), this.t("recipe_missing_access"))}`;
+			return t ? this.recipeDetail(t) : D`${this.recipeBackButton()}${this.empty(this.t("recipe_not_found"), this.t("recipe_missing_access"))}`;
 		}
-		let n = !!(this.recipeSearch || this.recipeCategory), r = n ? e.filter((e) => (!this.recipeCategory || (e.category_ids || []).includes(this.recipeCategory)) && `${e.title} ${(e.tags || []).join(" ")}`.toLowerCase().includes(this.recipeSearch.toLowerCase())) : tt(e), i = n ? 0 : e.length - r.length, a = (e, t = !1) => O`<button class=${t ? "primary" : "book-button"} @click=${() => this.openRecipeBook()}><span aria-hidden="true">📖</span> ${e}</button>`;
-		return O`<section>${this.mealPlanner()}<hr><div class="section-toolbar"><div><span class="eyebrow">${this.x("THE FAMILY COOKBOOK")}</span><h2>${this.titleIcon("mdi:book-open-variant", "var(--green)")}${this.x("Favorites, all in one place")}</h2></div><div class="toolbar-actions">${a(this.s("Recipe book", "Receptenboek"))}${this.can("manage_recipes") ? O`<button @click=${() => this.openEditor("recipe-import")}>${this.x("Import from web")}</button>` : A}${this.addButton("New recipe", "recipe", this.can("manage_recipes"))}</div></div><div class="recipe-toolbar"><label class="search-label"><span class="sr-only">${this.x("Search recipes or tags")}</span><input type="search" placeholder=${this.x("Search recipes or tags…")} .value=${this.recipeSearch} @input=${(e) => this.recipeSearch = e.target.value}></label><label>${this.x("Category")}<select .value=${this.recipeCategory} @change=${(e) => this.recipeCategory = e.target.value}><option value="">${this.x("All categories")}</option>${t.map((e) => O`<option value=${e.id}>${this.categoryPath(e)}</option>`)}</select></label>${this.can("manage_recipes") ? O`<button @click=${() => this.openEditor("categories")}>${this.x("Manage categories")}</button>` : A}</div>
-      ${e.length ? O`<div class="recipe-list-heading"><h3>${n ? this.s("Search results", "Zoekresultaten") : this.s("Recently added", "Laatst toegevoegd")}</h3><span class="muted">${n ? `${r.length} ${this.s("found", "gevonden")}` : i > 0 ? `${this.s("The newest", "De nieuwste")} ${r.length} ${this.s("of", "van")} ${e.length} ${this.s("recipes", "recepten")}` : A}</span></div>` : A}
+		let n = !!(this.recipeSearch || this.recipeCategory), r = n ? e.filter((e) => (!this.recipeCategory || (e.category_ids || []).includes(this.recipeCategory)) && `${e.title} ${(e.tags || []).join(" ")}`.toLowerCase().includes(this.recipeSearch.toLowerCase())) : nt(e), i = n ? 0 : e.length - r.length, a = (e, t = !1) => D`<button class=${t ? "primary" : "book-button"} @click=${() => this.openRecipeBook()}><span aria-hidden="true">📖</span> ${e}</button>`;
+		return D`<section>${this.mealPlanner()}<hr><div class="section-toolbar"><div><span class="eyebrow">${this.x("THE FAMILY COOKBOOK")}</span><h2>${this.titleIcon("mdi:book-open-variant", "var(--green)")}${this.x("Favorites, all in one place")}</h2></div><div class="toolbar-actions">${a(this.s("Recipe book", "Receptenboek"))}${this.can("manage_recipes") ? D`<button @click=${() => this.openEditor("recipe-import")}>${this.x("Import from web")}</button>` : k}${this.addButton("New recipe", "recipe", this.can("manage_recipes"))}</div></div><div class="recipe-toolbar"><label class="search-label"><span class="sr-only">${this.x("Search recipes or tags")}</span><input type="search" placeholder=${this.x("Search recipes or tags…")} .value=${this.recipeSearch} @input=${(e) => this.recipeSearch = e.target.value}></label><label>${this.x("Category")}<select .value=${this.recipeCategory} @change=${(e) => this.recipeCategory = e.target.value}><option value="">${this.x("All categories")}</option>${t.map((e) => D`<option value=${e.id}>${this.categoryPath(e)}</option>`)}</select></label>${this.can("manage_recipes") ? D`<button @click=${() => this.openEditor("categories")}>${this.x("Manage categories")}</button>` : k}</div>
+      ${e.length ? D`<div class="recipe-list-heading"><h3>${n ? this.s("Search results", "Zoekresultaten") : this.s("Recently added", "Laatst toegevoegd")}</h3><span class="muted">${n ? `${r.length} ${this.s("found", "gevonden")}` : i > 0 ? `${this.s("The newest", "De nieuwste")} ${r.length} ${this.s("of", "van")} ${e.length} ${this.s("recipes", "recepten")}` : k}</span></div>` : k}
       <div class="recipe-grid">${r.length ? r.map((e) => this.recipeCard(e, t)) : this.empty(this.recipeSearch || this.recipeCategory ? "No recipes match" : "Start your family cookbook", "Save a favorite recipe, scale its servings and send ingredients to your lists.", this.addButton("Add a recipe", "recipe", this.can("manage_recipes")))}</div>
-      ${i > 0 ? O`<div class="surface recipe-book-teaser"><div><h3>${this.s(`${i} more ${i === 1 ? "recipe" : "recipes"} in the recipe book`, `Nog ${i} ${i === 1 ? "recept" : "recepten"} in het receptenboek`)}</h3><p class="muted">${this.s("Leaf through the whole collection, chapter by chapter.", "Blader per categorie door de hele verzameling.")}</p></div>${a(this.s("Open the recipe book", "Receptenboek openen"), !0)}</div>` : A}</section>`;
+      ${i > 0 ? D`<div class="surface recipe-book-teaser"><div><h3>${this.s(`${i} more ${i === 1 ? "recipe" : "recipes"} in the recipe book`, `Nog ${i} ${i === 1 ? "recept" : "recepten"} in het receptenboek`)}</h3><p class="muted">${this.s("Leaf through the whole collection, chapter by chapter.", "Blader per categorie door de hele verzameling.")}</p></div>${a(this.s("Open the recipe book", "Receptenboek openen"), !0)}</div>` : k}</section>`;
 	}
 	recipeCard(e, t) {
-		return O`<button class="recipe-card" @click=${() => this.navigate("recipes", e.id)}>${e.image ? O`<img src=${e.image} alt="" loading="lazy" referrerpolicy="no-referrer">` : O`<div class="recipe-placeholder" aria-hidden="true">♧<span>${this.x("FROM OUR KITCHEN")}</span></div>`}<div class="recipe-card-copy"><span class="eyebrow">${(e.category_ids || []).map((e) => t.find((t) => t.id === e)?.name).filter(Boolean).join(" · ") || this.x("Family favorite")}</span><h3>${e.title}</h3><p class="muted">${Number(e.prep_time || 0) + Number(e.cook_time || 0)} min · ${B(Number(e.servings || 4))} ${this.x("servings")}</p><div class="tags">${(e.tags || []).slice(0, 3).map((e) => O`<span>${e}</span>`)}</div></div></button>`;
+		return D`<button class="recipe-card" @click=${() => this.navigate("recipes", e.id)}>${e.image ? D`<img src=${e.image} alt="" loading="lazy" referrerpolicy="no-referrer">` : D`<div class="recipe-placeholder" aria-hidden="true">♧<span>${this.x("FROM OUR KITCHEN")}</span></div>`}<div class="recipe-card-copy"><span class="eyebrow">${(e.category_ids || []).map((e) => t.find((t) => t.id === e)?.name).filter(Boolean).join(" · ") || this.x("Family favorite")}</span><h3>${e.title}</h3><p class="muted">${Number(e.prep_time || 0) + Number(e.cook_time || 0)} min · ${z(Number(e.servings || 4))} ${this.x("servings")}</p><div class="tags">${(e.tags || []).slice(0, 3).map((e) => D`<span>${e}</span>`)}</div></div></button>`;
 	}
 	recipeBackButton() {
-		return this.recipeFromBook ? O`<button @click=${() => this.navigate("recipes", et)}>← ${this.s("Recipe book", "Receptenboek")}</button>` : O`<button @click=${() => this.navigate("recipes")}>← ${this.t("all_recipes")}</button>`;
+		return this.recipeFromBook ? D`<button @click=${() => this.navigate("recipes", tt)}>← ${this.s("Recipe book", "Receptenboek")}</button>` : D`<button @click=${() => this.navigate("recipes")}>← ${this.t("all_recipes")}</button>`;
 	}
 	categoryPath(e) {
 		let t = [e.name], n = /* @__PURE__ */ new Set([e.id]), r = e.parent_id;
@@ -6281,7 +6332,7 @@ var $n = [
 		return t.join(" / ");
 	}
 	openRecipeBook() {
-		this.bookPage = 0, this.navigate("recipes", et), this.updateComplete.then(() => this.renderRoot.querySelector(".book")?.focus({ preventScroll: !0 }));
+		this.bookPage = 0, this.navigate("recipes", tt), this.updateComplete.then(() => this.renderRoot.querySelector(".book")?.focus({ preventScroll: !0 }));
 	}
 	turnBook(e) {
 		let t = Math.min(this.bookPage, this.bookPageCount - 1);
@@ -6300,9 +6351,9 @@ var $n = [
 		t && (e.preventDefault(), this.turnBook(t));
 	}
 	recipeBookView(e, t) {
-		let n = O`<button @click=${() => this.navigate("recipes")}>← ${this.s("Back to recipes", "Terug naar recepten")}</button>`;
-		if (!e.length) return O`<section class="recipe-book"><div class="section-toolbar">${n}</div>${this.empty("Start your family cookbook", "Save a favorite recipe, scale its servings and send ingredients to your lists.", this.addButton("Add a recipe", "recipe", this.can("manage_recipes")))}</section>`;
-		let r = nt(e, t).map((e) => ({
+		let n = D`<button @click=${() => this.navigate("recipes")}>← ${this.s("Back to recipes", "Terug naar recepten")}</button>`;
+		if (!e.length) return D`<section class="recipe-book"><div class="section-toolbar">${n}</div>${this.empty("Start your family cookbook", "Save a favorite recipe, scale its servings and send ingredients to your lists.", this.addButton("Add a recipe", "recipe", this.can("manage_recipes")))}</section>`;
+		let r = rt(e, t).map((e) => ({
 			...e,
 			title: e.id ? e.title : t.length ? this.s("Other recipes", "Overige recepten") : this.s("All recipes", "Alle recepten")
 		})), i = [{ kind: "cover" }], a = [];
@@ -6320,32 +6371,32 @@ var $n = [
 		});
 		let o = i.length * 2, s = this.bookSingle;
 		this.bookPageCount = o;
-		let c = Math.min(this.bookPage, o - 1), l = Math.floor(c / 2), u = i[l], d = (e) => `${e} ${e === 1 ? this.s("recipe", "recept") : this.s("recipes", "recepten")}`, f = (e, t, n = "") => O`<li><button class="book-index-entry" @click=${() => this.openBookPage(t * 2)}><span class="book-index-title">${e}${n ? O`<small class="muted">${n}</small>` : A}</span><span class="book-index-dots" aria-hidden="true"></span><span class="muted"><span class="sr-only">${this.s("page", "pagina")} </span>${t * 2 + 1}</span></button></li>`, p, m, h = "";
-		if (u.kind === "cover") h = "book-cover", p = O`<span class="book-cover-symbol" aria-hidden="true">♧</span><span class="eyebrow">${this.x("THE FAMILY COOKBOOK")}</span><h2>${this.s("Recipe book", "Receptenboek")}</h2><p>${d(e.length)} · ${r.length} ${r.length === 1 ? this.s("chapter", "hoofdstuk") : this.s("chapters", "hoofdstukken")}</p>`, m = O`<span class="eyebrow">${this.s("Contents", "Inhoud")}</span><h3>${this.s("Chapters", "Hoofdstukken")}</h3><ol class="book-index">${r.map((e, t) => f(e.title, a[t], d(e.recipes.length)))}</ol>`;
-		else if (u.kind === "chapter") h = "book-chapter", p = O`<span class="eyebrow">${this.s("Chapter", "Hoofdstuk")} ${u.number}</span><h2>${u.chapter.title}</h2><p class="muted">${d(u.chapter.recipes.length)}</p>`, m = O`<span class="eyebrow">${this.s("In this chapter", "In dit hoofdstuk")}</span><h3>${u.chapter.title}</h3><ol class="book-index">${u.chapter.recipes.map((e, t) => f(e.title, u.start + t, `${Number(e.prep_time || 0) + Number(e.cook_time || 0)} min`))}</ol>`;
+		let c = Math.min(this.bookPage, o - 1), l = Math.floor(c / 2), u = i[l], d = (e) => `${e} ${e === 1 ? this.s("recipe", "recept") : this.s("recipes", "recepten")}`, f = (e, t, n = "") => D`<li><button class="book-index-entry" @click=${() => this.openBookPage(t * 2)}><span class="book-index-title">${e}${n ? D`<small class="muted">${n}</small>` : k}</span><span class="book-index-dots" aria-hidden="true"></span><span class="muted"><span class="sr-only">${this.s("page", "pagina")} </span>${t * 2 + 1}</span></button></li>`, p, m, h = "";
+		if (u.kind === "cover") h = "book-cover", p = D`<span class="book-cover-symbol" aria-hidden="true">♧</span><span class="eyebrow">${this.x("THE FAMILY COOKBOOK")}</span><h2>${this.s("Recipe book", "Receptenboek")}</h2><p>${d(e.length)} · ${r.length} ${r.length === 1 ? this.s("chapter", "hoofdstuk") : this.s("chapters", "hoofdstukken")}</p>`, m = D`<span class="eyebrow">${this.s("Contents", "Inhoud")}</span><h3>${this.s("Chapters", "Hoofdstukken")}</h3><ol class="book-index">${r.map((e, t) => f(e.title, a[t], d(e.recipes.length)))}</ol>`;
+		else if (u.kind === "chapter") h = "book-chapter", p = D`<span class="eyebrow">${this.s("Chapter", "Hoofdstuk")} ${u.number}</span><h2>${u.chapter.title}</h2><p class="muted">${d(u.chapter.recipes.length)}</p>`, m = D`<span class="eyebrow">${this.s("In this chapter", "In dit hoofdstuk")}</span><h3>${u.chapter.title}</h3><ol class="book-index">${u.chapter.recipes.map((e, t) => f(e.title, u.start + t, `${Number(e.prep_time || 0) + Number(e.cook_time || 0)} min`))}</ol>`;
 		else {
 			let e = u.recipe, t = e.steps || e.instructions || [];
-			p = O`${e.image ? O`<img class="book-photo" src=${e.image} alt="" loading="lazy" referrerpolicy="no-referrer">` : A}<span class="eyebrow">${u.chapter.title}</span><h2>${e.title}</h2><p class="muted">${this.x("Prep")} ${e.prep_time || 0} min · ${this.x("Cook")} ${e.cook_time || 0} min · ${B(Number(e.servings || 4))} ${this.x("servings")}</p>${(e.tags || []).length ? O`<div class="tags">${e.tags.map((e) => O`<span>${e}</span>`)}</div>` : A}<h3>${this.x("Ingredients")}</h3><ul class="book-ingredients">${(e.ingredients || []).map((e) => O`<li>${this.ingredientParts(e)}</li>`)}</ul>`, m = O`<span class="eyebrow">${this.x("LET’S MAKE SOMETHING GOOD")}</span><h3>${this.x("Method")}</h3>${t.length ? O`<ol class="book-steps">${t.map((e) => O`<li>${e}</li>`)}</ol>` : O`<p class="muted">${this.s("No method written down yet.", "Nog geen bereidingswijze genoteerd.")}</p>`}<div class="book-open"><button @click=${() => {
+			p = D`${e.image ? D`<img class="book-photo" src=${e.image} alt="" loading="lazy" referrerpolicy="no-referrer">` : k}<span class="eyebrow">${u.chapter.title}</span><h2>${e.title}</h2><p class="muted">${this.x("Prep")} ${e.prep_time || 0} min · ${this.x("Cook")} ${e.cook_time || 0} min · ${z(Number(e.servings || 4))} ${this.x("servings")}</p>${(e.tags || []).length ? D`<div class="tags">${e.tags.map((e) => D`<span>${e}</span>`)}</div>` : k}<h3>${this.x("Ingredients")}</h3><ul class="book-ingredients">${(e.ingredients || []).map((e) => D`<li>${this.ingredientParts(e)}</li>`)}</ul>`, m = D`<span class="eyebrow">${this.x("LET’S MAKE SOMETHING GOOD")}</span><h3>${this.x("Method")}</h3>${t.length ? D`<ol class="book-steps">${t.map((e) => D`<li>${e}</li>`)}</ol>` : D`<p class="muted">${this.s("No method written down yet.", "Nog geen bereidingswijze genoteerd.")}</p>`}<div class="book-open"><button @click=${() => {
 				this.navigate("recipes", e.id), this.recipeFromBook = !0;
 			}}>${this.s("Open recipe", "Recept openen")} →</button><span class="muted">${this.s("Scale servings, shop the ingredients or edit.", "Porties aanpassen, boodschappen doen of bewerken.")}</span></div>`;
 		}
-		let g = (e, t, n) => O`<article class=${`book-page ${e} ${e === "left" ? h : ""}`}><div class="book-page-body">${t}</div>${e === "left" && h === "book-cover" ? A : O`<footer class="book-page-number"><span class="sr-only">${this.s("Page", "Pagina")} </span>${n}</footer>`}</article>`, _ = s ? c === 0 : l === 0, ee = s ? c === o - 1 : l === i.length - 1, v = `${this.s("Page", "Pagina")} ${s ? c + 1 : `${l * 2 + 1}–${l * 2 + 2}`} ${this.s("of", "van")} ${o}`, y = +!!s, b = (e) => O`<nav class=${`book-nav ${e ? "" : "bottom"}`} aria-label=${e ? this.s("Recipe book pages", "Pagina’s van het receptenboek") : this.s("Recipe book pages, bottom", "Pagina’s van het receptenboek, onderaan")}><button ?disabled=${_} @click=${() => this.turnBook(-1)}>← ${this.s("Previous", "Vorige")}</button><span class="book-position" aria-live=${e ? "polite" : A}>${v}</span><button ?disabled=${ee} @click=${() => this.turnBook(1)}>${this.s("Next", "Volgende")} →</button></nav>`;
-		return O`<section class="recipe-book" @keydown=${(e) => this.bookKey(e)}>
+		let g = (e, t, n) => D`<article class=${`book-page ${e} ${e === "left" ? h : ""}`}><div class="book-page-body">${t}</div>${e === "left" && h === "book-cover" ? k : D`<footer class="book-page-number"><span class="sr-only">${this.s("Page", "Pagina")} </span>${n}</footer>`}</article>`, _ = s ? c === 0 : l === 0, ee = s ? c === o - 1 : l === i.length - 1, v = `${this.s("Page", "Pagina")} ${s ? c + 1 : `${l * 2 + 1}–${l * 2 + 2}`} ${this.s("of", "van")} ${o}`, y = +!!s, b = (e) => D`<nav class=${`book-nav ${e ? "" : "bottom"}`} aria-label=${e ? this.s("Recipe book pages", "Pagina’s van het receptenboek") : this.s("Recipe book pages, bottom", "Pagina’s van het receptenboek, onderaan")}><button ?disabled=${_} @click=${() => this.turnBook(-1)}>← ${this.s("Previous", "Vorige")}</button><span class="book-position" aria-live=${e ? "polite" : k}>${v}</span><button ?disabled=${ee} @click=${() => this.turnBook(1)}>${this.s("Next", "Volgende")} →</button></nav>`;
+		return D`<section class="recipe-book" @keydown=${(e) => this.bookKey(e)}>
       <div class="section-toolbar"><div class="toolbar-actions">${n}<button ?disabled=${s ? c === y : l === 0} @click=${() => this.openBookPage(y)}>${this.s("Contents", "Inhoud")}</button></div>${b(!0)}</div>
       <div class=${`book ${s ? "single" : ""}`} tabindex="0" role="group" aria-label=${this.s("Recipe book. Use the left and right arrow keys or swipe to turn the page.", "Receptenboek. Gebruik de pijltjestoetsen links en rechts of veeg om te bladeren.")} @touchstart=${this.bookTouchStart} @touchend=${this.bookTouchEnd}>
-        ${Ve(s ? `page-${c}` : `spread-${l}`, O`<div class=${`book-spread ${this.bookTurn ? `turn-${this.bookTurn}` : ""}`}>${s ? c % 2 ? g("right", m, c + 1) : g("left", p, c + 1) : O`${g("left", p, l * 2 + 1)}${g("right", m, l * 2 + 2)}`}</div>`)}
+        ${He(s ? `page-${c}` : `spread-${l}`, D`<div class=${`book-spread ${this.bookTurn ? `turn-${this.bookTurn}` : ""}`}>${s ? c % 2 ? g("right", m, c + 1) : g("left", p, c + 1) : D`${g("left", p, l * 2 + 1)}${g("right", m, l * 2 + 2)}`}</div>`)}
       </div>
       ${b(!1)}
     </section>`;
 	}
 	ingredientParts(e, t = 1) {
-		let n = Vt(e, this.settingsData.recipe_unit_system || "metric");
-		return O`<span class="ingredient-parts"><strong>${B(Number(n.amount ?? 0) * t)}</strong><span>${n.unit || ""}</span><span>${n.name}</span></span>`;
+		let n = Gt(e, this.settingsData.recipe_unit_system || "metric");
+		return D`<span class="ingredient-parts"><strong>${z(Number(n.amount ?? 0) * t)}</strong><span>${n.unit || ""}</span><span>${n.name}</span></span>`;
 	}
 	recipeDetail(e) {
 		let t = this.servings[e.id] ?? (Number(e.servings) || 4), n = Number(e.servings) || 1, r = e.ingredients || [], i = this.selectedIngredients[e.id] || new Set(r.map((e, t) => t)), a = this.data.groceries.lists || [];
-		return O`<section><div class="section-toolbar">${this.recipeBackButton()}<div class="toolbar-actions">${this.can("manage_recipes") ? O`<button @click=${() => this.openEditor("recipe", e)}>${this.x("Edit recipe")}</button><button class="danger" @click=${() => this.confirmDelete("recipes", e)}>${this.t("delete")}</button>` : A}</div></div>
-      <div class="recipe-hero">${e.image ? O`<img src=${e.image} alt=${e.title} referrerpolicy="no-referrer">` : O`<div class="recipe-hero-art" aria-hidden="true">♧</div>`}<div><span class="eyebrow">${this.x("FROM THE FAMILY COOKBOOK")}</span><h2>${e.title}</h2><div class="tags">${(e.tags || []).map((e) => O`<span>${e}</span>`)}</div><p class="muted">${this.x("Prep")} ${e.prep_time || 0} min · ${this.x("Cook")} ${e.cook_time || 0} min</p>${this.addButton("Plan this meal", "meal", this.can("manage_meal_plan"), {
+		return D`<section><div class="section-toolbar">${this.recipeBackButton()}<div class="toolbar-actions">${this.can("manage_recipes") ? D`<button @click=${() => this.openEditor("recipe", e)}>${this.x("Edit recipe")}</button><button class="danger" @click=${() => this.confirmDelete("recipes", e)}>${this.t("delete")}</button>` : k}</div></div>
+      <div class="recipe-hero">${e.image ? D`<img src=${e.image} alt=${e.title} referrerpolicy="no-referrer">` : D`<div class="recipe-hero-art" aria-hidden="true">♧</div>`}<div><span class="eyebrow">${this.x("FROM THE FAMILY COOKBOOK")}</span><h2>${e.title}</h2><div class="tags">${(e.tags || []).map((e) => D`<span>${e}</span>`)}</div><p class="muted">${this.x("Prep")} ${e.prep_time || 0} min · ${this.x("Cook")} ${e.cook_time || 0} min</p>${this.addButton("Plan this meal", "meal", this.can("manage_meal_plan"), {
 			day: this.selectedDay,
 			slot: (this.settingsData.meal_slots || ["dinner"])[0],
 			recipe_id: e.id,
@@ -6364,8 +6415,8 @@ var $n = [
 		}}></label><button aria-label=${this.x("Increase servings")} @click=${() => this.servings = {
 			...this.servings,
 			[e.id]: t + 1
-		}}>+</button></div></div><p class="muted">${B(t)} ${this.x("servings")} · ${this.x("automatically scaled from")} ${n}</p><p class="muted">${this.x("Check ingredients to send to your grocery lists.")}</p>
-        ${r.map((r, o) => O`<div class="ingredient-row"><label class="check"><input type="checkbox" .checked=${i.has(o)} @change=${() => {
+		}}>+</button></div></div><p class="muted">${z(t)} ${this.x("servings")} · ${this.x("automatically scaled from")} ${n}</p><p class="muted">${this.x("Check ingredients to send to your grocery lists.")}</p>
+        ${r.map((r, o) => D`<div class="ingredient-row"><label class="check"><input type="checkbox" .checked=${i.has(o)} @change=${() => {
 			let t = new Set(i);
 			t.has(o) ? t.delete(o) : t.add(o), this.selectedIngredients = {
 				...this.selectedIngredients,
@@ -6377,7 +6428,7 @@ var $n = [
 				...this.routes[e.id],
 				[String(o)]: t.target.value
 			}
-		}}>${a.map((e) => O`<option value=${e.id}>${e.name}</option>`)}</select></label></div>`)}
+		}}>${a.map((e) => D`<option value=${e.id}>${e.name}</option>`)}</select></label></div>`)}
         <button class="primary wide" ?disabled=${!this.can("manage_groceries") || !i.size || !a.length || this.saving} @click=${() => void this.action(() => this._hass.callWS({
 			type: "family_organizer/recipe_to_groceries",
 			recipe_id: e.id,
@@ -6386,13 +6437,13 @@ var $n = [
 			selected: [...i].sort((e, t) => e - t),
 			routes: this.routes[e.id] || {}
 		}), `${i.size} ${this.x("ingredients sent to your grocery lists")}`)}>+ ${this.x("Add selected to groceries")}</button>
-      </div><div class="surface method-panel"><span class="eyebrow">${this.x("LET’S MAKE SOMETHING GOOD")}</span><h3>${this.x("Method")}</h3><ol>${(e.steps || e.instructions || []).map((e) => O`<li>${e}</li>`)}</ol>${(e.steps || e.instructions || []).length ? A : O`<p class="muted">${this.x("No instructions yet. Edit this recipe to add the method.")}</p>`}</div></div></section>`;
+      </div><div class="surface method-panel"><span class="eyebrow">${this.x("LET’S MAKE SOMETHING GOOD")}</span><h3>${this.x("Method")}</h3><ol>${(e.steps || e.instructions || []).map((e) => D`<li>${e}</li>`)}</ol>${(e.steps || e.instructions || []).length ? k : D`<p class="muted">${this.x("No instructions yet. Edit this recipe to add the method.")}</p>`}</div></div></section>`;
 	}
 	today() {
-		let e = this.selectedDay || L(/* @__PURE__ */ new Date()), t = this.people.some((e) => e.id === this.todayPersonId) ? this.todayPersonId : this.pinPersonId || this.me?.id || this.people[0]?.id || "", n = this.person(t), r = (e = []) => !t || !e.length || e.includes(t), i = this.previousPersonId(t), a = this.nextPersonId(t), o = W(U(this.data.calendar.items || [], e, e), e).filter((e) => r(e.person_ids || []));
+		let e = this.selectedDay || I(/* @__PURE__ */ new Date()), t = this.people.some((e) => e.id === this.todayPersonId) ? this.todayPersonId : this.pinPersonId || this.me?.id || this.people[0]?.id || "", n = this.person(t), r = (e = []) => !t || !e.length || e.includes(t), i = this.previousPersonId(t), a = this.nextPersonId(t), o = H(V(this.data.calendar.items || [], e, e), e).filter((e) => r(e.person_ids || []));
 		(this.data.groceries.items || []).filter((e) => !e.checked && (!t || !e.assignee_id || e.assignee_id === t));
 		let s = new Set((this.data.groceries.lists || []).filter((e) => e.list_type === "todo").map((e) => e.id)), c = (this.data.groceries.items || []).filter((e) => s.has(e.list_id) && !e.checked && (!t || !e.assignee_id || e.assignee_id === t)), l = (this.data.chores.items || []).filter((n) => {
-			if (!it(n, e)) return !1;
+			if (!at(n, e)) return !1;
 			if (n.is_free) return !0;
 			if (n.rotate) {
 				let e = this.activeChorePersonId(n);
@@ -6400,35 +6451,35 @@ var $n = [
 			}
 			return r(this.choreAssigneeIds(n));
 		}), u = this.data.chores.completions || [], d = n?.name || this.s("Family overview", "Gezinsoverzicht");
-		return O`<section class="today-page person-day-page">
+		return D`<section class="today-page person-day-page">
       <div class="today-member-strip person-day-strip">
         <div class="person-day-head"><span class="eyebrow">${this.s("Day for", "Dag voor")}</span><h3>${d}</h3></div>
         <div class="person-day-nav" role="group" aria-label=${this.s("Choose family member", "Kies familielid")}>
           <button class="icon-button" ?disabled=${!i} aria-label=${this.s("Previous family member", "Vorige familielid")} @click=${() => this.selectTodayPerson(i)}>‹</button>
-          <div class="person-day-strip-avatars">${this.people.map((n) => O`<button class=${t === n.id ? "person-pick active" : "person-pick"} style=${`--person-color:${this.color(n.color)}`} aria-pressed=${t === n.id} title=${n.name} @click=${() => {
+          <div class="person-day-strip-avatars">${this.people.map((n) => D`<button class=${t === n.id ? "person-pick active" : "person-pick"} style=${`--person-color:${this.color(n.color)}`} aria-pressed=${t === n.id} title=${n.name} @click=${() => {
 			this.selectTodayPerson(n.id), this.selectedDay = e;
 		}}>${this.avatar(n.id)}</button>`)}</div>
           <button class="icon-button" ?disabled=${!a} aria-label=${this.s("Next family member", "Volgend familielid")} @click=${() => this.selectTodayPerson(a)}>›</button>
         </div>
       </div>
       <div class="today-grid person-day-grid">
-        <article class="surface"><div class="surface-heading">${this.todayHeading("mdi:calendar-month", "var(--pink)", this.pageName("calendar", "Calendar"), o.length, this.x("TODAY’S AGENDA"), this.x("Calendar"))}<button @click=${() => this.navigate("calendar")}>${this.x("Open calendar →")}</button></div>${o.length ? o.map((e) => O`<button class="agenda-event" style=${`--event-color:${this.eventColor(e)}`} @click=${() => this.openEditor("event-detail", e)}><span class="event-time">${e.all_day ? this.x("All day") : this.time(e.occurrence_start)}</span><strong>${e.title}</strong><span class="event-people">${(e.person_ids || []).map((e) => this.avatar(e))}</span></button>`) : O`<p class="muted">${this.x("Nothing scheduled today.")}</p>`}${this.addButton("Add an event", "event", this.canEvent(), { day: e })}</article>
-        <article class="surface"><div class="surface-heading">${this.todayHeading("mdi:clipboard-check-outline", "var(--amber)", this.s("To do", "Taken"), c.length, this.x("TO DO"), `${c.length} ${this.x("open")}`)}<button @click=${() => this.navigate("lists")}>${this.s("Lists →", "Lijstjes →")}</button></div>${c.slice(0, 6).map((e) => O`<label class="check compact-row"><input type="checkbox" ?disabled=${!this.can("manage_groceries") || this.saving} @change=${() => void this.action(() => this.mutate("groceries", {
+        <article class="surface"><div class="surface-heading">${this.todayHeading("mdi:calendar-month", "var(--pink)", this.pageName("calendar", "Calendar"), o.length, this.x("TODAY’S AGENDA"), this.x("Calendar"))}<button @click=${() => this.navigate("calendar")}>${this.x("Open calendar →")}</button></div>${o.length ? o.map((e) => D`<button class="agenda-event" style=${`--event-color:${this.eventColor(e)}`} @click=${() => this.openEditor("event-detail", e)}><span class="event-time">${e.all_day ? this.x("All day") : this.time(e.occurrence_start)}</span><strong>${e.title}</strong><span class="event-people">${(e.person_ids || []).map((e) => this.avatar(e))}</span></button>`) : D`<p class="muted">${this.x("Nothing scheduled today.")}</p>`}${this.addButton("Add an event", "event", this.canEvent(), { day: e })}</article>
+        <article class="surface"><div class="surface-heading">${this.todayHeading("mdi:clipboard-check-outline", "var(--amber)", this.s("To do", "Taken"), c.length, this.x("TO DO"), `${c.length} ${this.x("open")}`)}<button @click=${() => this.navigate("lists")}>${this.s("Lists →", "Lijstjes →")}</button></div>${c.slice(0, 6).map((e) => D`<label class="check compact-row"><input type="checkbox" ?disabled=${!this.can("manage_groceries") || this.saving} @change=${() => void this.action(() => this.mutate("groceries", {
 			...e,
 			checked: !0
-		}), "Nice, one less thing")}><span class="row-copy"><strong>${e.name}</strong>${e.deadline ? O`<span class="muted">${this.x("Due")} ${this.date(e.deadline, {
+		}), "Nice, one less thing")}><span class="row-copy"><strong>${e.name}</strong>${e.deadline ? D`<span class="muted">${this.x("Due")} ${this.date(e.deadline, {
 			month: "short",
 			day: "numeric"
-		})}</span>` : A}</span>${e.assignee_id ? this.avatar(e.assignee_id) : A}</label>`)}${this.addButton("Add to-do", "grocery", this.can("manage_groceries"), {
+		})}</span>` : k}</span>${e.assignee_id ? this.avatar(e.assignee_id) : k}</label>`)}${this.addButton("Add to-do", "grocery", this.can("manage_groceries"), {
 			list_id: [...s][0] || this.listId,
 			list_type: "todo"
 		})}</article>
         <article class="surface"><div class="surface-heading">${this.todayHeading("mdi:checkbox-marked-circle-plus-outline", "var(--green)", this.s("Chores", "Klussen"), l.length, this.x("CHORES"), `${l.length} ${this.x("today")}`)}<button @click=${() => {
 			this.selectedDay = e, this.navigate("chores");
 		}}>${this.x("Chore board →")}</button></div>${l.map((t) => {
-			let n = t.assignee_ids || [], r = n[(Number(t.rotation_index) || 0) % Math.max(1, n.length)], i = u.some((n) => n.chore_id === t.id && L(new Date(n.completed_at)) === e);
-			return O`<div class=${`compact-row ${i ? "done" : ""}`}>${this.avatar(r)}<span class="row-copy"><strong>${t.title}</strong><span class="muted">${i ? this.x("Done ✓") : `${t.points} ${this.x("pts")}`}</span></span></div>`;
-		})}${l.length ? A : O`<p class="muted">${this.x("No chores due today.")}</p>`}</article>
+			let n = t.assignee_ids || [], r = n[(Number(t.rotation_index) || 0) % Math.max(1, n.length)], i = u.some((n) => n.chore_id === t.id && I(new Date(n.completed_at)) === e);
+			return D`<div class=${`compact-row ${i ? "done" : ""}`}>${this.avatar(r)}<span class="row-copy"><strong>${t.title}</strong><span class="muted">${i ? this.x("Done ✓") : `${t.points} ${this.x("pts")}`}</span></span></div>`;
+		})}${l.length ? k : D`<p class="muted">${this.x("No chores due today.")}</p>`}</article>
       </div></section>`;
 	}
 	get contacts() {
@@ -6438,68 +6489,66 @@ var $n = [
 		return [e.name, e.address].filter(Boolean).join(", ");
 	}
 	contactsPage() {
-		let e = this.contactQuery.trim().toLowerCase(), t = this.can("manage_contacts"), n = this.contacts.filter((t) => !e || `${t.name} ${t.address} ${t.phone}`.toLowerCase().includes(e)), r = L(/* @__PURE__ */ new Date()), i = this.people, a = [...i, ...this.contacts].map((e) => ({
+		let e = this.contactQuery.trim().toLowerCase(), t = this.can("manage_contacts"), n = this.contacts.filter((t) => !e || `${t.name} ${t.address} ${t.phone}`.toLowerCase().includes(e)), r = I(/* @__PURE__ */ new Date()), i = this.people, a = [...i, ...this.contacts].map((e) => ({
 			person: e,
-			next: Qe(e.birthday, r)
+			next: $e(e.birthday, r)
 		})).filter((e) => e.next).sort((e, t) => e.next.days - t.next.days);
-		return O`<section><div class="section-toolbar"><div><h2>${this.titleIcon("mdi:account-multiple", "var(--blue)")}${this.s("Contacts", "Contacten")}</h2></div><div class="toolbar-actions">${this.contacts.length > 5 ? O`<label class="visually-hidden" for="contact-search">${this.s("Search contacts", "Contacten zoeken")}</label><input id="contact-search" type="search" placeholder=${this.s("Search…", "Zoeken…")} .value=${this.contactQuery} @input=${(e) => this.contactQuery = e.target.value}>` : A}${this.addButton(this.s("Add a contact", "Contact toevoegen"), "contact", t)}</div></div>
-      <div class="birthday-grid">${n.map((e) => O`<article class="surface birthday-card" style="--person-color:var(--orange)">${this.titleIcon("mdi:account", "var(--blue)")}<div class="row-copy"><h3>${e.name}</h3>${e.address ? O`<p><a href=${`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.address)}`} target="_blank" rel="noopener noreferrer">${e.address}</a></p>` : A}${e.phone ? O`<p><a href=${`tel:${String(e.phone).replace(/[^\d+]/g, "")}`}>${e.phone}</a></p>` : A}${e.notes ? O`<p class="muted">${e.notes}</p>` : A}</div>${t ? O`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor("contact", e)}>✎</button><button class="icon-button danger" aria-label=${`${this.x("Delete")} ${e.name}`} @click=${() => this.confirmDelete("contacts", e)}>×</button>` : A}</article>`)}</div>
-      ${n.length ? A : this.empty(e ? this.s("No contacts found", "Geen contacten gevonden") : this.s("No contacts yet", "Nog geen contacten"), this.s("Add family, friends, school or the doctor. You can then choose their address in an event.", "Voeg familie, vrienden, school of de huisarts toe. Hun adres kun je daarna bij een afspraak kiezen."))}
+		return D`<section><div class="section-toolbar"><div><h2>${this.titleIcon("mdi:account-multiple", "var(--blue)")}${this.s("Contacts", "Contacten")}</h2></div><div class="toolbar-actions">${this.contacts.length > 5 ? D`<label class="visually-hidden" for="contact-search">${this.s("Search contacts", "Contacten zoeken")}</label><input id="contact-search" type="search" placeholder=${this.s("Search…", "Zoeken…")} .value=${this.contactQuery} @input=${(e) => this.contactQuery = e.target.value}>` : k}${this.addButton(this.s("Add a contact", "Contact toevoegen"), "contact", t)}</div></div>
+      <div class="birthday-grid">${n.map((e) => D`<article class="surface birthday-card" style="--person-color:var(--orange)">${this.titleIcon("mdi:account", "var(--blue)")}<div class="row-copy"><h3>${e.name}</h3>${e.address ? D`<p><a href=${`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.address)}`} target="_blank" rel="noopener noreferrer">${e.address}</a></p>` : k}${e.phone ? D`<p><a href=${`tel:${String(e.phone).replace(/[^\d+]/g, "")}`}>${e.phone}</a></p>` : k}${e.notes ? D`<p class="muted">${e.notes}</p>` : k}</div>${t ? D`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor("contact", e)}>✎</button><button class="icon-button danger" aria-label=${`${this.x("Delete")} ${e.name}`} @click=${() => this.confirmDelete("contacts", e)}>×</button>` : k}</article>`)}</div>
+      ${n.length ? k : this.empty(e ? this.s("No contacts found", "Geen contacten gevonden") : this.s("No contacts yet", "Nog geen contacten"), this.s("Add family, friends, school or the doctor. You can then choose their address in an event.", "Voeg familie, vrienden, school of de huisarts toe. Hun adres kun je daarna bij een afspraak kiezen."))}
       <hr><div class="section-toolbar"><div><h2>${this.titleIcon("mdi:cake-variant", "var(--pink)")}${this.x("Upcoming birthdays")}</h2></div></div>
       <div class="birthday-grid">${a.map(({ person: e, next: t }) => {
 			let n = i.includes(e), r = this.can(n ? "manage_people" : "manage_contacts");
-			return O`<article class=${`surface birthday-card ${t.days === 0 ? "today" : ""}`} style=${`--person-color:${n ? this.color(e.color) : "var(--orange)"}`}>${n ? this.avatar(e.id) : A}<div class="row-copy"><h3>${e.name}</h3><p class="muted">${this.date(t.date, {
+			return D`<article class=${`surface birthday-card ${t.days === 0 ? "today" : ""}`} style=${`--person-color:${n ? this.color(e.color) : "var(--orange)"}`}>${n ? this.avatar(e.id) : k}<div class="row-copy"><h3>${e.name}</h3><p class="muted">${this.date(t.date, {
 				weekday: "long",
 				month: "long",
 				day: "numeric"
-			})}${t.age === void 0 ? "" : ` · ${this.x("turns")} ${t.age}`}</p></div><strong class="countdown">${t.days === 0 ? this.x("Today 🎉") : t.days === 1 ? this.x("Tomorrow") : `${t.days} ${this.x("days")}`}</strong>${r ? O`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor(n ? "person" : "contact", e)}>✎</button>` : A}</article>`;
+			})}${t.age === void 0 ? "" : ` · ${this.x("turns")} ${t.age}`}</p></div><strong class="countdown">${t.days === 0 ? this.x("Today 🎉") : t.days === 1 ? this.x("Tomorrow") : `${t.days} ${this.x("days")}`}</strong>${r ? D`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor(n ? "person" : "contact", e)}>✎</button>` : k}</article>`;
 		})}</div>
-      ${a.length ? A : O`<p class="muted">${this.s("Fill in a birthday for a contact or family member to see it here.", "Vul bij een contact of familielid een verjaardag in om die hier te zien.")}</p>`}</section>`;
+      ${a.length ? k : D`<p class="muted">${this.s("Fill in a birthday for a contact or family member to see it here.", "Vul bij een contact of familielid een verjaardag in om die hier te zien.")}</p>`}</section>`;
 	}
 	settings() {
 		let e = this.settingsData;
-		return O`<section>
+		return D`<section>
       <div class="settings-intro"><span class="eyebrow">${this.languageCode === "nl" ? "JULLIE THUIS, JULLIE MANIER" : "YOUR HOME, YOUR WAY"}</span><h2>${this.titleIcon("mdi:cog", "var(--violet)")}${this.languageCode === "nl" ? "Een plek voor iedereen" : "A place for everyone"}</h2><p class="muted">${this.languageCode === "nl" ? "Koppel familieleden aan Home Assistant-gebruikers, kies kleuren en bepaal wie wat mag beheren." : "Link family members to Home Assistant users, choose their colors and set what they can manage."}</p></div>
       <div class="section-toolbar"><h3>${this.t("family_member")}${this.languageCode === "nl" ? "en" : "s"}</h3>${this.addButton(this.languageCode === "nl" ? "Persoon toevoegen" : "Add a person", "person", this.can("manage_people"))}</div>
-      <div class="people-grid">${this.people.length ? this.people.map((e) => O`<article class="surface person-card">${this.avatar(e.id)}<div class="row-copy"><h3>${e.name}</h3><p class="muted">${e.role === "parent_admin" ? this.t("role_admin") : e.role === "parent" ? this.t("role_parent") : this.t("role_child")} · ${e.user_id || e.ha_user_id ? this.t("ha_linked") : this.t("ha_not_linked")}</p><small class="muted">${Object.keys(e.permissions || {}).length} ${this.t("permission_overrides")}</small></div>${this.can("manage_people") ? O`<button @click=${() => this.openEditor("person", e)}>${this.languageCode === "nl" ? "Bewerken" : "Edit"}</button><button class="icon-button danger" aria-label=${`${this.languageCode === "nl" ? "Verwijder" : "Remove"} ${e.name}`} @click=${() => this.confirmDelete("people", e)}>×</button>` : A}</article>`) : this.empty(this.languageCode === "nl" ? "Welkom in je gezinsomgeving" : "Welcome to your family space", this.languageCode === "nl" ? "Voeg je eerste familielid toe en koppel het Home Assistant-account." : "Add your first family member and link their Home Assistant user ID.", this.addButton(this.languageCode === "nl" ? "Persoon toevoegen" : "Add a person", "person", this.can("manage_people")))}</div>
+      <div class="people-grid">${this.people.length ? this.people.map((e) => D`<article class="surface person-card">${this.avatar(e.id)}<div class="row-copy"><h3>${e.name}</h3><p class="muted">${e.role === "parent_admin" ? this.t("role_admin") : e.role === "parent" ? this.t("role_parent") : this.t("role_child")} · ${e.user_id || e.ha_user_id ? this.t("ha_linked") : this.t("ha_not_linked")}</p><small class="muted">${Object.keys(e.permissions || {}).length} ${this.t("permission_overrides")}</small></div>${this.can("manage_people") ? D`<button @click=${() => this.openEditor("person", e)}>${this.languageCode === "nl" ? "Bewerken" : "Edit"}</button><button class="icon-button danger" aria-label=${`${this.languageCode === "nl" ? "Verwijder" : "Remove"} ${e.name}`} @click=${() => this.confirmDelete("people", e)}>×</button>` : k}</article>`) : this.empty(this.languageCode === "nl" ? "Welkom in je gezinsomgeving" : "Welcome to your family space", this.languageCode === "nl" ? "Voeg je eerste familielid toe en koppel het Home Assistant-account." : "Add your first family member and link their Home Assistant user ID.", this.addButton(this.languageCode === "nl" ? "Persoon toevoegen" : "Add a person", "person", this.can("manage_people")))}</div>
       <div class="settings-grid"><article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "WEERGAVE & STANDAARDEN" : "DISPLAY & DEFAULTS"}</span><h3>${this.titleIcon("mdi:tune", "var(--blue)")}${this.languageCode === "nl" ? "Stel jullie dagritme in" : "Set your everyday rhythm"}</h3><dl><div><dt>${this.languageCode === "nl" ? "Agenda" : "Calendar"}</dt><dd>${e.default_calendar_view || "list"} ${this.languageCode === "nl" ? "weergave" : "view"} · ${this.languageCode === "nl" ? "week start" : "week starts"} ${e.week_start || (this.languageCode === "nl" ? "volgens taal" : "by locale")}</dd></div><div><dt>${this.languageCode === "nl" ? "Dagoverzicht" : "Day overview"}</dt><dd>${e.overview_position || "right"} · ${e.overview_collapsed ? this.languageCode === "nl" ? "ingeklapt" : "collapsed" : this.languageCode === "nl" ? "uitgeklapt" : "expanded"}</dd></div><div><dt>${this.languageCode === "nl" ? "Tijd & taal" : "Time & language"}</dt><dd>${e.time_format || "24"} ${this.languageCode === "nl" ? "uur" : "hour"} · ${e.language || this.locale}</dd></div><div><dt>${this.languageCode === "nl" ? "Maaltijdvakken" : "Meal slots"}</dt><dd>${(e.meal_slots || []).join(", ")}</dd></div><div><dt>${this.languageCode === "nl" ? "Winkels" : "Stores"}</dt><dd>${(e.stores || []).join(", ") || (this.languageCode === "nl" ? "Nog geen winkels" : "No stores yet")}</dd></div><div><dt>${this.languageCode === "nl" ? "Boodschappen standaard" : "Grocery default"}</dt><dd>${this.groceryDefaultLabel(e.default_grocery_list_id)}</dd></div><div><dt>${this.languageCode === "nl" ? "Competitie" : "Competition"}</dt><dd>${e.competition_default || "week"}</dd></div><div><dt>${this.languageCode === "nl" ? "Sync-interval" : "Sync interval"}</dt><dd>${e.sync_interval || 30} ${this.languageCode === "nl" ? "minuten" : "minutes"}</dd></div></dl>${this.addButton(this.languageCode === "nl" ? "Voorkeuren bewerken" : "Edit preferences", "preferences", this.can("manage_settings"), {
 			...e,
 			theme: this.look.theme,
 			palette: this.look.palette,
 			layout: this.look.menu
 		})}</article>
-      <article class="surface"><span class="eyebrow">${this.s("ON TIME", "OP TIJD")}</span><h3>${this.titleIcon("mdi:bell-outline", "var(--amber)")}${this.s("Notifications", "Meldingen")}</h3><dl>${this.people.map((e) => O`<div><dt>${e.name}</dt><dd>${e.notify_service ? this.deviceName(e.notify_service) : this.s("No device", "Geen apparaat")}</dd></div>`)}<div><dt>${this.s("Family", "Gezin")}</dt><dd>${(e.family_notify_services || []).map((e) => this.deviceName(e)).join(", ") || this.s("No device", "Geen apparaat")}</dd></div></dl>${this.addButton(this.s("Choose devices", "Apparaten kiezen"), "notifications", this.can("manage_settings"), { ...e })}</article>
+      <article class="surface"><span class="eyebrow">${this.s("ON TIME", "OP TIJD")}</span><h3>${this.titleIcon("mdi:bell-outline", "var(--amber)")}${this.s("Notifications", "Meldingen")}</h3><dl>${this.people.map((e) => D`<div><dt>${e.name}</dt><dd>${e.notify_service ? this.deviceName(e.notify_service) : this.s("No device", "Geen apparaat")}</dd></div>`)}<div><dt>${this.s("Family", "Gezin")}</dt><dd>${(e.family_notify_services || []).map((e) => this.deviceName(e)).join(", ") || this.s("No device", "Geen apparaat")}</dd></div></dl>${this.addButton(this.s("Choose devices", "Apparaten kiezen"), "notifications", this.can("manage_settings"), { ...e })}</article>
       <article class="surface"><span class="eyebrow">${this.s("SHOPPING", "BOODSCHAPPEN")}</span><h3>${this.titleIcon("mdi:tag-outline", "var(--green)")}${this.s("Offers", "Aanbiedingen")}</h3><p class="muted">${this.s("See what is on offer at Dutch supermarkets below the items on your lists.", "Zie onder de items op je lijstjes wat er in de aanbieding is.")}</p><dl><div><dt>${this.s("Shops", "Winkels")}</dt><dd>${(e.offer_stores || []).join(", ") || this.s("All shops", "Alle winkels")}</dd></div><div><dt>${this.s("Lists", "Lijstjes")}</dt><dd>${this.offerLists().filter((e) => e.offers).map((e) => e.name).join(", ") || this.s("Off", "Uit")}</dd></div></dl>${this.addButton(this.s("Choose shops and lists", "Winkels en lijstjes kiezen"), "offers", this.can("manage_settings"))}</article>
       <article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "MAAK HET EIGEN" : "MAKE YOURSELF AT HOME"}</span><h3>${this.titleIcon("mdi:palette-outline", "var(--pink)")}${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}</h3><p class="muted">${this.s("Choose a look for this device.", "Kies een uiterlijk voor dit apparaat.")}${this.homePanel ? ` ${this.s("Family Home follows it.", "Family Home volgt dit.")}` : ""}</p>
-        ${this.look.palette === "homeassistant" ? O`<p class="muted">${this.s("Light or dark follows your theme in Home Assistant.", "Licht of donker volgt je thema in Home Assistant.")}</p>` : this.lookChoice(this.s("Light or dark", "Licht of donker"), "theme", Dn)}
-        <h4 class="layout-title">${this.s("Color theme", "Kleurthema")}</h4><div class="theme-options layout-options palette-options" role="group" aria-label=${this.s("Color theme", "Kleurthema")}>${En.map((e) => O`<button class=${this.look.palette === e.id ? "active" : ""} aria-pressed=${this.look.palette === e.id} @click=${() => Rn({ palette: e.id })}><span class="palette-colors" aria-hidden="true">${e.colors.map((e) => O`<i style=${`background:${e}`}></i>`)}</span>${this.s(e.en, e.nl)}</button>`)}</div>
-        ${this.lookChoice(this.s("Menu", "Menu"), "menu", On)}${this.kioskChoice()}<label class="idle-choice">${this.s("Tablet on the wall: back to Today when nobody uses this device", "Tablet aan de muur: terug naar Vandaag als niemand dit apparaat gebruikt")}<select @change=${(e) => this.setIdleMinutes(Number(e.target.value))}>${[
+        ${this.look.palette === "homeassistant" ? D`<p class="muted">${this.s("Light or dark follows your theme in Home Assistant.", "Licht of donker volgt je thema in Home Assistant.")}</p>` : this.lookChoice(this.s("Light or dark", "Licht of donker"), "theme", On)}
+        <h4 class="layout-title">${this.s("Color theme", "Kleurthema")}</h4><div class="theme-options layout-options palette-options" role="group" aria-label=${this.s("Color theme", "Kleurthema")}>${X.map((e) => D`<button class=${this.look.palette === e.id ? "active" : ""} aria-pressed=${this.look.palette === e.id} @click=${() => zn({ palette: e.id })}><span class="palette-colors" aria-hidden="true">${e.colors.map((e) => D`<i style=${`background:${e}`}></i>`)}</span>${this.s(e.en, e.nl)}</button>`)}</div>
+        ${this.lookChoice(this.s("Menu", "Menu"), "menu", kn)}${this.kioskChoice()}<label class="idle-choice">${this.s("Tablet on the wall: back to Today when nobody uses this device", "Tablet aan de muur: terug naar Vandaag als niemand dit apparaat gebruikt")}<select @change=${(e) => this.setIdleMinutes(Number(e.target.value))}>${[
 			0,
 			1,
 			2,
 			5,
 			10
-		].map((e) => O`<option value=${e} ?selected=${e === this.idleMinutes}>${e ? this.s(`After ${e} min`, `Na ${e} min`) : this.s("Off", "Uit")}</option>`)}</select></label>${this.idleMinutes ? O`<label class="check"><input type="checkbox" .checked=${this.idlePhotos} @change=${(e) => {
-			this.idlePhotos = e.target.checked, localStorage.setItem("family-organizer-idle-photos", String(this.idlePhotos));
-		}}>${this.s("Then show the photo frame", "Toon dan de fotolijst")}</label>` : A}
-        <div class="toolbar-actions">${this.addButton(e.photo_folder ? `${this.s("Photo folder", "Fotomap")}: ${e.photo_folder_name}` : this.s("Choose photo folder", "Fotomap kiezen"), "photo-frame", this.can("manage_settings"))}<button @click=${() => void this.startFrame()}>${this.s("Show now", "Nu bekijken")}</button></div>
-        <hr><span class="eyebrow">AI</span><h3>${this.titleIcon("mdi:image-text", "var(--violet)")}${this.s("AI for photos", "AI voor foto’s")}</h3><p class="muted">${this.s("Turns a photo of a letter into events. Works with a local AI too.", "Maakt van een foto van een brief afspraken. Werkt ook met een lokale AI.")}</p>${this.addButton(this.s("Choose AI", "AI kiezen"), "ai", this.can("manage_settings"), { ...e })}<hr><span class="eyebrow">${this.languageCode === "nl" ? "AGENDA-KOPPELINGEN" : "CALENDAR CONNECTIONS"}</span><h3>${this.titleIcon("mdi:calendar-sync", "var(--green)")}${this.languageCode === "nl" ? "Houd agenda’s in sync" : "Keep calendars in sync"}</h3><p class="muted">${this.s("Show the calendars that Home Assistant already has, such as Google, iCloud or your waste calendar.", "Toon de agenda’s die Home Assistant al heeft, zoals Google, iCloud of je afvalkalender.")}</p>${this.addButton(this.s("Choose calendars", "Agenda’s kiezen"), "ha-calendars", this.can("manage_settings"))}<p class="muted">${this.languageCode === "nl" ? "Bronnen en inloggegevens worden veilig in Home Assistant beheerd, nooit in dit paneel." : "Sources and credentials are managed securely in Home Assistant, never in this panel."}</p><a class="button-link" href="/config/integrations/integration/family_organizer">${this.languageCode === "nl" ? "Open integratie-instellingen" : "Open integration settings"} →</a><p class="muted">${this.languageCode === "nl" ? "Instellingen → Apparaten & diensten → Family Organizer → Configureren." : "Settings → Devices & services → Family Organizer → Configure."}</p>${(this.data.calendar.sources || []).map((e) => O`<div class="compact-row"><span class="event-dot" style=${`background:${this.color(e.color)}`}></span><strong>${e.name}</strong><span class="muted">${e.enabled === !1 ? this.languageCode === "nl" ? "Uitgeschakeld" : "Disabled" : e.failed ? this.s("Not reachable", "Niet bereikbaar") : this.languageCode === "nl" ? "Verbonden" : "Connected"}</span>${this.can("manage_calendar_all") && e.source_type !== "ha" ? O`<button class="icon-button" aria-label=${`${this.languageCode === "nl" ? "Bewerk" : "Edit"} ${e.name}`} @click=${() => this.openEditor("calendar-source", e)}>✎</button>` : A}</div>`)}</article></div></section>`;
+		].map((e) => D`<option value=${e} ?selected=${e === this.idleMinutes}>${e ? this.s(`After ${e} min`, `Na ${e} min`) : this.s("Off", "Uit")}</option>`)}</select></label>
+        ${this.frameChoice(e)}
+        <hr><span class="eyebrow">AI</span><h3>${this.titleIcon("mdi:image-text", "var(--violet)")}${this.s("AI for photos", "AI voor foto’s")}</h3><p class="muted">${this.s("Turns a photo of a letter into events. Works with a local AI too.", "Maakt van een foto van een brief afspraken. Werkt ook met een lokale AI.")}</p>${this.addButton(this.s("Choose AI", "AI kiezen"), "ai", this.can("manage_settings"), { ...e })}<hr><span class="eyebrow">${this.languageCode === "nl" ? "AGENDA-KOPPELINGEN" : "CALENDAR CONNECTIONS"}</span><h3>${this.titleIcon("mdi:calendar-sync", "var(--green)")}${this.languageCode === "nl" ? "Houd agenda’s in sync" : "Keep calendars in sync"}</h3><p class="muted">${this.s("Show the calendars that Home Assistant already has, such as Google, iCloud or your waste calendar.", "Toon de agenda’s die Home Assistant al heeft, zoals Google, iCloud of je afvalkalender.")}</p>${this.addButton(this.s("Choose calendars", "Agenda’s kiezen"), "ha-calendars", this.can("manage_settings"))}<p class="muted">${this.languageCode === "nl" ? "Bronnen en inloggegevens worden veilig in Home Assistant beheerd, nooit in dit paneel." : "Sources and credentials are managed securely in Home Assistant, never in this panel."}</p><a class="button-link" href="/config/integrations/integration/family_organizer">${this.languageCode === "nl" ? "Open integratie-instellingen" : "Open integration settings"} →</a><p class="muted">${this.languageCode === "nl" ? "Instellingen → Apparaten & diensten → Family Organizer → Configureren." : "Settings → Devices & services → Family Organizer → Configure."}</p>${(this.data.calendar.sources || []).map((e) => D`<div class="compact-row"><span class="event-dot" style=${`background:${this.color(e.color)}`}></span><strong>${e.name}</strong><span class="muted">${e.enabled === !1 ? this.languageCode === "nl" ? "Uitgeschakeld" : "Disabled" : e.failed ? this.s("Not reachable", "Niet bereikbaar") : this.languageCode === "nl" ? "Verbonden" : "Connected"}</span>${this.can("manage_calendar_all") && e.source_type !== "ha" ? D`<button class="icon-button" aria-label=${`${this.languageCode === "nl" ? "Bewerk" : "Edit"} ${e.name}`} @click=${() => this.openEditor("calendar-source", e)}>✎</button>` : k}</div>`)}</article></div></section>`;
 	}
 	field(e, t, n = "", r = "text", i = !1, a = {}) {
-		return O`<label>${this.x(e)}<input name=${t} type=${r} .value=${String(n ?? "")} ?required=${i} min=${a.min ?? A} max=${a.max ?? A} step=${a.step ?? A} placeholder=${a.placeholder ? this.x(a.placeholder) : A} list=${a.list ?? A} accept=${a.accept ?? A} ?autofocus=${a.autofocus || !1}></label>`;
+		return D`<label>${this.x(e)}<input name=${t} type=${r} .value=${String(n ?? "")} ?required=${i} min=${a.min ?? k} max=${a.max ?? k} step=${a.step ?? k} placeholder=${a.placeholder ? this.x(a.placeholder) : k} list=${a.list ?? k} accept=${a.accept ?? k} ?autofocus=${a.autofocus || !1}></label>`;
 	}
 	select(e, t, n, r) {
 		let i = `editor-${t}`;
-		return O`<div class="form-field"><label for=${i}>${this.x(e)}</label><select id=${i} name=${t}>${r.map(([e, t]) => O`<option value=${e} ?selected=${e === n}>${this.x(t)}</option>`)}</select></div>`;
+		return D`<div class="form-field"><label for=${i}>${this.x(e)}</label><select id=${i} name=${t}>${r.map(([e, t]) => D`<option value=${e} ?selected=${e === n}>${this.x(t)}</option>`)}</select></div>`;
 	}
 	textarea(e, t, n = "", r = "") {
-		return O`<label class="full">${this.x(e)}<textarea name=${t} rows="4" .value=${n} placeholder=${this.x(r)}></textarea></label>`;
+		return D`<label class="full">${this.x(e)}<textarea name=${t} rows="4" .value=${n} placeholder=${this.x(r)}></textarea></label>`;
 	}
 	personChecks(e, t = [], n = !1) {
-		return O`<fieldset class="full"><legend>${this.x("Family members")}</legend><div class="checkbox-group">${this.people.filter((e) => !n || e.id === this.me?.id).map((n) => O`<label class="check"><input type="checkbox" name=${e} value=${n.id} ?checked=${t.includes(n.id)}>${this.avatar(n.id)}${n.name}</label>`)}</div></fieldset>`;
+		return D`<fieldset class="full"><legend>${this.x("Family members")}</legend><div class="checkbox-group">${this.people.filter((e) => !n || e.id === this.me?.id).map((n) => D`<label class="check"><input type="checkbox" name=${e} value=${n.id} ?checked=${t.includes(n.id)}>${this.avatar(n.id)}${n.name}</label>`)}</div></fieldset>`;
 	}
 	shared(e) {
-		return O`<label class="check full"><input name="shared" type="checkbox" ?checked=${e.shared !== !1}>${this.x("Share with the family")}</label>`;
+		return D`<label class="check full"><input name="shared" type="checkbox" ?checked=${e.shared !== !1}>${this.x("Share with the family")}</label>`;
 	}
 	showNotifyFields(e) {
 		let t = e.target.form, n = (e) => !!t.elements.namedItem(e)?.checked;
@@ -6510,10 +6559,10 @@ var $n = [
 	}
 	notifyFields(e, t, n, r) {
 		let i = this.people.filter((e) => !e.notify_service).map((e) => e.name).join(", "), a = n === "event" ? this.s("The people in this event", "De personen bij deze afspraak") : this.s("The people of this task", "De personen van dit taakje");
-		return O`<fieldset class="full notify-box"><legend>${this.s("Notification", "Melding")}</legend>
+		return D`<fieldset class="full notify-box"><legend>${this.s("Notification", "Melding")}</legend>
       <label class="check full"><input name="notify" type="checkbox" ?checked=${e} @change=${(e) => this.showNotifyFields(e)}>${this.s("Send a notification", "Stuur een melding")}</label>
       <div class="full notify-box" data-notify="all" ?hidden=${!e}>${r}</div>
-      ${n === "event" ? this.travelFields(t) : A}
+      ${n === "event" ? this.travelFields(t) : k}
       <div class="full notify-box" data-notify="to" ?hidden=${!e && !(n === "event" && t.travel_notify && !t.all_day)}>
         ${this.select(this.s("To", "Naar"), "notify_to", t.notify_to || "people", [
 			["people", a],
@@ -6524,10 +6573,10 @@ var $n = [
       </div></fieldset>`;
 	}
 	contactPicker(e) {
-		return O`<label class="form-field"><span>${this.s("Contact", "Contact")}</span><select name="contact_id" @change=${(e) => {
+		return D`<label class="form-field"><span>${this.s("Contact", "Contact")}</span><select name="contact_id" @change=${(e) => {
 			let t = e.target, n = this.contacts.find((e) => e.id === t.value);
 			n && (t.form.elements.namedItem("location").value = this.contactLocation(n));
-		}}><option value="">${this.s("No contact", "Geen contact")}</option>${this.contacts.map((t) => O`<option value=${t.id} ?selected=${t.id === e.contact_id}>${t.name}</option>`)}</select></label>`;
+		}}><option value="">${this.s("No contact", "Geen contact")}</option>${this.contacts.map((t) => D`<option value=${t.id} ?selected=${t.id === e.contact_id}>${t.name}</option>`)}</select></label>`;
 	}
 	travelValues(e, t) {
 		let n = (t) => String(e[t] ?? "").trim() === "" ? null : Number(e[t]), r = "contact_id" in e ? e.contact_id || null : t.contact_id || null, i = this.contacts.find((e) => e.id === r);
@@ -6542,7 +6591,7 @@ var $n = [
 	}
 	travelFields(e) {
 		let t = !!e.travel_notify, n = this.settingsData.travel_prep_minutes ?? 15;
-		return O`<label class="check full" data-notify="travel-choice" ?hidden=${!!e.all_day}><input name="travel_notify" type="checkbox" ?checked=${t} @change=${(e) => this.showNotifyFields(e)}>${this.s("Travel notification: tell me when to leave", "Reismelding: zeg wanneer ik moet vertrekken")}</label>
+		return D`<label class="check full" data-notify="travel-choice" ?hidden=${!!e.all_day}><input name="travel_notify" type="checkbox" ?checked=${t} @change=${(e) => this.showNotifyFields(e)}>${this.s("Travel notification: tell me when to leave", "Reismelding: zeg wanneer ik moet vertrekken")}</label>
       <div class="full notify-box" data-notify="travel" ?hidden=${!t || !!e.all_day}>
         ${this.field(this.s("Preparation time (minutes)", "Voorbereidingstijd (minuten)"), "prep_minutes", e.prep_minutes ?? n, "number", !1, {
 			min: 0,
@@ -6597,13 +6646,13 @@ var $n = [
 		];
 	}
 	eventNotifyFields(e) {
-		let t = e.id ? dt(e, this.defaultLead) : dt(e, -1), n = !!e.all_day, r = !n && t !== void 0 ? t : Math.max(0, Number(this.settingsData.default_reminder_minutes ?? 15));
-		return this.notifyFields(t !== void 0, e, "event", O`
+		let t = e.id ? pt(e, this.defaultLead) : pt(e, -1), n = !!e.all_day, r = !n && t !== void 0 ? t : Math.max(0, Number(this.settingsData.default_reminder_minutes ?? 15));
+		return this.notifyFields(t !== void 0, e, "event", D`
       <div class="full" data-notify="timed" ?hidden=${n || t === void 0}>${this.select(this.s("When", "Wanneer"), "reminder", !n && t === 1440 && e.reminder_time ? "evening" : String(r), this.leadOptions(r))}</div>
       <div class="full notify-box" data-notify="day" ?hidden=${!n || t === void 0}>${this.select(this.s("Day", "Dag"), "reminder_day", String(n && t !== void 0 ? t : 0), this.dayOptions())}${this.field(this.s("Time", "Tijd"), "reminder_time", e.reminder_time || "09:00", "time", !0)}</div>`);
 	}
 	reminderText(e) {
-		let t = dt(e, this.defaultLead);
+		let t = pt(e, this.defaultLead);
 		if (t === void 0) return this.s("Off", "Uit");
 		let n = e.all_day || e.reminder_time, r = (n ? this.dayOptions() : this.leadOptions(t)).find(([e]) => e === String(t))?.[1] || "";
 		return n ? `${r}, ${e.reminder_time || "09:00"}` : r;
@@ -6638,15 +6687,15 @@ var $n = [
 		}
 	}
 	notificationFields(e) {
-		if (!this.notifyDevices) return O`<p class="muted full" role="status">${this.s("Looking for devices…", "Apparaten zoeken…")}</p>`;
-		let t = e.family_notify_services || [], n = (e, t, n) => O`<select name=${e} aria-label=${n}><option value="">${this.s("No device", "Geen apparaat")}</option>${this.devicesWith([t]).map((e) => O`<option value=${e.id} ?selected=${e.id === t}>${e.name}</option>`)}</select>`, r = (e) => O`<button type="button" @click=${(t) => {
+		if (!this.notifyDevices) return D`<p class="muted full" role="status">${this.s("Looking for devices…", "Apparaten zoeken…")}</p>`;
+		let t = e.family_notify_services || [], n = (e, t, n) => D`<select name=${e} aria-label=${n}><option value="">${this.s("No device", "Geen apparaat")}</option>${this.devicesWith([t]).map((e) => D`<option value=${e.id} ?selected=${e.id === t}>${e.name}</option>`)}</select>`, r = (e) => D`<button type="button" @click=${(t) => {
 			let n = e(t.currentTarget.closest("fieldset,.device-row"));
 			n.length ? this.testDevice(n) : this.notice = this.s("Choose a device first.", "Kies eerst een apparaat.");
 		}}>${this.s("Test", "Test")}</button>`;
-		return O`${this.notice ? O`<p class="full" role="status"><strong>${this.notice}</strong></p>` : A}
-      ${this.notifyDevices.length ? A : O`<p class="full">${this.s("No devices found. Install the Home Assistant app on a phone or tablet, sign in, and allow notifications.", "Geen apparaten gevonden. Installeer de Home Assistant-app op een telefoon of tablet, log in en sta meldingen toe.")}</p>`}
-      <fieldset class="full"><legend>${this.s("Device per person", "Apparaat per persoon")}</legend><div class="notify-box">${this.people.map((e) => O`<div class="device-row">${this.avatar(e.id)}<strong>${e.name}</strong>${n(`device_${e.id}`, e.notify_service || "", e.name)}${r((e) => [e.querySelector("select").value].filter(Boolean))}</div>`)}</div></fieldset>
-      <fieldset class="full"><legend>${this.s("Family device", "Gezinsapparaat")}</legend><p class="muted">${this.s("Gets the family notifications. Tick more than one if everyone should get them.", "Krijgt de gezinsmeldingen. Vink er meer aan als iedereen ze moet krijgen.")}</p><div class="checkbox-group">${this.devicesWith(t).map((e) => O`<label class="check"><input name="family_notify_services" type="checkbox" value=${e.id} ?checked=${t.includes(e.id)}>${e.name}</label>`)}</div><p>${r((e) => [...e.querySelectorAll("input:checked")].map((e) => e.value))}</p></fieldset>
+		return D`${this.notice ? D`<p class="full" role="status"><strong>${this.notice}</strong></p>` : k}
+      ${this.notifyDevices.length ? k : D`<p class="full">${this.s("No devices found. Install the Home Assistant app on a phone or tablet, sign in, and allow notifications.", "Geen apparaten gevonden. Installeer de Home Assistant-app op een telefoon of tablet, log in en sta meldingen toe.")}</p>`}
+      <fieldset class="full"><legend>${this.s("Device per person", "Apparaat per persoon")}</legend><div class="notify-box">${this.people.map((e) => D`<div class="device-row">${this.avatar(e.id)}<strong>${e.name}</strong>${n(`device_${e.id}`, e.notify_service || "", e.name)}${r((e) => [e.querySelector("select").value].filter(Boolean))}</div>`)}</div></fieldset>
+      <fieldset class="full"><legend>${this.s("Family device", "Gezinsapparaat")}</legend><p class="muted">${this.s("Gets the family notifications. Tick more than one if everyone should get them.", "Krijgt de gezinsmeldingen. Vink er meer aan als iedereen ze moet krijgen.")}</p><div class="checkbox-group">${this.devicesWith(t).map((e) => D`<label class="check"><input name="family_notify_services" type="checkbox" value=${e.id} ?checked=${t.includes(e.id)}>${e.name}</label>`)}</div><p>${r((e) => [...e.querySelectorAll("input:checked")].map((e) => e.value))}</p></fieldset>
       ${this.field(this.s("Preparation time for travel notifications (minutes)", "Voorbereidingstijd bij reismeldingen (minuten)"), "travel_prep_minutes", e.travel_prep_minutes ?? 15, "number", !0, {
 			min: 0,
 			max: 240
@@ -6660,8 +6709,8 @@ var $n = [
       </div></details>`;
 	}
 	haCalendarFields() {
-		if (!this.haCalendars) return O`<p class="muted full" role="status">${this.s("Looking for calendars…", "Agenda’s zoeken…")}</p>`;
-		if (!this.haCalendars.length) return O`<p class="full">${this.s("Home Assistant has no other calendars yet. Add one, such as Google Calendar, iCloud (CalDAV) or your waste calendar, in Settings → Devices & services.", "Home Assistant heeft nog geen andere agenda’s. Voeg er een toe, zoals Google Agenda, iCloud (CalDAV) of je afvalkalender, bij Instellingen → Apparaten & diensten.")}</p>`;
+		if (!this.haCalendars) return D`<p class="muted full" role="status">${this.s("Looking for calendars…", "Agenda’s zoeken…")}</p>`;
+		if (!this.haCalendars.length) return D`<p class="full">${this.s("Home Assistant has no other calendars yet. Add one, such as Google Calendar, iCloud (CalDAV) or your waste calendar, in Settings → Devices & services.", "Home Assistant heeft nog geen andere agenda’s. Voeg er een toe, zoals Google Agenda, iCloud (CalDAV) of je afvalkalender, bij Instellingen → Apparaten & diensten.")}</p>`;
 		let e = [
 			"#2563eb",
 			"#16a34a",
@@ -6670,9 +6719,9 @@ var $n = [
 			"#7c3aed",
 			"#0891b2"
 		];
-		return O`<p class="muted full">${this.s("Tick the calendars you want to see here.", "Vink aan welke agenda’s je hier wilt zien.")}</p>${this.haCalendars.map((t, n) => {
+		return D`<p class="muted full">${this.s("Tick the calendars you want to see here.", "Vink aan welke agenda’s je hier wilt zien.")}</p>${this.haCalendars.map((t, n) => {
 			let r = t.entity_id, i = (this.settingsData.ha_calendars || []).find((e) => e.entity_id === r);
-			return O`<fieldset class="full notify-box"><legend>${t.name}</legend>
+			return D`<fieldset class="full notify-box"><legend>${t.name}</legend>
         <label class="check full"><input name=${`use_${r}`} type="checkbox" ?checked=${!!i}>${this.s("Show", "Tonen")}<span class="muted">${t.can_create ? this.s("You can also add events", "Je kunt er ook afspraken in zetten") : this.s("Read only", "Alleen lezen")}</span></label>
         ${this.select(this.s("For", "Voor"), `person_${r}`, i?.person_id || "", [["", this.s("The whole family", "Het hele gezin")], ...this.people.map((e) => [e.id, e.name])])}
         ${this.select(this.s("Notification for every event", "Melding bij elke afspraak"), `notify_${r}`, i?.notify || "", [
@@ -6686,17 +6735,17 @@ var $n = [
 		})}`;
 	}
 	weekGroceryFields(e) {
-		let t = L(/* @__PURE__ */ new Date());
-		return O`<fieldset class="full meal-choices"><legend>${this.s("Meals", "Maaltijden")}</legend>${this.weekMeals(e.start).map((e) => O`<label class="check"><input name="meal_ids" type="checkbox" value=${e.id} ?checked=${!e.on_list && e.day >= t}><span><strong>${e.title}</strong> <span class="muted">${this.date(e.day, { weekday: "long" })} · ${B(Number(e.servings || 1))} ${this.x("servings")}${e.on_list ? ` · ${this.s("already added", "al toegevoegd")}` : ""}</span></span></label>`)}</fieldset>
+		let t = I(/* @__PURE__ */ new Date());
+		return D`<fieldset class="full meal-choices"><legend>${this.s("Meals", "Maaltijden")}</legend>${this.weekMeals(e.start).map((e) => D`<label class="check"><input name="meal_ids" type="checkbox" value=${e.id} ?checked=${!e.on_list && e.day >= t}><span><strong>${e.title}</strong> <span class="muted">${this.date(e.day, { weekday: "long" })} · ${z(Number(e.servings || 1))} ${this.x("servings")}${e.on_list ? ` · ${this.s("already added", "al toegevoegd")}` : ""}</span></span></label>`)}</fieldset>
       ${this.select(this.s("To list", "Naar lijst"), "list_id", this.listId, this.shoppingListOptions())}
       <p class="muted full">${this.s("The same ingredients are added up. Meals without a recipe are not shown.", "Dezelfde ingrediënten worden opgeteld. Maaltijden zonder recept staan er niet bij.")}</p>`;
 	}
 	stapleFields(e) {
 		let t = this.data.groceries.staples || [], n = new Set((this.data.groceries.items || []).filter((t) => t.list_id === e.list_id && !t.checked).map((e) => String(e.name).trim().toLowerCase()));
-		return O`${t.length ? O`<fieldset class="full"><legend>${this.s("Add to the list", "Op de lijst zetten")}</legend>${t.map((e) => {
+		return D`${t.length ? D`<fieldset class="full"><legend>${this.s("Add to the list", "Op de lijst zetten")}</legend>${t.map((e) => {
 			let t = n.has(String(e.name).trim().toLowerCase());
-			return O`<div class="device-row"><label class="check"><input name="staple_ids" type="checkbox" value=${e.id} ?checked=${!t} ?disabled=${t}>${e.name}<span class="muted">${B(Number(e.quantity || 1))}×${t ? ` · ${this.s("already on the list", "staat al op de lijst")}` : ""}</span></label><button type="button" class="icon-button" aria-label=${`${this.x("Remove")} ${e.name}`} @click=${() => void this.removeStaple(e)}>×</button></div>`;
-		})}</fieldset>` : O`<p class="muted full">${this.s("Things you buy every week, such as milk and bread. Add them once and put them on the list with one tap.", "Wat je elke week koopt, zoals melk en brood. Voeg het één keer toe en zet het daarna met één tik op de lijst.")}</p>`}
+			return D`<div class="device-row"><label class="check"><input name="staple_ids" type="checkbox" value=${e.id} ?checked=${!t} ?disabled=${t}>${e.name}<span class="muted">${z(Number(e.quantity || 1))}×${t ? ` · ${this.s("already on the list", "staat al op de lijst")}` : ""}</span></label><button type="button" class="icon-button" aria-label=${`${this.x("Remove")} ${e.name}`} @click=${() => void this.removeStaple(e)}>×</button></div>`;
+		})}</fieldset>` : D`<p class="muted full">${this.s("Things you buy every week, such as milk and bread. Add them once and put them on the list with one tap.", "Wat je elke week koopt, zoals melk en brood. Voeg het één keer toe en zet het daarna met één tik op de lijst.")}</p>`}
       ${this.field(this.s("New regular item (optional)", "Nieuw vast product (optioneel)"), "name", "")}${this.field("Quantity", "quantity", 1, "number", !0, {
 			min: .001,
 			step: "any"
@@ -6716,10 +6765,10 @@ var $n = [
 	}
 	haUserPicker(e) {
 		let t = e.user_id || e.ha_user_id || "", n = this.haUsers.filter((t) => !t.person_id || t.person_id === e.id);
-		return O`<div class="form-field full"><label for="editor-ha-user">${this.x("Copy from Home Assistant user")}</label>
+		return D`<div class="form-field full"><label for="editor-ha-user">${this.x("Copy from Home Assistant user")}</label>
       <select id="editor-ha-user" @change=${(e) => this.applyHaUser(e.target.value)}>
         <option value="" ?selected=${!t}>${this.x("Don’t link a Home Assistant user")}</option>
-        ${n.map((e) => O`<option value=${e.id} ?selected=${e.id === t}>${e.name}</option>`)}
+        ${n.map((e) => D`<option value=${e.id} ?selected=${e.id === t}>${e.name}</option>`)}
       </select>
       <label class="check"><input name="sync_picture" type="checkbox" ?checked=${!!e.sync_picture} ?disabled=${!t}>${this.x("Keep profile picture in sync with Home Assistant")}</label>
       <p class="muted">${this.x("Only users that aren’t linked to another family member are listed. The name and profile picture are copied over.")}</p></div>`;
@@ -6789,7 +6838,7 @@ var $n = [
 			"categories",
 			"calendar-categories"
 		].includes(e);
-		return O`<dialog class=${`editor-dialog ${e === "event-detail" ? "detail-dialog" : ""}`} aria-labelledby="dialog-title" @cancel=${(e) => {
+		return D`<dialog class=${`editor-dialog ${e === "event-detail" ? "detail-dialog" : ""}`} aria-labelledby="dialog-title" @cancel=${(e) => {
 			e.preventDefault(), this.closeEditor();
 		}} @click=${(e) => {
 			if (e.target === e.currentTarget) {
@@ -6798,8 +6847,8 @@ var $n = [
 			}
 		}}>
       <header class="dialog-heading"><div><span class="eyebrow">FAMILY ORGANIZER</span><h2 id="dialog-title">${n[e]}</h2></div><button type="button" class="icon-button" aria-label=${this.t("close_dialog")} ?disabled=${this.saving} @click=${() => this.closeEditor()}>×</button></header>
-      ${this.error ? O`<div class="banner error" role="alert">${this.error}</div>` : A}
-      ${r ? O`<form @submit=${(e) => void this.saveEditor(e)}><fieldset class="form-fields" ?disabled=${this.saving}>${this.editorFields(e, t)}</fieldset><footer class="dialog-footer"><span class="muted" role="status">${this.saving ? this.t("saving") : e === "event" && t.recurrence ? this.languageCode === "nl" ? "Wijzigingen gelden voor de hele reeks." : "Changes apply to the entire series." : ""}</span><button type="button" ?disabled=${this.saving} @click=${() => this.closeEditor()}>${this.t("cancel")}</button><button class=${e === "delete" ? "danger-primary" : "primary"} ?disabled=${this.saving}>${this.saving ? this.t("saving") : e === "delete" ? this.t("delete") : this.t("save")}</button></footer></form>` : O`<div class="dialog-content">${e === "quick" ? this.quickMenu() : e === "event-detail" ? this.eventDetail(t) : e === "calendar-categories" ? this.calendarCategoryManager() : this.categoryManager()}</div>`}
+      ${this.error ? D`<div class="banner error" role="alert">${this.error}</div>` : k}
+      ${r ? D`<form @submit=${(e) => void this.saveEditor(e)}><fieldset class="form-fields" ?disabled=${this.saving}>${this.editorFields(e, t)}</fieldset><footer class="dialog-footer"><span class="muted" role="status">${this.saving ? this.t("saving") : e === "event" && t.recurrence ? this.languageCode === "nl" ? "Wijzigingen gelden voor de hele reeks." : "Changes apply to the entire series." : ""}</span><button type="button" ?disabled=${this.saving} @click=${() => this.closeEditor()}>${this.t("cancel")}</button><button class=${e === "delete" ? "danger-primary" : "primary"} ?disabled=${this.saving}>${this.saving ? this.t("saving") : e === "delete" ? this.t("delete") : this.t("save")}</button></footer></form>` : D`<div class="dialog-content">${e === "quick" ? this.quickMenu() : e === "event-detail" ? this.eventDetail(t) : e === "calendar-categories" ? this.calendarCategoryManager() : this.categoryManager()}</div>`}
     </dialog>`;
 	}
 	quickMenu() {
@@ -6865,20 +6914,20 @@ var $n = [
 				item: {}
 			}
 		];
-		return O`<div class="quick-menu">${e.filter((e) => e.enabled).map((e) => O`<button @click=${() => this.openEditor(e.kind, e.item)}><span class="quick-icon" aria-hidden="true">${e.icon}</span><span><strong>${this.x(e.title)}</strong><small>${this.x(e.description)}</small></span><span aria-hidden="true">→</span></button>`)}</div>
-      ${e.every((e) => !e.enabled) ? this.empty(this.t("view_only"), this.t("ask_admin_permissions")) : A}`;
+		return D`<div class="quick-menu">${e.filter((e) => e.enabled).map((e) => D`<button @click=${() => this.openEditor(e.kind, e.item)}><span class="quick-icon" aria-hidden="true">${e.icon}</span><span><strong>${this.x(e.title)}</strong><small>${this.x(e.description)}</small></span><span aria-hidden="true">→</span></button>`)}</div>
+      ${e.every((e) => !e.enabled) ? this.empty(this.t("view_only"), this.t("ask_admin_permissions")) : k}`;
 	}
 	eventDetail(e) {
-		return O`<div class="event-detail"><div class="detail-date" style=${`--event-color:${this.eventColor(e)}`}><span>${this.date(L(new Date(e.occurrence_start)), { month: "short" })}</span><strong>${new Date(e.occurrence_start).getDate()}</strong></div><div><h3>${this.date(L(new Date(e.occurrence_start)))}</h3><p>${e.all_day ? this.s("All day", "Hele dag") : `${this.time(e.occurrence_start)} – ${this.time(e.occurrence_end)}`}</p>${L(new Date(e.occurrence_start)) === L(new Date(e.occurrence_end)) ? A : O`<p class="muted">${this.s("Ends", "Eindigt")} ${this.date(L(new Date(e.all_day ? new Date(e.occurrence_end).getTime() - 1 : e.occurrence_end)))}</p>`}</div></div><dl class="event-metadata"><div><dt>${this.s("Where", "Waar")}</dt><dd>${e.location || this.s("No location", "Geen locatie")}</dd></div><div><dt>${this.s("Who", "Wie")}</dt><dd class="event-people">${(e.person_ids || []).map((e) => O`<span class="check">${this.avatar(e)}${this.person(e)?.name || this.s("Family member", "Familielid")}</span>`)}</dd></div><div><dt>${this.s("Repeats", "Herhaalt")}</dt><dd>${e.recurrence || (e.series ? this.s("Yes", "Ja") : this.s("Does not repeat", "Herhaalt niet"))}</dd></div><div><dt>${this.s("Notification", "Melding")}</dt><dd>${this.reminderText(e)}</dd></div>${e.travel_notify && !e.all_day ? O`<div><dt>${this.s("Travel", "Reismelding")}</dt><dd>${this.s("On", "Aan")}, ${e.prep_minutes ?? this.settingsData.travel_prep_minutes ?? 15} ${this.s("min to get ready", "min voorbereiding")}</dd></div>` : A}<div><dt>${this.s("Visibility", "Zichtbaarheid")}</dt><dd>${e.shared === !1 ? this.s("Private", "Privé") : this.s("Shared with family", "Gedeeld met gezin")}</dd></div></dl>${e.description ? O`<p class="event-description">${e.description}</p>` : A}${this.isHaEvent(e) ? O`<p class="muted">${this.s("From the calendar", "Uit de agenda")} ${(this.data.calendar.sources || []).find((t) => t.id === e.source_id)?.name || ""}.${e.can_update && e.can_delete ? "" : ` ${this.s("Changes that are missing here can be made in that calendar.", "Wat hier niet kan, wijzig je in die agenda zelf.")}`}</p>` : e.source_id ? O`<p class="muted">${this.s("Imported calendar event. People, category, reminder and visibility are kept; other changes are replaced on the next sync.", "Geïmporteerde agenda-afspraak. Personen, categorie, herinnering en zichtbaarheid blijven bewaard; andere wijzigingen worden bij de volgende sync vervangen.")}</p>` : A}${this.eventActions(e)}`;
+		return D`<div class="event-detail"><div class="detail-date" style=${`--event-color:${this.eventColor(e)}`}><span>${this.date(I(new Date(e.occurrence_start)), { month: "short" })}</span><strong>${new Date(e.occurrence_start).getDate()}</strong></div><div><h3>${this.date(I(new Date(e.occurrence_start)))}</h3><p>${e.all_day ? this.s("All day", "Hele dag") : `${this.time(e.occurrence_start)} – ${this.time(e.occurrence_end)}`}</p>${I(new Date(e.occurrence_start)) === I(new Date(e.occurrence_end)) ? k : D`<p class="muted">${this.s("Ends", "Eindigt")} ${this.date(I(new Date(e.all_day ? new Date(e.occurrence_end).getTime() - 1 : e.occurrence_end)))}</p>`}</div></div><dl class="event-metadata"><div><dt>${this.s("Where", "Waar")}</dt><dd>${e.location || this.s("No location", "Geen locatie")}</dd></div><div><dt>${this.s("Who", "Wie")}</dt><dd class="event-people">${(e.person_ids || []).map((e) => D`<span class="check">${this.avatar(e)}${this.person(e)?.name || this.s("Family member", "Familielid")}</span>`)}</dd></div><div><dt>${this.s("Repeats", "Herhaalt")}</dt><dd>${e.recurrence || (e.series ? this.s("Yes", "Ja") : this.s("Does not repeat", "Herhaalt niet"))}</dd></div><div><dt>${this.s("Notification", "Melding")}</dt><dd>${this.reminderText(e)}</dd></div>${e.travel_notify && !e.all_day ? D`<div><dt>${this.s("Travel", "Reismelding")}</dt><dd>${this.s("On", "Aan")}, ${e.prep_minutes ?? this.settingsData.travel_prep_minutes ?? 15} ${this.s("min to get ready", "min voorbereiding")}</dd></div>` : k}<div><dt>${this.s("Visibility", "Zichtbaarheid")}</dt><dd>${e.shared === !1 ? this.s("Private", "Privé") : this.s("Shared with family", "Gedeeld met gezin")}</dd></div></dl>${e.description ? D`<p class="event-description">${e.description}</p>` : k}${this.isHaEvent(e) ? D`<p class="muted">${this.s("From the calendar", "Uit de agenda")} ${(this.data.calendar.sources || []).find((t) => t.id === e.source_id)?.name || ""}.${e.can_update && e.can_delete ? "" : ` ${this.s("Changes that are missing here can be made in that calendar.", "Wat hier niet kan, wijzig je in die agenda zelf.")}`}</p>` : e.source_id ? D`<p class="muted">${this.s("Imported calendar event. People, category, reminder and visibility are kept; other changes are replaced on the next sync.", "Geïmporteerde agenda-afspraak. Personen, categorie, herinnering en zichtbaarheid blijven bewaard; andere wijzigingen worden bij de volgende sync vervangen.")}</p>` : k}${this.eventActions(e)}`;
 	}
 	isHaEvent(e) {
 		return String(e?.id || "").startsWith("ha|");
 	}
 	eventActions(e) {
-		let t = this.canEvent(e), n = this.isHaEvent(e), r = !n && !!e.recurrence && !e.source_id && !e.unsupported_recurrence, i = { _reason: this.s("Only this day is removed. The rest of the series stays.", "Alleen deze keer wordt verwijderd. De rest van de reeks blijft staan.") }, a = (t, n = {}, r = !1) => O`<button class=${r ? "primary" : ""} @click=${() => this.openEditor("event", {
+		let t = this.canEvent(e), n = this.isHaEvent(e), r = !n && !!e.recurrence && !e.source_id && !e.unsupported_recurrence, i = { _reason: this.s("Only this day is removed. The rest of the series stays.", "Alleen deze keer wordt verwijderd. De rest van de reeks blijft staan.") }, a = (t, n = {}, r = !1) => D`<button class=${r ? "primary" : ""} @click=${() => this.openEditor("event", {
 			...e,
 			...n
-		})}>${t}</button>`, o = (t, n = {}) => O`<button class="danger" @click=${() => this.confirmDelete("calendar", {
+		})}>${t}</button>`, o = (t, n = {}) => D`<button class="danger" @click=${() => this.confirmDelete("calendar", {
 			...e,
 			...n
 		})}>${t}</button>`, s = this.s("Edit only this one", "Alleen deze bewerken"), c = this.s("Delete only this one", "Alleen deze verwijderen"), l = this.s("Delete series", "Verwijderen reeks"), u = (t) => ({
@@ -6886,27 +6935,27 @@ var $n = [
 			action: "delete",
 			event_id: e.id,
 			scope: t
-		}), d = e.all_day ? L(new Date(e.occurrence_start)) : e.occurrence_start, f = e.all_day ? L(new Date(e.occurrence_end)) : e.occurrence_end;
-		return O`<div class="detail-actions">${t ? n ? O`${a(e.series ? s : this.s("Edit event", "Bewerken afspraak"), {
+		}), d = e.all_day ? I(new Date(e.occurrence_start)) : e.occurrence_start, f = e.all_day ? I(new Date(e.occurrence_end)) : e.occurrence_end;
+		return D`<div class="detail-actions">${t ? n ? D`${a(e.series ? s : this.s("Edit event", "Bewerken afspraak"), {
 			_scope: "one",
 			_detailsOnly: !e.can_update
 		}, !0)}
         ${e.series ? a(this.s("People and notification of the series", "Personen en melding van de reeks"), {
 			_scope: "all",
 			_detailsOnly: !0
-		}) : A}
-        ${e.can_delete ? O`${o(e.series ? c : this.s("Delete event", "Verwijderen afspraak"), {
+		}) : k}
+        ${e.can_delete ? D`${o(e.series ? c : this.s("Delete event", "Verwijderen afspraak"), {
 			_request: u("one"),
 			...e.series ? i : {}
 		})}${e.series ? o(l, {
 			_request: u("all"),
 			_reason: this.x("This removes the entire repeating event series.")
-		}) : A}` : A}` : O`${r ? a(s, {
+		}) : k}` : k}` : D`${r ? a(s, {
 			start: d,
 			end: f,
 			recurrence: null,
 			_occurrence: e.occurrence_start
-		}, !0) : A}
+		}, !0) : k}
         ${a(`${this.s("Edit", "Bewerken")} ${e.recurrence ? this.s("series", "reeks") : this.s("event", "afspraak")}`, {}, !r)}
         ${r ? o(c, {
 			...i,
@@ -6915,17 +6964,17 @@ var $n = [
 				event_id: e.id,
 				start: e.occurrence_start
 			}
-		}) : A}
-        ${o(e.recurrence ? l : this.s("Delete event", "Verwijderen afspraak"))}` : A}${this.canEvent() ? O`<button @click=${() => {
-			let t = Xe(e);
+		}) : k}
+        ${o(e.recurrence ? l : this.s("Delete event", "Verwijderen afspraak"))}` : k}${this.canEvent() ? D`<button @click=${() => {
+			let t = Ze(e);
 			this.can("manage_calendar_all") || (t.person_ids = [this.me?.id].filter(Boolean)), this.openEditor("event", t);
-		}}>${this.s("Duplicate", "Dupliceren")}</button>` : A}</div>`;
+		}}>${this.s("Duplicate", "Dupliceren")}</button>` : k}</div>`;
 	}
 	categoryManager() {
-		return O`${this.addButton("New category", "category", this.can("manage_recipes"))}<div class="category-list">${(this.data.recipes.categories || []).map((e) => O`<div class="compact-row"><strong class="row-copy">${this.categoryPath(e)}</strong><button @click=${() => this.openEditor("category", e)}>${this.x("Edit")}</button><button class="danger" @click=${() => this.confirmDelete("recipes", e, "categories")}>${this.t("delete")}</button></div>`)}</div>`;
+		return D`${this.addButton("New category", "category", this.can("manage_recipes"))}<div class="category-list">${(this.data.recipes.categories || []).map((e) => D`<div class="compact-row"><strong class="row-copy">${this.categoryPath(e)}</strong><button @click=${() => this.openEditor("category", e)}>${this.x("Edit")}</button><button class="danger" @click=${() => this.confirmDelete("recipes", e, "categories")}>${this.t("delete")}</button></div>`)}</div>`;
 	}
 	calendarCategoryManager() {
-		return O`${this.addButton(this.s("New category", "Nieuwe categorie"), "calendar-category", this.can("manage_calendar_all"))}<div class="category-list">${this.calendarCategories().map((e) => O`<div class="compact-row" style=${`--event-color:${e.color}`}><span class="event-dot" aria-hidden="true"></span><strong class="row-copy">${e.icon} ${e.label}</strong><button @click=${() => this.openEditor("calendar-category", {
+		return D`${this.addButton(this.s("New category", "Nieuwe categorie"), "calendar-category", this.can("manage_calendar_all"))}<div class="category-list">${this.calendarCategories().map((e) => D`<div class="compact-row" style=${`--event-color:${e.color}`}><span class="event-dot" aria-hidden="true"></span><strong class="row-copy">${e.icon} ${e.label}</strong><button @click=${() => this.openEditor("calendar-category", {
 			id: e.id,
 			name: e.label,
 			icon: e.icon,
@@ -6938,13 +6987,13 @@ var $n = [
 	editorFields(e, t) {
 		if (e === "delete") {
 			let e = t._reason ? t._reason : this.editor?.collection === "lists" ? this.x("All items on this list will also be removed.") : this.editor?.collection === "categories" ? this.x("Recipes are kept. Child categories move to the parent.") : t.recurrence ? this.x("This removes the entire repeating event series.") : this.x("This cannot be undone.");
-			return O`<div class="full"><p>${this.t("delete")} <strong>${t.title || t.name || this.x("this item")}</strong>?</p><p class="muted">${e}</p></div>`;
+			return D`<div class="full"><p>${this.t("delete")} <strong>${t.title || t.name || this.x("this item")}</strong>?</p><p class="muted">${e}</p></div>`;
 		}
 		if (e === "event") {
 			let e = (e) => {
 				if (!e) return "";
 				let t = new Date(e.length === 10 ? `${e}T00:00:00` : e);
-				return `${L(t)}T${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+				return `${I(t)}T${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
 			}, n = e(t.start), r = e(t.end), i = t.day || n.slice(0, 10) || this.selectedDay, a = [
 				["", "Does not repeat"],
 				["FREQ=DAILY", "Every day"],
@@ -6954,57 +7003,57 @@ var $n = [
 			];
 			t.recurrence && !a.some(([e]) => e === t.recurrence) && a.push([t.recurrence, `${this.x("Keep existing:")} ${t.recurrence}`]);
 			let o = this.personChecks("person_ids", t.person_ids || (this.can("manage_calendar_all") ? [] : [this.me?.id]), !this.can("manage_calendar_all"));
-			if (t._detailsOnly) return O`<p class="full"><strong>${t.title}</strong><br><span class="muted">${this.s("The text and time belong to the calendar itself. Here you choose what the family sees.", "De tekst en tijd horen bij de agenda zelf. Hier kies je wat het gezin ziet.")}</span></p>${this.select("Category", "category", t.category || "other", this.calendarCategories().map((e) => [e.id, e.label]))}${o}${this.eventNotifyFields(t)}${this.shared(t)}`;
+			if (t._detailsOnly) return D`<p class="full"><strong>${t.title}</strong><br><span class="muted">${this.s("The text and time belong to the calendar itself. Here you choose what the family sees.", "De tekst en tijd horen bij de agenda zelf. Hier kies je wat het gezin ziet.")}</span></p>${this.select("Category", "category", t.category || "other", this.calendarCategories().map((e) => [e.id, e.label]))}${o}${this.eventNotifyFields(t)}${this.shared(t)}`;
 			let s = t.id ? [] : (this.data.calendar.sources || []).filter((e) => e.source_type === "ha" && e.can_create && (this.can("manage_calendar_all") || e.person_id === this.me?.id));
-			return O`${s.length ? O`<div class="full">${this.select(this.s("Calendar", "Agenda"), "calendar", "", [["", "Family Organizer"], ...s.map((e) => [e.id, e.name])])}</div>` : A}${this.field("Event title", "title", t.title, "text", !0, { autofocus: !0 })}${this.contacts.length ? this.contactPicker(t) : A}${this.field("Location", "location", t.location)}${this.field("Starts on", "day", i, "date", !0)}${this.field("Ends on (inclusive for all-day)", "end_day", t.all_day && r ? z(r.slice(0, 10), -1) : r.slice(0, 10) || i, "date", !0)}${this.field("Start time", "start", t.start_time || n.slice(11, 16) || "18:00", "time", !0)}${this.field("End time", "end", t.end_time || r.slice(11, 16) || "19:00", "time", !0)}<label class="check full"><input name="all_day" type="checkbox" ?checked=${!!t.all_day} @change=${(e) => this.showNotifyFields(e)}>${this.x("All-day event (time fields are ignored)")}</label>${this.select("Category", "category", t.category || "other", this.calendarCategories().map((e) => [e.id, e.label]))}${t._occurrence || this.isHaEvent(t) && t.series ? O`<p class="muted">${this.s("Only this day changes.", "Alleen deze keer verandert.")}</p>` : this.select("Repeat", "recurrence", t.recurrence || "", a)}${o}${this.eventNotifyFields(t)}${this.textarea("Notes", "description", t.description)}${this.shared(t)}`;
+			return D`${s.length ? D`<div class="full">${this.select(this.s("Calendar", "Agenda"), "calendar", "", [["", "Family Organizer"], ...s.map((e) => [e.id, e.name])])}</div>` : k}${this.field("Event title", "title", t.title, "text", !0, { autofocus: !0 })}${this.contacts.length ? this.contactPicker(t) : k}${this.field("Location", "location", t.location)}${this.field("Starts on", "day", i, "date", !0)}${this.field("Ends on (inclusive for all-day)", "end_day", t.all_day && r ? R(r.slice(0, 10), -1) : r.slice(0, 10) || i, "date", !0)}${this.field("Start time", "start", t.start_time || n.slice(11, 16) || "18:00", "time", !0)}${this.field("End time", "end", t.end_time || r.slice(11, 16) || "19:00", "time", !0)}<label class="check full"><input name="all_day" type="checkbox" ?checked=${!!t.all_day} @change=${(e) => this.showNotifyFields(e)}>${this.x("All-day event (time fields are ignored)")}</label>${this.select("Category", "category", t.category || "other", this.calendarCategories().map((e) => [e.id, e.label]))}${t._occurrence || this.isHaEvent(t) && t.series ? D`<p class="muted">${this.s("Only this day changes.", "Alleen deze keer verandert.")}</p>` : this.select("Repeat", "recurrence", t.recurrence || "", a)}${o}${this.eventNotifyFields(t)}${this.textarea("Notes", "description", t.description)}${this.shared(t)}`;
 		}
 		if (e === "grocery") {
 			let e = (this.data.groceries.lists || []).find((e) => e.id === (t.list_id || this.listId));
-			return (t.list_type || e?.list_type || "groceries") === "todo" ? O`${this.field("What needs doing?", "name", t.name, "text", !0, { autofocus: !0 })}${this.select("List", "list_id", t.list_id || this.listId, (this.data.groceries.lists || []).map((e) => [e.id, e.name]))}${this.field("Deadline", "deadline", t.deadline, "date")}<label>${this.x("Assigned to")}<select name="assignee_id"><option value="">${this.x("Anyone")}</option>${this.peopleOptions(t.assignee_id)}</select></label>${this.textarea("Notes", "notes", t.notes)}${this.shared(t)}` : O`${this.field("Item name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Quantity", "quantity", t.quantity ?? 1, "number", !0, {
+			return (t.list_type || e?.list_type || "groceries") === "todo" ? D`${this.field("What needs doing?", "name", t.name, "text", !0, { autofocus: !0 })}${this.select("List", "list_id", t.list_id || this.listId, (this.data.groceries.lists || []).map((e) => [e.id, e.name]))}${this.field("Deadline", "deadline", t.deadline, "date")}<label>${this.x("Assigned to")}<select name="assignee_id"><option value="">${this.x("Anyone")}</option>${this.peopleOptions(t.assignee_id)}</select></label>${this.textarea("Notes", "notes", t.notes)}${this.shared(t)}` : D`${this.field("Item name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Quantity", "quantity", t.quantity ?? 1, "number", !0, {
 				min: .001,
 				step: "any"
-			})}${this.select(this.s("Aisle", "Schap"), "aisle", t.aisle || "", [["", t.name ? `${this.s("Automatic", "Automatisch")} (${qn(Jn({ name: t.name }, this.data.groceries.aisle_memory || {}), this.languageCode === "nl")})` : this.s("Automatic", "Automatisch")], ...Wn.map((e) => [e, qn(e, this.languageCode === "nl")])])}`;
+			})}${this.select(this.s("Aisle", "Schap"), "aisle", t.aisle || "", [["", t.name ? `${this.s("Automatic", "Automatisch")} (${Jn(Yn({ name: t.name }, this.data.groceries.aisle_memory || {}), this.languageCode === "nl")})` : this.s("Automatic", "Automatisch")], ...Gn.map((e) => [e, Jn(e, this.languageCode === "nl")])])}`;
 		}
 		if (e === "list") {
 			let e = (e) => e === "todo" ? this.s("To-Do", "Taken") : e === "shopping" ? this.s("Winkelen", "Winkelen") : this.s("Boodschappen", "Boodschappen");
-			return O`${this.field("List name", "name", t.name, "text", !0, { autofocus: !0 })}${t.id ? A : this.select("Type", "list_type", t.list_type || "groceries", [
+			return D`${this.field("List name", "name", t.name, "text", !0, { autofocus: !0 })}${t.id ? k : this.select("Type", "list_type", t.list_type || "groceries", [
 				"todo",
 				"shopping",
 				"groceries"
-			].map((t) => [t, e(t)]))}${(t.list_type || "groceries") === "todo" ? A : O`${this.field("Default store", "store", t.store)}<label class="check full"><input name="offers" type="checkbox" ?checked=${!!t.offers}>${this.s("Show supermarket offers on this list", "Toon aanbiedingen van supermarkten op deze lijst")}</label>`}${this.shared(t)}`;
+			].map((t) => [t, e(t)]))}${(t.list_type || "groceries") === "todo" ? k : D`${this.field("Default store", "store", t.store)}<label class="check full"><input name="offers" type="checkbox" ?checked=${!!t.offers}>${this.s("Show supermarket offers on this list", "Toon aanbiedingen van supermarkten op deze lijst")}</label>`}${this.shared(t)}`;
 		}
-		if (e === "recipe-import") return O`${this.field("Recipe page URL", "url", t.url, "url", !0, {
+		if (e === "recipe-import") return D`${this.field("Recipe page URL", "url", t.url, "url", !0, {
 			autofocus: !0,
 			placeholder: "https://â€¦"
 		})}<p class="muted full">${this.x("We read the recipe details most cooking sites publish, then let you review before saving.")}</p>`;
 		if (e === "meal") {
 			let e = this.data.recipes.items || [], n = e.find((e) => e.id === t.recipe_id), r = this.mealTitleQuery || n?.title || t.title || "", i = r.trim() ? e.filter((e) => e.title.toLowerCase().includes(r.trim().toLowerCase())).slice(0, 8) : [];
-			return O`${this.field("Date", "day", t.day || this.selectedDay, "date", !0)}${this.select("Meal slot", "slot", t.slot || t.meal || (this.settingsData.meal_slots || ["dinner"])[0], (this.settingsData.meal_slots || [
+			return D`${this.field("Date", "day", t.day || this.selectedDay, "date", !0)}${this.select("Meal slot", "slot", t.slot || t.meal || (this.settingsData.meal_slots || ["dinner"])[0], (this.settingsData.meal_slots || [
 				"breakfast",
 				"lunch",
 				"dinner"
 			]).map((e) => [e, e]))}<div class="form-field full meal-title-field"><label for="editor-title">${this.x("Meal or recipe name")}</label><input id="editor-title" name="title" type="text" .value=${r} required autocomplete="off" placeholder=${this.x("Type to search your recipes…")} @input=${(e) => {
 				this.mealTitleQuery = e.target.value;
-			}}>${i.length ? O`<ul class="meal-title-suggestions">${i.map((e) => O`<li><button type="button" @click=${(t) => {
+			}}>${i.length ? D`<ul class="meal-title-suggestions">${i.map((e) => D`<li><button type="button" @click=${(t) => {
 				let n = t.currentTarget.closest(".meal-title-field")?.querySelector("input");
 				n && (n.value = e.title), this.mealTitleQuery = e.title;
-			}}>${e.title}</button></li>`)}</ul>` : A}</div>${this.field("Servings", "servings", t.servings || 4, "number", !0, {
+			}}>${e.title}</button></li>`)}</ul>` : k}</div>${this.field("Servings", "servings", t.servings || 4, "number", !0, {
 				min: 1,
 				step: 1
 			})}`;
 		}
-		if (e === "reward") return O`${this.field(this.s("Prize name", "Naam van de prijs"), "name", t.name, "text", !0, { autofocus: !0 })}${this.field(this.s("Cost (coins)", "Kosten (muntjes)"), "coins", t.coins ?? 1, "number", !0, {
+		if (e === "reward") return D`${this.field(this.s("Prize name", "Naam van de prijs"), "name", t.name, "text", !0, { autofocus: !0 })}${this.field(this.s("Cost (coins)", "Kosten (muntjes)"), "coins", t.coins ?? 1, "number", !0, {
 			min: 1,
 			step: 1
 		})}${this.field(this.s("Image URL (optional)", "Afbeeldings-URL (optioneel)"), "image", typeof t.image == "string" && !t.image.startsWith("data:") ? t.image : "", "url")}
       <label class="full">${this.s("Upload image", "Afbeelding uploaden")}<input name="reward_image_upload" type="file" accept="image/*" @change=${(e) => void this.pickRewardImage(e)}></label>
-      ${t.image ? O`<div class="chore-image-preview full"><img src=${t.image} alt="" loading="lazy"><button type="button" class="subtle" @click=${() => this.clearRewardImage()}>${this.s("Remove image", "Afbeelding verwijderen")}</button></div>` : O`<p class="muted full">${this.s("Choose an image from this device or paste an image URL.", "Kies een afbeelding van dit apparaat of plak een afbeelding-URL.")}</p>`}`;
-		if (e === "chore") return O`${this.field("Chore title", "title", t.title, "text", !0, { autofocus: !0 })}${this.field("Points", "points", t.points ?? 5, "number", !0, {
+      ${t.image ? D`<div class="chore-image-preview full"><img src=${t.image} alt="" loading="lazy"><button type="button" class="subtle" @click=${() => this.clearRewardImage()}>${this.s("Remove image", "Afbeelding verwijderen")}</button></div>` : D`<p class="muted full">${this.s("Choose an image from this device or paste an image URL.", "Kies een afbeelding van dit apparaat of plak een afbeelding-URL.")}</p>`}`;
+		if (e === "chore") return D`${this.field("Chore title", "title", t.title, "text", !0, { autofocus: !0 })}${this.field("Points", "points", t.points ?? 5, "number", !0, {
 			min: 0,
 			step: 1
 		})}${this.field("Icon (MDI name)", "icon", t.icon || "mdi:check-circle-outline")}${this.field("Icon image URL (optional)", "chore_image", t.chore_image, "url")}
       <label class="full">${this.s("Upload icon image", "Upload icoonafbeelding")}<input name="chore_image_upload" type="file" accept="image/*" @change=${(e) => void this.pickChoreImage(e)}></label>
-      ${t.chore_image ? O`<div class="chore-image-preview full"><img src=${t.chore_image} alt="" loading="lazy"><button type="button" class="subtle" @click=${() => this.clearChoreImage()}>${this.s("Remove image", "Afbeelding verwijderen")}</button></div>` : O`<p class="muted full">${this.s("Choose an image from this device or paste an image URL.", "Kies een afbeelding van dit apparaat of plak een afbeelding-URL.")}</p>`}
+      ${t.chore_image ? D`<div class="chore-image-preview full"><img src=${t.chore_image} alt="" loading="lazy"><button type="button" class="subtle" @click=${() => this.clearChoreImage()}>${this.s("Remove image", "Afbeelding verwijderen")}</button></div>` : D`<p class="muted full">${this.s("Choose an image from this device or paste an image URL.", "Kies een afbeelding van dit apparaat of plak een afbeelding-URL.")}</p>`}
       <label class="check full"><input name="is_free" type="checkbox" ?checked=${!!t.is_free}>${this.s("Free to pick up by anyone", "Vrij, door iedereen op te pakken")}</label>
       ${this.select("Schedule", "schedule", t.schedule || "once", [
 			["once", "One time"],
@@ -7014,13 +7063,13 @@ var $n = [
 			["custom", "Custom interval"],
 			...t.schedule?.startsWith("weekly:") ? [[t.schedule, "Keep existing weekdays"]] : []
 		])}
-      ${t.is_free ? A : this.personChecks("assignee_ids", t.assignee_ids || (t.assignee_id ? [t.assignee_id] : []))}
+      ${t.is_free ? k : this.personChecks("assignee_ids", t.assignee_ids || (t.assignee_id ? [t.assignee_id] : []))}
       <label class="check full"><input name="rotate" type="checkbox" ?checked=${!!t.rotate}>${this.x("Rotate between assignees after each completion")}</label>
-      ${t.is_free ? A : O`${(() => {
+      ${t.is_free ? k : D`${(() => {
 			let e = t.assignee_ids || (t.assignee_id ? [t.assignee_id] : []), n = e.length ? e[(Number(t.rotation_index) || 0) % e.length] || e[0] : this.me?.id || "";
-			return O`<label class="full">${this.s("Starts with", "Begint bij")}<select name="rotation_start_person_id"><option value="">${this.s("Choose a family member", "Kies een familielid")}</option>${this.people.map((e) => O`<option value=${e.id} ?selected=${e.id === n}>${e.name}</option>`)}</select></label>`;
+			return D`<label class="full">${this.s("Starts with", "Begint bij")}<select name="rotation_start_person_id"><option value="">${this.s("Choose a family member", "Kies een familielid")}</option>${this.people.map((e) => D`<option value=${e.id} ?selected=${e.id === n}>${e.name}</option>`)}</select></label>`;
 		})()}`}
-      <fieldset class="full"><legend>${this.s("Weekdays (weekly, optional)", "Weekdagen (wekelijks, optioneel)")}</legend><div class="checkbox-group">${Array.from({ length: 7 }, (e, n) => O`<label class="check"><input name="weekdays" type="checkbox" value=${n} ?checked=${(t.weekdays || []).includes(n)}>${this.date(z("2026-06-01", n), { weekday: "long" })}</label>`)}</div></fieldset>
+      <fieldset class="full"><legend>${this.s("Weekdays (weekly, optional)", "Weekdagen (wekelijks, optioneel)")}</legend><div class="checkbox-group">${Array.from({ length: 7 }, (e, n) => D`<label class="check"><input name="weekdays" type="checkbox" value=${n} ?checked=${(t.weekdays || []).includes(n)}>${this.date(R("2026-06-01", n), { weekday: "long" })}</label>`)}</div></fieldset>
       <p class="muted full">${this.s("No day chosen? Then the task is available until someone checks it off. A weekly task returns 7 days later, a monthly task a month later, and a daily task the next day.", "Geen dag gekozen? Dan is het taakje beschikbaar tot iemand het afvinkt. Wekelijks komt het na 7 dagen terug, maandelijks na een maand en dagelijks de volgende dag.")}</p>${this.field(this.s("Day of month (monthly, optional)", "Dag van de maand (maandelijks, optioneel)"), "month_day", t.month_day || "", "number", !1, {
 			min: 1,
 			max: 31
@@ -7036,7 +7085,7 @@ var $n = [
 		])}
       ${this.field(t.is_free ? this.s("Expires on (free task)", "Vervalt op (vrij taakje)") : this.s("Due date (one time)", "Vervaldatum (eenmalig)"), t.is_free ? "expires_at" : "due_date", (t.is_free ? t.expires_at : t.due_date) || this.selectedDay, "date")}
       ${this.field("Due time", "due_time", t.due_time, "time")}
-      ${this.notifyFields(!!t.alarm_enabled, t, "chore", O`${this.field(this.s("Time (on days this is planned)", "Tijd (op dagen dat dit gepland staat)"), "alarm_time", ft(t, this.settingsData.chore_dayparts || st), "time", !0)}${t.is_free ? O`<fieldset class="full"><legend>${this.s("Who? (no one chosen: the family device)", "Wie? (niemand gekozen: het gezinsapparaat)")}</legend><div class="checkbox-group">${this.people.map((e) => O`<label class="check"><input name="alarm_person_ids" type="checkbox" value=${e.id} ?checked=${(t.alarm_person_ids || []).includes(e.id)}>${this.avatar(e.id)}${e.name}</label>`)}</div></fieldset>` : A}`)}
+      ${this.notifyFields(!!t.alarm_enabled, t, "chore", D`${this.field(this.s("Time (on days this is planned)", "Tijd (op dagen dat dit gepland staat)"), "alarm_time", mt(t, this.settingsData.chore_dayparts || lt), "time", !0)}${t.is_free ? D`<fieldset class="full"><legend>${this.s("Who? (no one chosen: the family device)", "Wie? (niemand gekozen: het gezinsapparaat)")}</legend><div class="checkbox-group">${this.people.map((e) => D`<label class="check"><input name="alarm_person_ids" type="checkbox" value=${e.id} ?checked=${(t.alarm_person_ids || []).includes(e.id)}>${this.avatar(e.id)}${e.name}</label>`)}</div></fieldset>` : k}`)}
       ${this.select(this.s("NFC tag: scan it to check off", "NFC-tag: scannen vinkt af"), "tag_id", t.tag_id || "", [
 			["", this.s("No tag", "Geen tag")],
 			...(this.tags || []).map((e) => [e.id, e.name]),
@@ -7050,8 +7099,8 @@ var $n = [
 			step: 1
 		})}
       ${this.textarea("Description", "description", t.description)}${this.shared(t)}`;
-		if (e === "points") return O`<label>${this.x("Family member")}<select name="person_id">${this.peopleOptions()}</select></label>${this.field("Points (negative to subtract)", "points", "", "number", !0, { step: 1 })}${this.field("Reason", "note", "", "text", !0)}`;
-		if (e === "recipe") return O`${this.field("Recipe title", "title", t.title, "text", !0, { autofocus: !0 })}${this.field("Tags (comma separated)", "tags", (t.tags || []).join(", "))}${this.field("Base servings", "servings", t.servings || 4, "number", !0, {
+		if (e === "points") return D`<label>${this.x("Family member")}<select name="person_id">${this.peopleOptions()}</select></label>${this.field("Points (negative to subtract)", "points", "", "number", !0, { step: 1 })}${this.field("Reason", "note", "", "text", !0)}`;
+		if (e === "recipe") return D`${this.field("Recipe title", "title", t.title, "text", !0, { autofocus: !0 })}${this.field("Tags (comma separated)", "tags", (t.tags || []).join(", "))}${this.field("Base servings", "servings", t.servings || 4, "number", !0, {
 			min: 1,
 			step: 1
 		})}${this.field("Prep time (minutes)", "prep_time", t.prep_time || 0, "number", !0, {
@@ -7060,7 +7109,7 @@ var $n = [
 		})}${this.field("Cook time (minutes)", "cook_time", t.cook_time || 0, "number", !0, {
 			min: 0,
 			step: 1
-		})}${this.recipeImageFields(t)}<fieldset class="full"><legend>${this.x("Categories")}</legend><div class="checkbox-group">${(this.data.recipes.categories || []).map((e) => O`<label class="check"><input name="category_ids" type="checkbox" value=${e.id} ?checked=${(t.category_ids || []).includes(e.id)}>${this.categoryPath(e)}</label>`)}</div></fieldset><fieldset class="full ingredient-editor"><legend>${this.x("Ingredients")}</legend>${this.ingredientDraft.map((e, t) => O`<div class="ingredient-edit-row"><label>${this.x("Quantity")}<input type="number" min="0" step="any" required .value=${String(e.amount ?? 1)} @input=${(t) => e.amount = t.target.value}></label><label>${this.x("Unit")}<input type="text" .value=${String(e.unit || "")} @input=${(t) => e.unit = t.target.value}></label><label>${this.x("Name")}<input type="text" required .value=${String(e.name || "")} @input=${(t) => e.name = t.target.value}></label><button type="button" class="icon-button" aria-label=${`${this.x("Remove")} ${e.name || t + 1}`} @click=${() => {
+		})}${this.recipeImageFields(t)}<fieldset class="full"><legend>${this.x("Categories")}</legend><div class="checkbox-group">${(this.data.recipes.categories || []).map((e) => D`<label class="check"><input name="category_ids" type="checkbox" value=${e.id} ?checked=${(t.category_ids || []).includes(e.id)}>${this.categoryPath(e)}</label>`)}</div></fieldset><fieldset class="full ingredient-editor"><legend>${this.x("Ingredients")}</legend>${this.ingredientDraft.map((e, t) => D`<div class="ingredient-edit-row"><label>${this.x("Quantity")}<input type="number" min="0" step="any" required .value=${String(e.amount ?? 1)} @input=${(t) => e.amount = t.target.value}></label><label>${this.x("Unit")}<input type="text" .value=${String(e.unit || "")} @input=${(t) => e.unit = t.target.value}></label><label>${this.x("Name")}<input type="text" required .value=${String(e.name || "")} @input=${(t) => e.name = t.target.value}></label><button type="button" class="icon-button" aria-label=${`${this.x("Remove")} ${e.name || t + 1}`} @click=${() => {
 			this.ingredientDraft.splice(t, 1), this.requestUpdate();
 		}}>×</button></div>`)}<button type="button" @click=${() => {
 			this.ingredientDraft.push({
@@ -7078,34 +7127,34 @@ var $n = [
 				}
 				return !1;
 			};
-			return O`${this.field("Category name", "name", t.name, "text", !0, { autofocus: !0 })}${this.select("Parent category", "parent_id", t.parent_id || "", [["", "Root category"], ...(this.data.recipes.categories || []).filter((t) => !e(t)).map((e) => [e.id, this.categoryPath(e)])])}`;
+			return D`${this.field("Category name", "name", t.name, "text", !0, { autofocus: !0 })}${this.select("Parent category", "parent_id", t.parent_id || "", [["", "Root category"], ...(this.data.recipes.categories || []).filter((t) => !e(t)).map((e) => [e.id, this.categoryPath(e)])])}`;
 		}
-		return e === "calendar-category" ? O`${this.field("Category name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Icon (emoji)", "icon", t.icon || "🗒")}<label>${this.x("Color")}<input name="color" type="color" .value=${t.color || "#64748b"}></label>` : e === "calendar-source" ? O`${this.field("Calendar name", "name", t.name, "text", !0, { autofocus: !0 })}<label>${this.x("Color")}<input name="color" type="color" .value=${t.color || "#64748b"}></label><p class="muted full">${this.s("The URL and credentials stay in the Home Assistant integration settings.", "De URL en inloggegevens blijven in de Home Assistant-integratie-instellingen.")}</p>` : e === "contact" ? O`${this.field("Name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field(this.s("Address", "Adres"), "address", t.address, "text", !1, { placeholder: this.s("Street 1, City", "Straat 1, Plaats") })}${this.field(this.s("Phone (optional)", "Telefoon (optioneel)"), "phone", t.phone, "tel")}${this.field(this.s("Birthday (optional)", "Verjaardag (optioneel)"), "birthday", t.birthday, "date")}${this.field(this.s("Fixed travel time in minutes (optional)", "Vaste reistijd in minuten (optioneel)"), "travel_minutes", t.travel_minutes ?? "", "number", !1, {
+		return e === "calendar-category" ? D`${this.field("Category name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Icon (emoji)", "icon", t.icon || "🗒")}<label>${this.x("Color")}<input name="color" type="color" .value=${t.color || "#64748b"}></label>` : e === "calendar-source" ? D`${this.field("Calendar name", "name", t.name, "text", !0, { autofocus: !0 })}<label>${this.x("Color")}<input name="color" type="color" .value=${t.color || "#64748b"}></label><p class="muted full">${this.s("The URL and credentials stay in the Home Assistant integration settings.", "De URL en inloggegevens blijven in de Home Assistant-integratie-instellingen.")}</p>` : e === "contact" ? D`${this.field("Name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field(this.s("Address", "Adres"), "address", t.address, "text", !1, { placeholder: this.s("Street 1, City", "Straat 1, Plaats") })}${this.field(this.s("Phone (optional)", "Telefoon (optioneel)"), "phone", t.phone, "tel")}${this.field(this.s("Birthday (optional)", "Verjaardag (optioneel)"), "birthday", t.birthday, "date")}${this.field(this.s("Fixed travel time in minutes (optional)", "Vaste reistijd in minuten (optioneel)"), "travel_minutes", t.travel_minutes ?? "", "number", !1, {
 			min: 0,
 			max: 1440
-		})}<p class="muted full">${this.s("Useful if you cycle or walk there. Leave it empty to look up the driving time.", "Handig als je er fietst of loopt. Laat leeg om de rijtijd met de auto te laten opzoeken.")}</p>${this.textarea("Notes", "notes", t.notes)}` : e === "person" ? O`${this.haUserPicker(t)}${this.field("Name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Family color", "color", this.color(t.color), "color")}${this.field("Home Assistant user ID", "user_id", t.user_id || t.ha_user_id)}
+		})}<p class="muted full">${this.s("Useful if you cycle or walk there. Leave it empty to look up the driving time.", "Handig als je er fietst of loopt. Laat leeg om de rijtijd met de auto te laten opzoeken.")}</p>${this.textarea("Notes", "notes", t.notes)}` : e === "person" ? D`${this.haUserPicker(t)}${this.field("Name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Family color", "color", this.color(t.color), "color")}${this.field("Home Assistant user ID", "user_id", t.user_id || t.ha_user_id)}
       ${this.field("Profile picture URL", "profile_picture", t.profile_picture || t.avatar_url, "url")}${this.field("Birthday", "birthday", t.birthday, "date")}
       ${this.select("Role preset", "role", t.role || "child", [["parent", "Parent (all rights)"], ["child", "Child (limited rights)"]])}
-      ${t.role === "parent" ? O`${this.field("PIN code (4-8 digits)", "pin", "", "password", !t.id, {
+      ${t.role === "parent" ? D`${this.field("PIN code (4-8 digits)", "pin", "", "password", !t.id, {
 			inputmode: "numeric",
 			minlength: 4,
 			maxlength: 8,
 			pattern: "[0-9]*",
 			placeholder: t.has_pin ? "Enter new PIN to change" : "Set a PIN"
 		})}
-      ${t.id && t.has_pin ? O`<label class="check full"><input name="clear_pin" type="checkbox">${this.x("Remove existing PIN for this family member")}</label>` : A}` : A}
+      ${t.id && t.has_pin ? D`<label class="check full"><input name="clear_pin" type="checkbox">${this.x("Remove existing PIN for this family member")}</label>` : k}` : k}
       <p class="muted full">${this.x("The user ID links this person’s Home Assistant account. Permission overrides take priority over their role preset.")}</p>
-      <fieldset class="full permissions"><legend>${this.x("Permission overrides")}</legend>${er.map((e) => this.select(this.x(e.replaceAll("_", " ")), e, typeof t.permissions?.[e] == "boolean" ? t.permissions[e] ? "allow" : "deny" : "default", [
+      <fieldset class="full permissions"><legend>${this.x("Permission overrides")}</legend>${tr.map((e) => this.select(this.x(e.replaceAll("_", " ")), e, typeof t.permissions?.[e] == "boolean" ? t.permissions[e] ? "allow" : "deny" : "default", [
 			["default", "Use role preset"],
 			["allow", "Allow"],
 			["deny", "Deny"]
-		]))}</fieldset>` : e === "notifications" ? this.notificationFields(t) : e === "ha-calendars" ? this.haCalendarFields() : e === "scan" ? this.scanFields() : e === "offers" ? this.offerFields() : e === "photo-frame" ? this.folderFields() : e === "ai" ? this.aiEntities ? this.aiEntities.length ? O`${this.select(this.s("AI that reads photos", "AI die foto’s leest"), "ai_task_entity", t.ai_task_entity || "", [["", this.s("Default of Home Assistant", "Standaard van Home Assistant")], ...this.aiEntities.map((e) => [e.id, e.name])])}<p class="muted full">${this.s("With a local Ollama model the photo stays in your house. With a cloud AI, such as Google or OpenAI, the photo is sent to that company.", "Met een lokaal Ollama-model blijft de foto in huis. Met een cloud-AI, zoals Google of OpenAI, gaat de foto naar dat bedrijf.")}</p>` : O`<p class="full">${this.s("No suitable AI found. For a local AI, install Ollama with a model that can look at images. Then add the Ollama integration in Home Assistant and create an AI task in it.", "Geen geschikte AI gevonden. Voor een lokale AI installeer je Ollama met een model dat afbeeldingen kan bekijken. Voeg daarna in Home Assistant de integratie Ollama toe en maak daarin een AI-taak aan.")}</p>` : O`<p class="muted full" role="status">…</p>` : e === "week-groceries" ? this.weekGroceryFields(t) : e === "staples" ? this.stapleFields(t) : e === "preferences" ? O`${this.select("Appearance default", "theme", jn(t.theme), [
+		]))}</fieldset>` : e === "notifications" ? this.notificationFields(t) : e === "ha-calendars" ? this.haCalendarFields() : e === "scan" ? this.scanFields() : e === "offers" ? this.offerFields() : e === "photo-frame" ? this.folderFields() : e === "ai" ? this.aiEntities ? this.aiEntities.length ? D`${this.select(this.s("AI that reads photos", "AI die foto’s leest"), "ai_task_entity", t.ai_task_entity || "", [["", this.s("Default of Home Assistant", "Standaard van Home Assistant")], ...this.aiEntities.map((e) => [e.id, e.name])])}<p class="muted full">${this.s("With a local Ollama model the photo stays in your house. With a cloud AI, such as Google or OpenAI, the photo is sent to that company.", "Met een lokaal Ollama-model blijft de foto in huis. Met een cloud-AI, zoals Google of OpenAI, gaat de foto naar dat bedrijf.")}</p>` : D`<p class="full">${this.s("No suitable AI found. For a local AI, install Ollama with a model that can look at images. Then add the Ollama integration in Home Assistant and create an AI task in it.", "Geen geschikte AI gevonden. Voor een lokale AI installeer je Ollama met een model dat afbeeldingen kan bekijken. Voeg daarna in Home Assistant de integratie Ollama toe en maak daarin een AI-taak aan.")}</p>` : D`<p class="muted full" role="status">…</p>` : e === "week-groceries" ? this.weekGroceryFields(t) : e === "staples" ? this.stapleFields(t) : e === "preferences" ? D`${this.select("Appearance default", "theme", Mn(t.theme), [
 			["auto", "Follow Home Assistant"],
 			["light", "Light"],
 			["dark", "Dark"]
 		])}
-      ${this.select(this.s("Color theme default", "Standaard kleurthema"), "palette", Mn(t.palette), En.map((e) => [e.id, this.s(e.en, e.nl)]))}
-      ${this.select(this.s("Menu default", "Standaard plek van het menu"), "layout", Nn(t.layout, t.overview_position), On.map((e) => [e.id, this.s(e.en, e.nl)]))}
+      ${this.select(this.s("Color theme default", "Standaard kleurthema"), "palette", Nn(t.palette), X.map((e) => [e.id, this.s(e.en, e.nl)]))}
+      ${this.select(this.s("Menu default", "Standaard plek van het menu"), "layout", Pn(t.layout, t.overview_position), kn.map((e) => [e.id, this.s(e.en, e.nl)]))}
       ${this.select(this.s("Day agenda next to the calendar", "Dagagenda naast de agenda"), "overview_position", t.overview_position || "right", [
 			["left", this.s("Left", "Links")],
 			["right", this.s("Right", "Rechts")],
@@ -7131,7 +7180,7 @@ var $n = [
 			"breakfast",
 			"lunch",
 			"dinner"
-		].map((e) => O`<label class="check"><input name="meal_slots" type="checkbox" value=${e} ?checked=${(t.meal_slots || [
+		].map((e) => D`<label class="check"><input name="meal_slots" type="checkbox" value=${e} ?checked=${(t.meal_slots || [
 			"breakfast",
 			"lunch",
 			"dinner"
@@ -7148,7 +7197,7 @@ var $n = [
         <label class="check full"><input name="chore_completion_sound_enabled" type="checkbox" ?checked=${t.chore_completion_sound_enabled !== !1}>${this.s("Play applause/cheering when a task is completed", "Speel applaus/gejuich af als een taak is afgerond")}</label>
         <input name="chore_completion_sound_data" type="hidden" .value=${t.chore_completion_sound_data || ""}>
         <label class="full">${this.s("Upload custom short MP3 sound", "Upload eigen kort MP3-geluid")}<input name="completion_sound_upload" type="file" accept=".mp3,audio/mpeg" @change=${(e) => void this.pickCompletionSound(e)}></label>
-        ${t.chore_completion_sound_data ? O`<div class="completion-sound-preview full"><audio controls preload="none" src=${t.chore_completion_sound_data}></audio><button type="button" class="subtle" @click=${() => this.clearCompletionSound()}>${this.s("Remove sound", "Geluid verwijderen")}</button></div>` : O`<p class="muted full">${this.s("Leave empty to use built-in applause and cheering.", "Leeg laten om ingebouwd applaus en gejuich te gebruiken.")}</p>`}
+        ${t.chore_completion_sound_data ? D`<div class="completion-sound-preview full"><audio controls preload="none" src=${t.chore_completion_sound_data}></audio><button type="button" class="subtle" @click=${() => this.clearCompletionSound()}>${this.s("Remove sound", "Geluid verwijderen")}</button></div>` : D`<p class="muted full">${this.s("Leave empty to use built-in applause and cheering.", "Leeg laten om ingebouwd applaus en gejuich te gebruiken.")}</p>`}
       </fieldset>
       <fieldset class="full permissions"><legend>${this.s("Tasks & Routines dayparts", "Taakjes & Routines dagdelen")}</legend>
         <label>${this.s("Morning start", "Ochtend begin")}<input name="daypart_morning_start" type="time" .value=${this.settingsData.chore_dayparts?.morning?.start || "07:00"}></label>
@@ -7157,18 +7206,18 @@ var $n = [
         <label>${this.s("Afternoon end", "Middag einde")}<input name="daypart_afternoon_end" type="time" .value=${this.settingsData.chore_dayparts?.afternoon?.end || "17:59"}></label>
         <label>${this.s("Evening start", "Avond begin")}<input name="daypart_evening_start" type="time" .value=${this.settingsData.chore_dayparts?.evening?.start || "18:00"}></label>
         <label>${this.s("Evening end", "Avond einde")}<input name="daypart_evening_end" type="time" .value=${this.settingsData.chore_dayparts?.evening?.end || "23:59"}></label>
-      </fieldset>` : A;
+      </fieldset>` : k;
 	}
 	static {
 		this.styles = [
-			Xn,
-			Bn,
-			Vn
+			Zn,
+			Vn,
+			Hn
 		];
 	}
 };
-J([F()], $.prototype, "page", void 0), J([F()], $.prototype, "data", void 0), J([F()], $.prototype, "selectedDay", void 0), J([F()], $.prototype, "calendarView", void 0), J([F()], $.prototype, "personFilter", void 0), J([F()], $.prototype, "listId", void 0), J([F()], $.prototype, "groceryAssignee", void 0), J([F()], $.prototype, "groupAisles", void 0), J([F()], $.prototype, "idleMinutes", void 0), J([F()], $.prototype, "haCalendars", void 0), J([F()], $.prototype, "contactQuery", void 0), J([F()], $.prototype, "travelResult", void 0), J([F()], $.prototype, "scanned", void 0), J([F()], $.prototype, "scanning", void 0), J([F()], $.prototype, "aiEntities", void 0), J([F()], $.prototype, "offers", void 0), J([F()], $.prototype, "offerStores", void 0), J([F()], $.prototype, "folder", void 0), J([F()], $.prototype, "frame", void 0), J([F()], $.prototype, "idlePhotos", void 0), J([F()], $.prototype, "tags", void 0), J([F()], $.prototype, "mealWeek", void 0), J([F()], $.prototype, "scorePeriod", void 0), J([F()], $.prototype, "recipeSearch", void 0), J([F()], $.prototype, "recipeCategory", void 0), J([F()], $.prototype, "recipeId", void 0), J([F()], $.prototype, "recipeBook", void 0), J([F()], $.prototype, "recipeFromBook", void 0), J([F()], $.prototype, "bookPage", void 0), J([F()], $.prototype, "bookSingle", void 0), J([F()], $.prototype, "servings", void 0), J([F()], $.prototype, "selectedIngredients", void 0), J([F()], $.prototype, "routes", void 0), J([F()], $.prototype, "look", void 0), J([F()], $.prototype, "sweetHome", void 0), J([F()], $.prototype, "error", void 0), J([F()], $.prototype, "calendarOverlay", void 0), J([F()], $.prototype, "hiddenCalendarSources", void 0), J([F()], $.prototype, "hiddenCalendarCategories", void 0), J([F()], $.prototype, "notice", void 0), J([F()], $.prototype, "pinPersonId", void 0), J([F()], $.prototype, "todayPersonId", void 0), J([F()], $.prototype, "settingsPinPersonId", void 0), J([F()], $.prototype, "settingsUnlocked", void 0), J([F()], $.prototype, "pinCapabilites", void 0), J([F()], $.prototype, "loading", void 0), J([F()], $.prototype, "saving", void 0), J([F()], $.prototype, "editor", void 0), J([F()], $.prototype, "mealTitleQuery", void 0), J([F()], $.prototype, "haUsers", void 0), J([F()], $.prototype, "notifyDevices", void 0), J([F()], $.prototype, "calendarSearch", void 0), J([F()], $.prototype, "celebrate", void 0), J([F()], $.prototype, "coinCelebration", void 0), J([F()], $.prototype, "choresManageOpen", void 0), J([F()], $.prototype, "choresManageUnlocked", void 0), J([F()], $.prototype, "choresPinPersonId", void 0), J([F()], $.prototype, "treasuryManageOpen", void 0), J([F()], $.prototype, "treasuryManageUnlocked", void 0), J([F()], $.prototype, "treasuryPersonId", void 0), J([F()], $.prototype, "pendingFreeCompletion", void 0), J([F()], $.prototype, "pointsCelebration", void 0), J([F()], $.prototype, "homeHouse", void 0), customElements.get("family-organizer-panel") || customElements.define("family-organizer-panel", $);
-var sr = class extends HTMLElement {
+G([P()], $.prototype, "page", void 0), G([P()], $.prototype, "data", void 0), G([P()], $.prototype, "selectedDay", void 0), G([P()], $.prototype, "calendarView", void 0), G([P()], $.prototype, "personFilter", void 0), G([P()], $.prototype, "listId", void 0), G([P()], $.prototype, "groceryAssignee", void 0), G([P()], $.prototype, "groupAisles", void 0), G([P()], $.prototype, "idleMinutes", void 0), G([P()], $.prototype, "haCalendars", void 0), G([P()], $.prototype, "contactQuery", void 0), G([P()], $.prototype, "travelResult", void 0), G([P()], $.prototype, "scanned", void 0), G([P()], $.prototype, "scanning", void 0), G([P()], $.prototype, "aiEntities", void 0), G([P()], $.prototype, "offers", void 0), G([P()], $.prototype, "offerStores", void 0), G([P()], $.prototype, "folder", void 0), G([P()], $.prototype, "frame", void 0), G([P()], $.prototype, "framePhotos", void 0), G([P()], $.prototype, "tags", void 0), G([P()], $.prototype, "mealWeek", void 0), G([P()], $.prototype, "scorePeriod", void 0), G([P()], $.prototype, "recipeSearch", void 0), G([P()], $.prototype, "recipeCategory", void 0), G([P()], $.prototype, "recipeId", void 0), G([P()], $.prototype, "recipeBook", void 0), G([P()], $.prototype, "recipeFromBook", void 0), G([P()], $.prototype, "bookPage", void 0), G([P()], $.prototype, "bookSingle", void 0), G([P()], $.prototype, "servings", void 0), G([P()], $.prototype, "selectedIngredients", void 0), G([P()], $.prototype, "routes", void 0), G([P()], $.prototype, "look", void 0), G([P()], $.prototype, "sweetHome", void 0), G([P()], $.prototype, "error", void 0), G([P()], $.prototype, "calendarOverlay", void 0), G([P()], $.prototype, "hiddenCalendarSources", void 0), G([P()], $.prototype, "hiddenCalendarCategories", void 0), G([P()], $.prototype, "notice", void 0), G([P()], $.prototype, "pinPersonId", void 0), G([P()], $.prototype, "todayPersonId", void 0), G([P()], $.prototype, "settingsPinPersonId", void 0), G([P()], $.prototype, "settingsUnlocked", void 0), G([P()], $.prototype, "pinCapabilites", void 0), G([P()], $.prototype, "loading", void 0), G([P()], $.prototype, "saving", void 0), G([P()], $.prototype, "editor", void 0), G([P()], $.prototype, "mealTitleQuery", void 0), G([P()], $.prototype, "haUsers", void 0), G([P()], $.prototype, "notifyDevices", void 0), G([P()], $.prototype, "calendarSearch", void 0), G([P()], $.prototype, "celebrate", void 0), G([P()], $.prototype, "coinCelebration", void 0), G([P()], $.prototype, "choresManageOpen", void 0), G([P()], $.prototype, "choresManageUnlocked", void 0), G([P()], $.prototype, "choresPinPersonId", void 0), G([P()], $.prototype, "treasuryManageOpen", void 0), G([P()], $.prototype, "treasuryManageUnlocked", void 0), G([P()], $.prototype, "treasuryPersonId", void 0), G([P()], $.prototype, "pendingFreeCompletion", void 0), G([P()], $.prototype, "pointsCelebration", void 0), G([P()], $.prototype, "homeHouse", void 0), customElements.get("family-organizer-panel") || customElements.define("family-organizer-panel", $);
+var cr = class extends HTMLElement {
 	setConfig(e) {
 		this._panel || (this._panel = document.createElement("family-organizer-panel"), this._panel.style.display = "block", this._panel.style.minHeight = "100vh", this.appendChild(this._panel), this._hass && (this._panel.hass = this._hass));
 	}
@@ -7179,12 +7228,12 @@ var sr = class extends HTMLElement {
 		return 12;
 	}
 };
-customElements.get("family-organizer-card") || customElements.define("family-organizer-card", sr), en(), hn();
-var cr = window.customCards ??= [];
-cr.some((e) => e.type === "family-organizer-card") || cr.push({
+customElements.get("family-organizer-card") || customElements.define("family-organizer-card", cr), an(), vn();
+var lr = window.customCards ??= [];
+lr.some((e) => e.type === "family-organizer-card") || lr.push({
 	type: "family-organizer-card",
 	name: "Family Organizer",
 	description: "Full Family Organizer experience as a dashboard card."
 });
 //#endregion
-export { sr as FamilyOrganizerCard, $ as FamilyOrganizerPanel };
+export { cr as FamilyOrganizerCard, $ as FamilyOrganizerPanel };

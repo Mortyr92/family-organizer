@@ -279,3 +279,8 @@ test("monthly chores without a day return a month after they are done", () => {
   assert.deepEqual(["2026-01-31", "2026-02-27", "2026-02-28", "2026-03-09"].map(day => choreDue(done, day)), [true, false, true, true]);
   assert.equal(choreDue({ ...done, month_day: 15 }, "2026-02-15"), true);
 });
+test("the photo frame follows the user, unless this device chose something else", async () => {
+  const { photoFrameOn } = await import("../src/helpers.ts");
+  assert.ok(photoFrameOn("", ["wall"], "wall")); assert.ok(!photoFrameOn("", ["wall"], "me")); assert.ok(!photoFrameOn("", undefined, "me")); assert.ok(!photoFrameOn("", [""], ""));
+  assert.ok(photoFrameOn("true", [], "me")); assert.ok(!photoFrameOn("false", ["wall"], "wall"));
+});

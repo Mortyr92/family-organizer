@@ -606,6 +606,7 @@ export const panelStyles = css`
   .form-fields details>summary { cursor:pointer; font-weight:600; padding:6px 0; }
   .aisle { margin:12px 0 0; font-size:11px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
   .meal-choices { display:grid; gap:12px; }
+  .frame-users { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:4px 14px; } .frame-users .check { min-height:40px; } .idle-choice+.toolbar-actions { margin-top:12px; }
   .idle-choice { display:grid; gap:6px; margin-top:16px; }
   .device-row .check { flex:1; }
   .folder-path { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }

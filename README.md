@@ -43,7 +43,7 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
 - Contacts with an address that you can choose as the location of an event, and birthday
   countdowns for contacts and family members
 - Events from a photo of a letter or flyer, read by a local (Ollama) or cloud AI
-- Photo frame with the time and next events for a tablet that nobody uses
+- Photo frame with the time and next events for a tablet that nobody uses, on or off for each user or device
 - Travel notifications that tell when to leave, with preparation time and the driving
   time from Waze or a fixed travel time
 - Home Assistant users mapped to `parent_admin`, `parent`, or `child`
