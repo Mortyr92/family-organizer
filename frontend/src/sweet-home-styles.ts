@@ -97,7 +97,7 @@ export const sweetHomeStyles = css`
   .app[data-layout=sweethome] .list-item-row label.check { flex:1 1 auto; min-width:0; min-height:44px; gap:12px; font-size:15px; }
   .app[data-layout=sweethome] .list-item-row.with-offers { flex-wrap:wrap; padding-bottom:8px; }
   .app[data-layout=sweethome] .list-item-row.with-offers label.check { flex:1 1 0; }
-  .app[data-layout=sweethome] .item-offers { font-size:13px; padding-right:6px; }
+  .app[data-layout=sweethome] .item-offers { font-size:13px; padding:0 6px; }
   .app[data-layout=sweethome] .item-offers summary,.app[data-layout=sweethome] .offer-suggestion button { min-height:44px; font-size:13px; }
   .app[data-layout=sweethome] .list-item-row label.check span { min-width:0; overflow-wrap:anywhere; line-height:1.25; }
   .app[data-layout=sweethome] .list-item-row input[type=checkbox] { appearance:none; width:22px; height:22px; min-height:22px; margin:0; border:2px solid var(--list-color); border-radius:50%; background:none; box-shadow:none; cursor:pointer; }

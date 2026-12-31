@@ -256,7 +256,25 @@ def find_offers(source: Source, term: str, stores: Iterable[str], today: date) -
         seen.add(deal.key)
         upcoming = public["valid_from"] > day if public["valid_from"] else public["next_week"]
         hits.append((upcoming, rank, -public["discount"], public["store"].casefold(), {
-            **{key: value for key, value in public.items() if key != "next_week"}, "upcoming": upcoming,
+            **{key: value for key, value in public.items() if key != "next_week"}, "upcoming": upcoming, "rank": rank,
         }))
     hits.sort(key=lambda hit: hit[:4])
     return [hit[4] for hit in hits]
+
+
+def worth_waiting_for(offers: list[dict]) -> dict | None:
+    """The best offer that still has to start, if its discount is higher than what you get now.
+
+    Only looks at offers that fit the item well: a discount on chocolate milk says nothing about milk.
+    """
+    fitting = [offer for offer in offers if offer["rank"] < 3]
+    if not fitting:
+        return None
+    limit = max(1, min(offer["rank"] for offer in fitting))
+    fitting = [offer for offer in fitting if offer["rank"] <= limit]
+    now = [offer["discount"] for offer in fitting if not offer["upcoming"]]
+    # With an offer now of which the discount is unknown, nobody can say that waiting is better.
+    if now and not all(now):
+        return None
+    later = [offer for offer in fitting if offer["upcoming"] and offer["discount"] > max(now, default=0)]
+    return min(later, key=lambda offer: (-offer["discount"], offer["valid_from"] or "9999"), default=None)

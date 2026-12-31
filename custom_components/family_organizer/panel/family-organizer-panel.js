@@ -2562,7 +2562,7 @@ var An = o`
   .app[data-layout=sweethome] .list-item-row label.check { flex:1 1 auto; min-width:0; min-height:44px; gap:12px; font-size:15px; }
   .app[data-layout=sweethome] .list-item-row.with-offers { flex-wrap:wrap; padding-bottom:8px; }
   .app[data-layout=sweethome] .list-item-row.with-offers label.check { flex:1 1 0; }
-  .app[data-layout=sweethome] .item-offers { font-size:13px; padding-right:6px; }
+  .app[data-layout=sweethome] .item-offers { font-size:13px; padding:0 6px; }
   .app[data-layout=sweethome] .item-offers summary,.app[data-layout=sweethome] .offer-suggestion button { min-height:44px; font-size:13px; }
   .app[data-layout=sweethome] .list-item-row label.check span { min-width:0; overflow-wrap:anywhere; line-height:1.25; }
   .app[data-layout=sweethome] .list-item-row input[type=checkbox] { appearance:none; width:22px; height:22px; min-height:22px; margin:0; border:2px solid var(--list-color); border-radius:50%; background:none; box-shadow:none; cursor:pointer; }
@@ -3144,6 +3144,10 @@ var Bn = o`
   .item-offers li a { color:inherit; }
   .offer-suggestion { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:0 0 4px; padding:0 10px; }
   .offer-suggestion button { min-height:32px; padding:2px 14px; font-size:12px; }
+  .offer-wait { display:flex; gap:8px; margin:0 0 4px; padding:5px 10px; border-radius:10px; line-height:1.35; background:color-mix(in srgb,var(--gold,#d99a2b) 16%,transparent); }
+  .offer-wait ha-icon { flex:none; --mdc-icon-size:18px; }
+  .offer-wait span { min-width:0; overflow-wrap:anywhere; }
+  .offer-wait small { display:block; font-size:inherit; color:var(--muted); }
   .offer-status { margin:0 0 4px; font-size:12px; }
   .list-item-row>.icon-button { flex:0 0 auto; min-width:30px; min-height:30px; padding:2px; font-size:15px; border:0; background:transparent; }
   .qty-stepper { flex:0 0 auto; display:flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:999px; padding:2px; background:var(--surface); }
@@ -5761,14 +5765,19 @@ var Un = [
 	itemOffers(e, t) {
 		let n = this.offers.items?.[e.id], r = this.offers.suggestions?.[e.id];
 		if (!n && !r) return A;
-		let i = n?.offers[0], a = (t) => void this.action(() => this._hass.callWS({
+		let i = n?.offers[0], a = n?.wait, o = a?.valid_from ? `${this.s("from", "vanaf")} ${this.date(a.valid_from, {
+			weekday: "short",
+			day: "numeric",
+			month: "short"
+		})}` : this.s("next week", "volgende week"), s = (t) => void this.action(() => this._hass.callWS({
 			type: "family_organizer/offer_choice",
 			item_id: e.id,
 			suggestion: r,
 			accept: t
 		}), t ? this.s("Changed", "Aangepast") : this.s("Kept as it is", "Zo gelaten"));
 		return O`<div class="item-offers">
-      ${r ? O`<p class="offer-suggestion"><span>${this.s("Did you mean", "Bedoel je")} <strong>${r}</strong>?</span>${t ? O`<button ?disabled=${this.saving} aria-label=${`${this.s("Yes, change", "Ja, wijzig")} ${e.name} ${this.s("to", "in")} ${r}`} @click=${() => a(!0)}>${this.s("Yes", "Ja")}</button><button ?disabled=${this.saving} aria-label=${`${this.s("No, keep", "Nee, laat staan:")} ${e.name}`} @click=${() => a(!1)}>${this.s("No", "Nee")}</button>` : A}</p>` : A}
+      ${r ? O`<p class="offer-suggestion"><span>${this.s("Did you mean", "Bedoel je")} <strong>${r}</strong>?</span>${t ? O`<button ?disabled=${this.saving} aria-label=${`${this.s("Yes, change", "Ja, wijzig")} ${e.name} ${this.s("to", "in")} ${r}`} @click=${() => s(!0)}>${this.s("Yes", "Ja")}</button><button ?disabled=${this.saving} aria-label=${`${this.s("No, keep", "Nee, laat staan:")} ${e.name}`} @click=${() => s(!1)}>${this.s("No", "Nee")}</button>` : A}</p>` : A}
+      ${a ? O`<p class="offer-wait"><ha-icon icon="mdi:clock-outline" aria-hidden="true"></ha-icon><span><strong>${this.s("Waiting may pay off", "Wachten kan lonen")}</strong>${i.upcoming && i.store === a.store && i.title === a.title ? O`: ${this.s("this offer starts", "deze actie geldt")} ${o}` : O`: ${this.offerDeal(a)} ${this.s("at", "bij")} ${a.store} ${o}<small>${a.title}</small>`}</span></p>` : A}
       ${i ? O`<details><summary><ha-icon icon="mdi:tag-outline" aria-hidden="true"></ha-icon><span class="offer-best"><strong>${i.store}</strong> · ${this.offerDeal(i)}${this.offerDate(i) ? ` · ${this.offerDate(i)}` : ""}<small>${i.title}</small></span>${n.count > 1 ? O`<span class="offer-more" aria-label=${`${n.count - 1} ${this.s("more offers", "andere aanbiedingen")}`}>+${n.count - 1}</span>` : A}</summary>
         <ul>${n.offers.map((e) => O`<li><strong>${e.url ? O`<a href=${e.url} target="_blank" rel="noopener noreferrer">${e.title}</a>` : e.title}</strong>${e.size ? O` <span class="muted">${e.size}</span>` : A}<span>${e.store} · ${this.offerDeal(e)}${e.price_now ? O` · ${this.money(e.price_now)}` : A}${e.price_was && e.price_was > (e.price_now || 0) ? O` <s>${this.money(e.price_was)}</s>` : A}</span>${this.offerDate(e) ? O`<span class="muted">${this.offerDate(e)}</span>` : A}${e.general ? O`<span class="muted">${this.s("Offer for a whole brand: check that your product is included.", "Actie voor een heel merk: controleer of jouw product meedoet.")}</span>` : A}</li>`)}</ul>
         ${n.count > n.offers.length ? O`<p class="muted">${this.s(`And ${n.count - n.offers.length} more.`, `En nog ${n.count - n.offers.length} andere.`)}</p>` : A}</details>` : A}

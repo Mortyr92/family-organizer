@@ -13,7 +13,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_time_interval
 
 from .const import DOMAIN, EVENT_UPDATED
-from .offer_matching import LEADING_QUANTITY, MAX_OFFERS, Source, find_offers, item_term, parse_source
+from .offer_matching import LEADING_QUANTITY, MAX_OFFERS, Source, find_offers, item_term, parse_source, worth_waiting_for
 from .offer_words import Vocabulary, rename
 from .photo_scan import GENERATE_DATA, _json
 from .timeutil import local_now
@@ -197,7 +197,7 @@ class Offers:
                 if hits is None:
                     hits = cache[search] = find_offers(source, search, chosen, today)
                 if hits:
-                    found[item_id] = {"offers": hits[:MAX_OFFERS], "count": len(hits)}
+                    found[item_id] = {"offers": hits[:MAX_OFFERS], "count": len(hits), "wait": worth_waiting_for(hits)}
                 if term in choices:
                     better = choices[term]
                 elif hits:

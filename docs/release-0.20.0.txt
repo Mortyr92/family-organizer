@@ -1,0 +1,4 @@
+Know when waiting pays off.
+
+- When a better offer starts soon, you see it directly below the item: "Waiting may pay off: 1+1 free at Jumbo from Mon 4 Jan".
+- The tip only shows when the discount is higher than that of the offers now, for products that fit the item well and at the shops you chose.

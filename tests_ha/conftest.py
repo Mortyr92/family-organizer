@@ -23,7 +23,8 @@ async def entry(hass, enable_custom_integrations):
     """Set up the integration; the frontend itself is not needed."""
     await hass.config.async_set_time_zone("Europe/Amsterdam")
     hass.config.components.update({"frontend", "panel_custom"})
-    for component in ("http", "websocket_api"):
+    # The calendar tests need file_upload; it cannot be added once a client is connected.
+    for component in ("http", "websocket_api", "file_upload"):
         assert await async_setup_component(hass, component, {})
     value = MockConfigEntry(domain=DOMAIN, data={}, unique_id=DOMAIN)
     value.add_to_hass(hass)
