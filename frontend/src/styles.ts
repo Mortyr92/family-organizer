@@ -315,6 +315,10 @@ export const panelStyles = css`
   .item-offers li a { color:inherit; }
   .offer-suggestion { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:0 0 4px; padding:0 10px; }
   .offer-suggestion button { min-height:32px; padding:2px 14px; font-size:12px; }
+  .offer-wait { display:flex; gap:8px; margin:0 0 4px; padding:5px 10px; border-radius:10px; line-height:1.35; background:color-mix(in srgb,var(--gold,#d99a2b) 16%,transparent); }
+  .offer-wait ha-icon { flex:none; --mdc-icon-size:18px; }
+  .offer-wait span { min-width:0; overflow-wrap:anywhere; }
+  .offer-wait small { display:block; font-size:inherit; color:var(--muted); }
   .offer-status { margin:0 0 4px; font-size:12px; }
   .list-item-row>.icon-button { flex:0 0 auto; min-width:30px; min-height:30px; padding:2px; font-size:15px; border:0; background:transparent; }
   .qty-stepper { flex:0 0 auto; display:flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:999px; padding:2px; background:var(--surface); }

@@ -4,7 +4,7 @@ from datetime import date
 import pytest
 
 from custom_components.family_organizer.offer_matching import (
-    discount, find_offers, general_brands, item_term, parse_source,
+    discount, find_offers, general_brands, item_term, parse_source, worth_waiting_for,
 )
 from custom_components.family_organizer.offer_words import Vocabulary, rename
 
@@ -103,3 +103,32 @@ def test_words_of_the_family_are_known():
 def test_rename_keeps_quantity_and_capital():
     assert rename("2x Jogurt", "yoghurt") == "2x Yoghurt"
     assert rename("jogurt", "yoghurt") == "yoghurt"
+
+
+def later(title, percent, **values):
+    return deal(title, valid_from="2027-01-04", valid_until="2027-01-10", discount_pct=percent, **values)
+
+
+@pytest.mark.parametrize(("deals", "expected"), [
+    # Better than now, and the best of next week.
+    ([deal("Volle melk", discount_pct=25), later("Halfvolle melk", 50), later("Karnemelk", 30)], "Halfvolle melk"),
+    # No offer now: every offer is better.
+    ([later("Halfvolle melk", 20)], "Halfvolle melk"),
+    ([deal("Volle melk", discount_pct=50), later("Halfvolle melk", 50)], None),
+    ([deal("Volle melk", discount_pct=50)], None),
+    # Unknown discounts, now or later.
+    ([deal("Volle melk", deal_text="Actie"), later("Halfvolle melk", 50)], None),
+    ([later("Halfvolle melk", None, deal_text="Actie")], None),
+    # Something else with milk in it does not count, now or later.
+    ([deal("Volle melk", discount_pct=25), later("Melkchocolade", 70)], None),
+    ([deal("Melkchocolade", discount_pct=70), later("Halfvolle melk", 25)], "Halfvolle melk"),
+    ([], None),
+])
+def test_wait_tip(deals, expected):
+    found = worth_waiting_for(find_offers(parse_source({"deals": deals}), "melk", [], TODAY))
+    assert (found and found["title"]) == expected
+
+
+def test_wait_tip_ignores_other_shops():
+    source = parse_source({"deals": [later("Halfvolle melk", 50, store="Jumbo")]})
+    assert worth_waiting_for(find_offers(source, "melk", ["Lidl"], TODAY)) is None
