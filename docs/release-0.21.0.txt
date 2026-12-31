@@ -1,0 +1,9 @@
+Kiosk mode: only Family Organizer and Family Home on the screen.
+
+- Switch it on in Settings, below Menu. The menu of Home Assistant disappears on that device. The choice is shared by both programs.
+- The button Home Assistant brings the menu back, so you can go through Home Assistant. Press it again to hide the menu at once.
+- Back in Family Organizer or Family Home, the menu goes away by itself after a minute without touching the screen.
+- On other pages of Home Assistant the menu always stays, so there is always a way back.
+- It uses the kiosk mode of Home Assistant itself and needs version 2026.1 or newer.
+
+Install Family Home 0.0.17 too, so both follow it. Restart Home Assistant after the update.

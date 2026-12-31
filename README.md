@@ -51,6 +51,8 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
 - Live websocket updates after UI, service, todo-entity, and calendar-sync changes
 - Light, dark or the same as Home Assistant, six color themes or the theme of Home Assistant itself (also one you installed),
   and the menu at the left, right, top or bottom
+- Kiosk mode for each device: the menu of Home Assistant is hidden, the button Home Assistant brings it back, and after a
+  minute without touching the screen it goes away again (Home Assistant 2026.1 or newer)
 - A bar at the top of every page, wherever the menu is: the time and the date, what is going on in the house (a washing
   machine with the time to go, a room with bad air, the alarm) from Family Home, and the weather, doors and windows, the
   temperature inside and the climate
