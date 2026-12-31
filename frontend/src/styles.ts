@@ -301,6 +301,8 @@ export const panelStyles = css`
   .list-item-row label.check span { display:inline-block; white-space:normal; word-break:normal; overflow-wrap:break-word; }
   .list-item-row.checked label.check span { text-decoration:line-through; color:var(--muted); }
   .list-item-row.with-offers { flex-wrap:wrap; }
+  .restock { margin-bottom:18px; } .restock ul,.restock-never { list-style:none; margin:8px 0 0; padding:0; } .restock li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; padding:10px 0; border-top:1px solid var(--line); } .restock li:first-child { border-top:0; } .restock li>div:first-child { flex:1 1 240px; min-width:0; } .restock small { display:block; font-size:13px; line-height:1.45; }
+  .restock-acts { display:flex; flex-wrap:wrap; gap:6px; } .restock-acts button { min-height:40px; } .restock-never li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0; }
   .item-offers { flex:1 0 100%; min-width:0; font-size:12px; }
   .item-offers summary { display:flex; align-items:center; gap:8px; min-height:32px; padding:5px 10px; border-radius:10px; cursor:pointer; list-style:none; color:var(--text); background:color-mix(in srgb,var(--green) 13%,transparent); }
   .item-offers summary::-webkit-details-marker { display:none; }
