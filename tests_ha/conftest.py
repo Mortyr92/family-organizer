@@ -26,6 +26,8 @@ async def entry(hass, enable_custom_integrations):
     # The calendar tests need file_upload; it cannot be added once a client is connected.
     for component in ("http", "websocket_api", "file_upload"):
         assert await async_setup_component(hass, component, {})
+    # Home Assistant does this itself when its server starts, but on a slow computer a test client is there earlier.
+    hass.http.app._router.freeze = lambda: None
     value = MockConfigEntry(domain=DOMAIN, data={}, unique_id=DOMAIN)
     value.add_to_hass(hass)
     with (
