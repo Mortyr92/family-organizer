@@ -30,7 +30,8 @@ def test_exact_roles_capabilities_and_admin():
     assert all(capabilities_for(user("parent-user"), {}, PEOPLE).values())
     # Any other authenticated Home Assistant account (not linked to a family
     # person) is treated as a parent; only Settings is gated by the PIN lock.
-    assert all(capabilities_for(user("unknown"), {}, PEOPLE).values())
+    # What the household spends is the exception: a tablet on the wall is for every visitor.
+    assert [name for name, allowed in capabilities_for(user("unknown"), {}, PEOPLE).items() if not allowed] == ["view_finances"]
     pin_user = SimpleNamespace(id="tablet", is_admin=False, pin_person_id="p1")
     assert role_for(pin_user, {}, PEOPLE) == "parent"
     assert all(capabilities_for(pin_user, {}, PEOPLE).values())

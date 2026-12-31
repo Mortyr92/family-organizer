@@ -19,6 +19,7 @@ CAPABILITIES = (
     "manage_contacts",
     "manage_settings",
     "manage_calendar_sync",
+    "view_finances",
 )
 ROLES = ("parent_admin", "parent", "child")
 ROLE_CAPABILITIES: dict[str, dict[str, bool]] = {
@@ -83,6 +84,9 @@ def capabilities_for(user, settings: dict, people: Any = None) -> dict[str, bool
     if getattr(user, "is_admin", False):
         return result
     person = person_for(user, settings, people)
+    if person is None:
+        # A tablet on the wall can do everything, but what the household spends is not for every visitor.
+        result["view_finances"] = False
     overrides = person.get("permissions", {}) if person else {}
     legacy = settings.get("permissions", {}).get(person.get("id"), {}) if person else {}
     if not legacy:

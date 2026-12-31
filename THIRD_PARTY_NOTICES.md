@@ -29,6 +29,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## HA Appie
+
+How to sign in at Albert Heijn and which questions its service answers (`custom_components/family_organizer/albert_heijn.py`) was learned from
+[HA Appie](https://github.com/HazlittM/ha_appie), MIT License, Copyright (c) 2026 HazlittM. The license is in
+`custom_components/family_organizer/licenses/HA-Appie.txt`. Family Organizer is not connected with or approved by Albert Heijn.
+
 ## HA BonusScanner
 
 Reading and matching supermarket offers (`custom_components/family_organizer/offer_matching.py`) is based on

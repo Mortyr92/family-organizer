@@ -1,0 +1,16 @@
+Your own purchases at Albert Heijn, in Family Organizer.
+
+- Connect it in Settings, Albert Heijn. You sign in once on a computer, on the page of Albert Heijn itself, and paste a code. The steps are shown there. Your password never comes into Family Organizer.
+- After that all your receipts and online orders are read, and new ones every six hours.
+- The new page Receipts (the button below the Lists) shows what you spend per month and on which kinds of things, and everything on a receipt: full names, amounts, deposit and bonus. Search in all receipts to see when you bought something and what it cost.
+- AH list: put the list in the app of Albert Heijn on a list of the family.
+- Bonus: your personal bonus, and the bonus on what you buy.
+
+Good to know:
+- It only reads. It never orders, changes or activates anything at Albert Heijn.
+- What you spend is only for parents. In Settings, with a family member, you can change that with "view finances". A Home Assistant user that is not linked to a family member, such as a tablet on the wall, does not see it.
+- Only purchases with your bonus card are known. Of an online order only the total is exact.
+- This is not an official connection. Albert Heijn can change or close it. If it refuses, Family Organizer stays quiet for a day; if the login ends, Home Assistant tells you to sign in again.
+- The login and the receipts are kept in Home Assistant, and so in its backups too.
+
+The receipts are kept in a way that a page about money can use later, also for other shops. Restart Home Assistant after the update.

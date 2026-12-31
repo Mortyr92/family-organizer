@@ -13,6 +13,7 @@ from homeassistant.core import ServiceCall, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers import config_validation as cv
 
+from .ah_sync import AhSync
 from .chore_actions import ChoreError, complete_chore
 from .chore_triggers import TagListener, add_chore, find_chore, find_people
 from .const import DOMAIN, EVENT_UPDATED, PANEL_ICON, PANEL_TITLE, PANEL_URL
@@ -20,6 +21,7 @@ from .notification_actions import NotificationActions
 from .permissions import capabilities_for, check_capability, person_for
 from .logic import merge_grocery_item
 from .offers import Offers
+from .purchases import Purchases
 from .restock import Restock
 from .storage import StoreManager
 from .caldav_sync import CalendarSyncCoordinator
@@ -64,7 +66,11 @@ async def async_setup_entry(hass, entry):
         await travel.async_load()
         offers = domain_data["offers"] = Offers(hass, stores)
         restock = domain_data["restock"] = Restock(hass, stores)
-        domain_data["listeners"] = [actions, TagListener(hass, stores), offers, restock]
+        purchases = domain_data["purchases"] = Purchases(hass)
+        await purchases.async_load()
+        albert_heijn = domain_data["albert_heijn"] = AhSync(hass, purchases)
+        await albert_heijn.async_load()
+        domain_data["listeners"] = [actions, TagListener(hass, stores), offers, restock, albert_heijn]
         hass.async_create_background_task(
             _async_localize_recipe_images(hass, stores), f"{DOMAIN}_recipe_images"
         )
