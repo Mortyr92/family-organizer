@@ -31,6 +31,7 @@ from .recipe_images import (
     save_image,
     unused_images,
 )
+from .offers import OfferError
 from .notifications import async_send, notify_devices, texts
 from .photo_scan import ScanError, ai_entities, async_scan
 from .pin_guard import PinGuard
@@ -222,6 +223,12 @@ def _validate_settings(values: dict) -> dict:
         )
     if "reminders_enabled" in result:
         result["reminders_enabled"] = bool(result["reminders_enabled"])
+    if "offer_ai" in result:
+        result["offer_ai"] = bool(result["offer_ai"])
+    if "offer_stores" in result:
+        result["offer_stores"] = list(dict.fromkeys(
+            str(value).strip()[:60] for value in (result["offer_stores"] or [])[:50] if str(value).strip()
+        ))
     if "ha_calendars" in result:
         chosen = {}
         for value in result["ha_calendars"] or []:
@@ -335,6 +342,8 @@ async def ws_list(hass, connection, msg):
         data = {key: value for key, value in data.items() if key != "ha_details"}
         data["items"] = manager.events
         data["sources"] = [*data.get("sources", []), *manager.ha_calendars.sources()]
+    if resource == "groceries":
+        data = {key: value for key, value in data.items() if key != "offer_words"}
     connection.send_result(
         msg["id"],
         _public_payload(resource, data, _user(connection), {
@@ -422,6 +431,7 @@ async def _mutate(hass, connection, msg, operation):
         elif resource == "groceries" and collection == "lists":
             if item.get("list_type") not in _LIST_TYPES:
                 item["list_type"] = "groceries"
+            item["offers"] = item.get("offers") is True
             items.append(item)
         else:
             items.append(item)
@@ -485,6 +495,8 @@ async def _mutate(hass, connection, msg, operation):
             if resource == "groceries" and collection == "items" and patch.get("aisle"):
                 name = str(patch.get("name", item.get("name", ""))).strip().casefold()
                 manager["groceries"].data.setdefault("aisle_memory", {})[name] = str(patch["aisle"])[:40]
+            if resource == "groceries" and collection == "lists" and "offers" in patch:
+                patch["offers"] = patch["offers"] is True
             if resource == "recipes" and collection == "categories" and "parent_id" in patch:
                 parent_id = patch["parent_id"]
                 seen = {item["id"]}
@@ -1126,6 +1138,57 @@ async def ws_scan_photo(hass, connection, msg):
         connection.send_error(msg["id"], err.code, str(err))
 
 
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/offers"})
+@websocket_api.async_response
+async def ws_offers(hass, connection, msg):
+    """Offers and spelling suggestions for the open items on the lists that ask for them."""
+    manager = _manager(hass)
+    user, settings, people = _user(connection), _settings(manager), _people(manager)
+    lists = {
+        value["id"] for value in manager["groceries"].data.get("lists", [])
+        if _can_view(user, "groceries", settings, value, people)
+    }
+    connection.send_result(msg["id"], await hass.data[DOMAIN]["offers"].async_state([
+        item for item in manager["groceries"].data.get("items", [])
+        if item.get("list_id", "default") in lists and _can_view(user, "groceries", settings, item, people)
+    ]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/offer_stores"})
+@websocket_api.async_response
+async def ws_offer_stores(hass, connection, msg):
+    """List the shops that can be chosen."""
+    manager = _manager(hass)
+    check_capability(
+        _user(connection), "settings", "manage_settings", _settings(manager), people=_people(manager),
+    )
+    connection.send_result(msg["id"], await hass.data[DOMAIN]["offers"].async_stores())
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/offer_choice",
+    vol.Required("item_id"): str,
+    vol.Required("suggestion"): vol.All(str, vol.Length(min=1, max=120)),
+    vol.Required("accept"): bool,
+})
+@websocket_api.async_response
+async def ws_offer_choice(hass, connection, msg):
+    """Use or refuse a spelling suggestion; both are remembered."""
+    manager = _manager(hass)
+    user, settings, people = _user(connection), _settings(manager), _people(manager)
+    item = next((value for value in manager["groceries"].data.get("items", []) if value.get("id") == msg["item_id"]), None)
+    if item is None or not _can_view(user, "groceries", settings, item, people):
+        connection.send_error(msg["id"], "not_found", "Item not found")
+        return
+    check_capability(user, "groceries", "manage_groceries", settings, item, people)
+    try:
+        await hass.data[DOMAIN]["offers"].async_choose(item, msg["suggestion"], msg["accept"])
+    except OfferError as err:
+        connection.send_error(msg["id"], "changed", str(err))
+        return
+    connection.send_result(msg["id"], _sanitize_item("groceries", item))
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tags"})
 @callback
 def ws_tags(hass, connection, msg):
@@ -1247,6 +1310,6 @@ def async_register(hass):
         ws_complete_chore, ws_uncomplete_chore, ws_adjust_points, ws_buy_reward, ws_subscribe, ws_settings,
         ws_verify_pin, ws_lock_pin, ws_import_recipe, ws_ha_users,
         ws_notify_devices, ws_test_notification, ws_change_occurrence, ws_ha_calendars, ws_ha_event, ws_tags, ws_travel_time, ws_ai_entities, ws_scan_photo,
-        ws_meals_to_groceries, ws_staples_to_groceries,
+        ws_meals_to_groceries, ws_staples_to_groceries, ws_offers, ws_offer_stores, ws_offer_choice,
     ):
         websocket_api.async_register_command(hass, command)

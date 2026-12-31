@@ -1,0 +1,8 @@
+See the offers of Dutch supermarkets on your shopping lists.
+
+- Turn on offers per list, in the settings of the list or in Settings under Offers. Off by default.
+- Below an item you see the best offer with the shop and the last day. Tap it for the other offers and prices.
+- Choose the shops you go to, such as Albert Heijn, Jumbo, Lidl or Aldi. Choose none to see all shops.
+- Misspelled items get a suggestion: "jogurt" becomes "Did you mean yoghurt?". Nothing changes until you say yes, and your choice is remembered.
+- For words that are still unknown, an AI task of Home Assistant can help. Only the names of those items are sent. You can turn this off.
+- The offers come from the Bonusscanner project.

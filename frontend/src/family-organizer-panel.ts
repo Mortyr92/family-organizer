@@ -182,6 +182,9 @@ export class FamilyOrganizerPanel extends LitElement {
   @state() private scanned?: Item[];
   @state() private scanning = false;
   @state() private aiEntities?: Item[];
+  /** Supermarket offers and spelling suggestions per item, for the lists that ask for them. */
+  @state() private offers: Item = {};
+  @state() private offerStores?: Item;
   @state() private folder?: Item;
   @state() private frame?: { photos: string[]; index: number; url: string };
   @state() private idlePhotos = localStorage.getItem("family-organizer-idle-photos") === "true";
@@ -539,6 +542,7 @@ export class FamilyOrganizerPanel extends LitElement {
         this.initialized = true;
       }
       this.error = "";
+      void this.loadOffers(sequence);
       if (!this.pinPersonId && !this.pinUnlocked) this.pinPersonId = this.settingsData.current_user?.person_id || "";
       const fallbackTodayPerson = this.pinPersonId || this.me?.id || this.people[0]?.id || "";
       if (!this.people.some((p: Item) => p.id === this.todayPersonId)) this.todayPersonId = fallbackTodayPerson;
@@ -554,6 +558,14 @@ export class FamilyOrganizerPanel extends LitElement {
       }
     } catch (error) { if (sequence === this.loadSequence) this.error = this.message(error); }
     finally { if (sequence === this.loadSequence) this.loading = false; }
+  }
+  /** Offers are an extra: the lists work without them. */
+  private async loadOffers(sequence: number) {
+    if (!(this.data.groceries.lists || []).some((list: Item) => list.offers)) { this.offers = {}; return; }
+    try {
+      const offers = await this._hass!.callWS<Item>({ type: "family_organizer/offers" });
+      if (sequence === this.loadSequence) this.offers = offers;
+    } catch { if (sequence === this.loadSequence) this.offers = { failed: true }; }
   }
   private message(error: unknown) { return this.tm((error as Item)?.message || String(error) || this.t("unknown_error")); }
   private async verifySettingsPin(event: SubmitEvent) {
@@ -633,6 +645,10 @@ export class FamilyOrganizerPanel extends LitElement {
     this.scanned = undefined;
     if (kind === "photo-frame") void this.browse();
     if (kind === "ai") void this.loadList("ai_entities").then(value => this.aiEntities = value);
+    if (kind === "offers") {
+      this.offerStores = undefined;
+      void this._hass!.callWS<Item>({ type: "family_organizer/offer_stores" }).then(value => this.offerStores = value, error => { this.offerStores = { stores: [], failed: true }; this.error = this.message(error); });
+    }
     if (kind === "person") void this.loadHaUsers();
     if (kind === "ha-calendars") void this.loadList("ha_calendars").then(value => this.haCalendars = value);
     if (kind === "chore") void this.loadList("tags").then(value => this.tags = value);
@@ -831,7 +847,7 @@ export class FamilyOrganizerPanel extends LitElement {
         : { ...patch, name: text("name"), quantity: number("quantity"), unit: text("unit"), notes: text("notes"), store: text("store"), list_id: text("list_id"), assignee_id: text("assignee_id") || null, deadline: text("deadline") || null, checked: !!item.checked, shared: checked("shared") };
     } else if (kind === "list") {
       resource = "groceries"; collection = "lists";
-      patch = { ...patch, name: text("name"), list_type: text("list_type") || item.list_type || "groceries", store: text("store"), deadline: text("deadline") || null, shared: checked("shared") };
+      patch = { ...patch, name: text("name"), list_type: text("list_type") || item.list_type || "groceries", store: text("store"), deadline: text("deadline") || null, shared: checked("shared"), offers: checked("offers") };
     } else if (kind === "meal") {
       resource = "groceries"; collection = "meal_slots";
       const titleText = text("title");
@@ -896,6 +912,14 @@ export class FamilyOrganizerPanel extends LitElement {
       return;
     } else if (kind === "ai") {
       await this.action(() => this._hass!.callWS({ type: "family_organizer/settings", settings: { ai_task_entity: text("ai_task_entity") } }), this.s("Saved", "Opgeslagen"), true);
+      return;
+    } else if (kind === "offers") {
+      const stores = values.getAll("offer_stores").map(String), chosen = values.getAll("offer_lists").map(String);
+      const changed = this.offerLists().filter((list: Item) => chosen.includes(list.id) !== !!list.offers);
+      await this.action(async () => {
+        await this._hass!.callWS({ type: "family_organizer/settings", settings: { ...(this.offerStores?.stores?.length ? { offer_stores: stores } : {}), offer_ai: checked("offer_ai") } });
+        for (const list of changed) await this.mutate("groceries", { id: list.id, offers: chosen.includes(list.id) }, "lists");
+      }, this.s("Offers saved", "Aanbiedingen opgeslagen"), true);
       return;
     } else if (kind === "photo-frame") {
       const chosen = this.folderPath.at(-1);
@@ -1230,10 +1254,11 @@ export class FamilyOrganizerPanel extends LitElement {
         const items = itemsFor(list.id), memory = grocery.aisle_memory || {};
         const open = items.filter((x: Item) => !x.checked), done = items.filter((x: Item) => x.checked);
         const hasChecked = (grocery.items || []).some((x: Item) => x.list_id === list.id && x.checked);
-        const row = (item: Item) => html`<div class=${`list-item-row ${item.checked ? "checked" : ""}`}><label class="check"><input type="checkbox" aria-label=${`${this.x("Mark")} ${item.name} ${this.x(item.checked ? "to buy" : "bought")}`} .checked=${live(!!item.checked)} ?disabled=${!can || this.saving} @change=${() => void this.action(() => this.mutate("groceries", { id: item.id, checked: !item.checked }), item.checked ? "Moved back to your list" : "Added to the basket")}><span>${item.name}${sweet && item.assignee_id ? html`<small class="list-item-person">${String(this.person(item.assignee_id)?.name || "").split(/\s+/)[0]}</small>` : nothing}</span></label>${hasQuantity ? html`<div class="qty-stepper"><button class="icon-button" ?disabled=${!can || this.saving} aria-label=${`${this.x("Decrease")} ${item.name}`} @click=${() => this.step(item, -1)}>−</button><span>${fraction(Number(item.quantity))}</span><button class="icon-button" ?disabled=${!can || this.saving} aria-label=${`${this.x("Increase")} ${item.name}`} @click=${() => this.step(item, 1)}>+</button></div>` : nothing}${can ? html`<button class="icon-button" aria-label=${`${this.x("Edit")} ${item.name}`} @click=${() => this.openEditor("grocery", item)}>⋮</button>` : nothing}</div>`;
+        const row = (item: Item) => { const extra = hasQuantity && list.offers && !item.checked ? this.itemOffers(item, can) : nothing; return html`<div class=${`list-item-row ${item.checked ? "checked" : ""} ${extra === nothing ? "" : "with-offers"}`}><label class="check"><input type="checkbox" aria-label=${`${this.x("Mark")} ${item.name} ${this.x(item.checked ? "to buy" : "bought")}`} .checked=${live(!!item.checked)} ?disabled=${!can || this.saving} @change=${() => void this.action(() => this.mutate("groceries", { id: item.id, checked: !item.checked }), item.checked ? "Moved back to your list" : "Added to the basket")}><span>${item.name}${sweet && item.assignee_id ? html`<small class="list-item-person">${String(this.person(item.assignee_id)?.name || "").split(/\s+/)[0]}</small>` : nothing}</span></label>${hasQuantity ? html`<div class="qty-stepper"><button class="icon-button" ?disabled=${!can || this.saving} aria-label=${`${this.x("Decrease")} ${item.name}`} @click=${() => this.step(item, -1)}>−</button><span>${fraction(Number(item.quantity))}</span><button class="icon-button" ?disabled=${!can || this.saving} aria-label=${`${this.x("Increase")} ${item.name}`} @click=${() => this.step(item, 1)}>+</button></div>` : nothing}${can ? html`<button class="icon-button" aria-label=${`${this.x("Edit")} ${item.name}`} @click=${() => this.openEditor("grocery", item)}>⋮</button>` : nothing}${extra}</div>`; };
         const visibleItems = hasQuantity ? items : open;
         const clearLabel = this.s("Remove checked items", "Afgevinkte boodschappen weghalen");
         return html`<article class="surface list-card" style=${`--list-color:${(listLooks[listType] || listLooks.groceries)[1]}`}><div class="list-card-heading">${sweet ? html`<span class="list-card-icon"><ha-icon icon=${(listLooks[listType] || listLooks.groceries)[0]} aria-hidden="true"></ha-icon></span>` : nothing}<h3>${list.name}</h3>${sweet ? html`<span class="list-card-count">${open.length}<span> ${this.x("open")}</span></span>` : nothing}${can ? html`<div class="list-card-menu">${hasQuantity ? html`<button class="icon-button" ?disabled=${!hasChecked || this.saving} aria-label=${`${clearLabel}: ${list.name}`} title=${clearLabel} @click=${() => void this.action(() => this._hass!.callWS({ type: "family_organizer/clear_checked_groceries", list_id: list.id }), this.s("Checked items removed", "Afgevinkte boodschappen verwijderd"))}><ha-icon icon="mdi:delete-sweep-outline" aria-hidden="true"></ha-icon></button>` : nothing}<button class="icon-button" aria-label=${`${this.x("Edit list")} ${list.name}`} @click=${() => this.openEditor("list", list)}>✎</button><button class="icon-button" ?disabled=${list.id === "default"} aria-label=${`${this.x("Delete list")} ${list.name}`} @click=${() => this.confirmDelete("groceries", list, "lists")}>×</button></div>` : nothing}</div>
+          ${hasQuantity && list.offers && (this.offers.loading || this.offers.failed) ? html`<p class="muted offer-status" role="status">${this.offers.loading ? this.s("Looking for offers…", "Aanbiedingen zoeken…") : this.offers.generated ? this.s("The offers could not be renewed, so some may be out of date.", "De aanbiedingen konden niet worden ververst en zijn misschien verouderd.") : this.s("The offers cannot be loaded right now.", "De aanbiedingen zijn nu niet op te halen.")}</p>` : nothing}
           <div class="list-card-items">${visibleItems.length ? hasQuantity && this.groupAisles
             ? html`${byAisle(open, memory).map(group => html`<h4 class="aisle">${aisleName(group.id, this.languageCode === "nl")}</h4>${group.items.map(row)}`)}${done.length ? html`<h4 class="aisle">${this.s("In the basket", "In de mand")}</h4>${done.map(row)}` : nothing}`
             : visibleItems.map(row) : html`<p class="muted list-card-empty">${this.x("Nothing here yet.")}</p>`}</div>
@@ -1242,6 +1267,44 @@ export class FamilyOrganizerPanel extends LitElement {
         </article>`;
       })}</div>
       <div class="lists-footer"><button @click=${() => this.navigate("recipes")}>${this.x("Meal planner & recipes →")}</button></div></section>`;
+  }
+  /** Lists that can show offers. */
+  private offerLists(): Item[] { return (this.data.groceries.lists || []).filter((list: Item) => list.list_type !== "todo"); }
+  private money(value: number) { return new Intl.NumberFormat(this.locale, { style: "currency", currency: "EUR" }).format(value); }
+  private offerDate(offer: Item) {
+    const day = (value: string) => this.date(value, { weekday: "short", day: "numeric", month: "short" });
+    if (offer.upcoming) return offer.valid_from ? `${this.s("from", "vanaf")} ${day(offer.valid_from)}` : this.s("next week", "volgende week");
+    if (!offer.valid_until) return "";
+    return offer.valid_until === iso(new Date()) ? this.s("last day", "laatste dag") : `${this.s("until", "t/m")} ${day(offer.valid_until)}`;
+  }
+  private offerDeal(offer: Item) { return offer.deal_text || (offer.discount ? `${offer.discount}% ${this.s("off", "korting")}` : this.s("On offer", "Aanbieding")); }
+  /** The best offer below an item, with the others behind it, or a question about a word nobody knows. */
+  private itemOffers(item: Item, can: boolean) {
+    const found = this.offers.items?.[item.id], suggestion = this.offers.suggestions?.[item.id];
+    if (!found && !suggestion) return nothing;
+    const best = found?.offers[0];
+    const choose = (accept: boolean) => void this.action(() => this._hass!.callWS({ type: "family_organizer/offer_choice", item_id: item.id, suggestion, accept }), accept ? this.s("Changed", "Aangepast") : this.s("Kept as it is", "Zo gelaten"));
+    return html`<div class="item-offers">
+      ${suggestion ? html`<p class="offer-suggestion"><span>${this.s("Did you mean", "Bedoel je")} <strong>${suggestion}</strong>?</span>${can ? html`<button ?disabled=${this.saving} aria-label=${`${this.s("Yes, change", "Ja, wijzig")} ${item.name} ${this.s("to", "in")} ${suggestion}`} @click=${() => choose(true)}>${this.s("Yes", "Ja")}</button><button ?disabled=${this.saving} aria-label=${`${this.s("No, keep", "Nee, laat staan:")} ${item.name}`} @click=${() => choose(false)}>${this.s("No", "Nee")}</button>` : nothing}</p>` : nothing}
+      ${best ? html`<details><summary><ha-icon icon="mdi:tag-outline" aria-hidden="true"></ha-icon><span class="offer-best"><strong>${best.store}</strong> · ${this.offerDeal(best)}${this.offerDate(best) ? ` · ${this.offerDate(best)}` : ""}<small>${best.title}</small></span>${found.count > 1 ? html`<span class="offer-more" aria-label=${`${found.count - 1} ${this.s("more offers", "andere aanbiedingen")}`}>+${found.count - 1}</span>` : nothing}</summary>
+        <ul>${found.offers.map((offer: Item) => html`<li><strong>${offer.url ? html`<a href=${offer.url} target="_blank" rel="noopener noreferrer">${offer.title}</a>` : offer.title}</strong>${offer.size ? html` <span class="muted">${offer.size}</span>` : nothing}<span>${offer.store} · ${this.offerDeal(offer)}${offer.price_now ? html` · ${this.money(offer.price_now)}` : nothing}${offer.price_was && offer.price_was > (offer.price_now || 0) ? html` <s>${this.money(offer.price_was)}</s>` : nothing}</span>${this.offerDate(offer) ? html`<span class="muted">${this.offerDate(offer)}</span>` : nothing}${offer.general ? html`<span class="muted">${this.s("Offer for a whole brand: check that your product is included.", "Actie voor een heel merk: controleer of jouw product meedoet.")}</span>` : nothing}</li>`)}</ul>
+        ${found.count > found.offers.length ? html`<p class="muted">${this.s(`And ${found.count - found.offers.length} more.`, `En nog ${found.count - found.offers.length} andere.`)}</p>` : nothing}</details>` : nothing}
+    </div>`;
+  }
+  private offerFields() {
+    const settings = this.settingsData, info = this.offerStores;
+    if (!info) return html`<p class="muted full" role="status">${this.s("Getting the shops…", "Winkels ophalen…")}</p>`;
+    const chosen: string[] = settings.offer_stores || [];
+    // A shop without offers this week stays chosen.
+    const stores: Item[] = [...info.stores, ...(info.stores.length ? chosen.filter(name => !info.stores.some((store: Item) => store.name === name)).map(name => ({ name })) : [])];
+    const lists = this.offerLists();
+    return html`<fieldset class="full"><legend>${this.s("Shops", "Winkels")}</legend>${stores.length
+      ? html`<div class="checkbox-group">${stores.map(store => html`<label class="check"><input type="checkbox" name="offer_stores" value=${store.name} ?checked=${chosen.includes(store.name)}>${store.name}${store.failed ? html`<span class="muted">(${this.s("no offers right now", "nu geen aanbiedingen")})</span>` : nothing}</label>`)}</div><p class="muted">${this.s("Nothing ticked: all shops.", "Niets aangevinkt: alle winkels.")}</p>`
+      : html`<p role="status">${this.s("The shops cannot be loaded right now. Try again later.", "De winkels zijn nu niet op te halen. Probeer het later opnieuw.")}</p>`}</fieldset>
+      <fieldset class="full"><legend>${this.s("Show offers on", "Aanbiedingen tonen op")}</legend><div class="checkbox-group">${lists.map(list => html`<label class="check"><input type="checkbox" name="offer_lists" value=${list.id} ?checked=${!!list.offers}>${list.name}</label>`)}</div></fieldset>
+      <label class="check full"><input type="checkbox" name="offer_ai" ?checked=${settings.offer_ai !== false}>${this.s("Let the AI help with words that are not recognised", "Laat de AI meekijken bij woorden die niet herkend worden")}</label>
+      <p class="muted full">${info.ai ? this.s("Only the names of items that are not recognised are sent, never the whole list. With a cloud AI they go to that company.", "Alleen de namen van niet-herkende items gaan mee, nooit de hele lijst. Bij een cloud-AI gaan ze naar dat bedrijf.") : this.s("Home Assistant has no AI yet. Spelling mistakes are still recognised without one.", "Home Assistant heeft nog geen AI. Typefouten worden ook zonder AI herkend.")}</p>
+      <p class="muted full">${this.s("The offers are Dutch and come from the Bonusscanner project.", "De aanbiedingen komen van het project Bonusscanner.")}${info.generated ? ` ${this.s("Updated", "Bijgewerkt")}: ${new Date(info.generated).toLocaleString(this.locale, { dateStyle: "medium", timeStyle: "short" })}.` : ""}</p>`;
   }
   /** Planned meals with a recipe in the week that starts on this day. */
   private weekMeals(start: string): Item[] {
@@ -1821,6 +1884,7 @@ export class FamilyOrganizerPanel extends LitElement {
       <div class="people-grid">${this.people.length ? this.people.map((person: Item) => html`<article class="surface person-card">${this.avatar(person.id)}<div class="row-copy"><h3>${person.name}</h3><p class="muted">${person.role === "parent_admin" ? this.t("role_admin") : person.role === "parent" ? this.t("role_parent") : this.t("role_child")} · ${person.user_id || person.ha_user_id ? this.t("ha_linked") : this.t("ha_not_linked")}</p><small class="muted">${Object.keys(person.permissions || {}).length} ${this.t("permission_overrides")}</small></div>${this.can("manage_people") ? html`<button @click=${() => this.openEditor("person", person)}>${this.languageCode === "nl" ? "Bewerken" : "Edit"}</button><button class="icon-button danger" aria-label=${`${this.languageCode === "nl" ? "Verwijder" : "Remove"} ${person.name}`} @click=${() => this.confirmDelete("people", person)}>×</button>` : nothing}</article>`) : this.empty(this.languageCode === "nl" ? "Welkom in je gezinsomgeving" : "Welcome to your family space", this.languageCode === "nl" ? "Voeg je eerste familielid toe en koppel het Home Assistant-account." : "Add your first family member and link their Home Assistant user ID.", this.addButton(this.languageCode === "nl" ? "Persoon toevoegen" : "Add a person", "person", this.can("manage_people")))}</div>
       <div class="settings-grid"><article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "WEERGAVE & STANDAARDEN" : "DISPLAY & DEFAULTS"}</span><h3>${this.titleIcon("mdi:tune", "var(--blue)")}${this.languageCode === "nl" ? "Stel jullie dagritme in" : "Set your everyday rhythm"}</h3><dl><div><dt>${this.languageCode === "nl" ? "Agenda" : "Calendar"}</dt><dd>${settings.default_calendar_view || "list"} ${this.languageCode === "nl" ? "weergave" : "view"} · ${this.languageCode === "nl" ? "week start" : "week starts"} ${settings.week_start || (this.languageCode === "nl" ? "volgens taal" : "by locale")}</dd></div><div><dt>${this.languageCode === "nl" ? "Dagoverzicht" : "Day overview"}</dt><dd>${settings.overview_position || "right"} · ${settings.overview_collapsed ? (this.languageCode === "nl" ? "ingeklapt" : "collapsed") : (this.languageCode === "nl" ? "uitgeklapt" : "expanded")}</dd></div><div><dt>${this.languageCode === "nl" ? "Tijd & taal" : "Time & language"}</dt><dd>${settings.time_format || "24"} ${this.languageCode === "nl" ? "uur" : "hour"} · ${settings.language || this.locale}</dd></div><div><dt>${this.languageCode === "nl" ? "Maaltijdvakken" : "Meal slots"}</dt><dd>${(settings.meal_slots || []).join(", ")}</dd></div><div><dt>${this.languageCode === "nl" ? "Winkels" : "Stores"}</dt><dd>${(settings.stores || []).join(", ") || (this.languageCode === "nl" ? "Nog geen winkels" : "No stores yet")}</dd></div><div><dt>${this.languageCode === "nl" ? "Boodschappen standaard" : "Grocery default"}</dt><dd>${this.groceryDefaultLabel(settings.default_grocery_list_id)}</dd></div><div><dt>${this.languageCode === "nl" ? "Competitie" : "Competition"}</dt><dd>${settings.competition_default || "week"}</dd></div><div><dt>${this.languageCode === "nl" ? "Sync-interval" : "Sync interval"}</dt><dd>${settings.sync_interval || 30} ${this.languageCode === "nl" ? "minuten" : "minutes"}</dd></div></dl>${this.addButton(this.languageCode === "nl" ? "Voorkeuren bewerken" : "Edit preferences", "preferences", this.can("manage_settings"), { ...settings, theme: this.look.theme, palette: this.look.palette, layout: this.look.menu })}</article>
       <article class="surface"><span class="eyebrow">${this.s("ON TIME", "OP TIJD")}</span><h3>${this.titleIcon("mdi:bell-outline", "var(--amber)")}${this.s("Notifications", "Meldingen")}</h3><dl>${this.people.map((person: Item) => html`<div><dt>${person.name}</dt><dd>${person.notify_service ? this.deviceName(person.notify_service) : this.s("No device", "Geen apparaat")}</dd></div>`)}<div><dt>${this.s("Family", "Gezin")}</dt><dd>${(settings.family_notify_services || []).map((service: string) => this.deviceName(service)).join(", ") || this.s("No device", "Geen apparaat")}</dd></div></dl>${this.addButton(this.s("Choose devices", "Apparaten kiezen"), "notifications", this.can("manage_settings"), { ...settings })}</article>
+      <article class="surface"><span class="eyebrow">${this.s("SHOPPING", "BOODSCHAPPEN")}</span><h3>${this.titleIcon("mdi:tag-outline", "var(--green)")}${this.s("Offers", "Aanbiedingen")}</h3><p class="muted">${this.s("See what is on offer at Dutch supermarkets below the items on your lists.", "Zie onder de items op je lijstjes wat er in de aanbieding is.")}</p><dl><div><dt>${this.s("Shops", "Winkels")}</dt><dd>${(settings.offer_stores || []).join(", ") || this.s("All shops", "Alle winkels")}</dd></div><div><dt>${this.s("Lists", "Lijstjes")}</dt><dd>${this.offerLists().filter(list => list.offers).map(list => list.name).join(", ") || this.s("Off", "Uit")}</dd></div></dl>${this.addButton(this.s("Choose shops and lists", "Winkels en lijstjes kiezen"), "offers", this.can("manage_settings"))}</article>
       <article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "MAAK HET EIGEN" : "MAKE YOURSELF AT HOME"}</span><h3>${this.titleIcon("mdi:palette-outline", "var(--pink)")}${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}</h3><p class="muted">${this.s("Choose a look for this device.", "Kies een uiterlijk voor dit apparaat.")}${this.homePanel ? ` ${this.s("Family Home follows it.", "Family Home volgt dit.")}` : ""}</p>
         ${this.look.palette === "homeassistant" ? html`<p class="muted">${this.s("Light or dark follows your theme in Home Assistant.", "Licht of donker volgt je thema in Home Assistant.")}</p>` : this.lookChoice(this.s("Light or dark", "Licht of donker"), "theme", themeModes)}
         <h4 class="layout-title">${this.s("Color theme", "Kleurthema")}</h4><div class="theme-options layout-options palette-options" role="group" aria-label=${this.s("Color theme", "Kleurthema")}>${palettes.map(item => html`<button class=${this.look.palette === item.id ? "active" : ""} aria-pressed=${this.look.palette === item.id} @click=${() => saveLook({ palette: item.id })}><span class="palette-colors" aria-hidden="true">${item.colors.map(color => html`<i style=${`background:${color}`}></i>`)}</span>${this.s(item.en, item.nl)}</button>`)}</div>
@@ -2001,8 +2065,8 @@ export class FamilyOrganizerPanel extends LitElement {
   private dialog() {
     const { kind, item } = this.editor!;
     const titles: Item = this.languageCode === "nl"
-      ? { quick: "Wat wil je toevoegen?", "event-detail": item.title, event: !item.id ? "Afspraak toevoegen" : item.recurrence ? "Afspraakreeks bewerken" : "Afspraak bewerken", grocery: item.id ? "Item bewerken" : "Item toevoegen", list: item.id ? "Lijst bewerken" : "Lijst maken", "recipe-import": "Recept van internet importeren", meal: item.id ? "Geplande maaltijd bewerken" : "Maaltijd plannen", chore: item.id ? "Klus bewerken" : "Klus inplannen", points: "Gezinspunten aanpassen", reward: item.id ? "Prijs bewerken" : "Prijs toevoegen", recipe: item.id ? "Recept bewerken" : "Favoriet recept opslaan", categories: "Receptcategorieën", category: item.id ? "Categorie bewerken" : "Categorie maken", "calendar-categories": "Agendacategorieën", "calendar-category": item.id ? "Agendacategorie bewerken" : "Agendacategorie maken", "calendar-source": "Agendakoppeling bewerken", person: item.id ? "Familielid bewerken" : "Familielid toevoegen", contact: item.id ? "Contact bewerken" : "Contact toevoegen", scan: "Foto wordt afspraak", ai: "AI voor foto’s", "photo-frame": "Fotolijst", preferences: "Weergave & standaarden", notifications: "Meldingen", "ha-calendars": "Agenda’s uit Home Assistant", "week-groceries": "Week naar boodschappenlijst", staples: "Vaste boodschappen", delete: "Dit item verwijderen?" }
-      : { quick: "What would you like to add?", "event-detail": item.title, event: !item.id ? "Add an event" : item.recurrence ? "Edit event series" : "Edit event", grocery: item.id ? "Edit item" : "Add item", list: item.id ? "Edit list" : "Create a list", "recipe-import": "Import a recipe from the web", meal: item.id ? "Edit planned meal" : "Plan a meal", chore: item.id ? "Edit chore" : "Schedule a chore", points: "Adjust family points", reward: item.id ? "Edit prize" : "Add a prize", recipe: item.id ? "Edit recipe" : "Save a favorite recipe", categories: "Recipe categories", category: item.id ? "Edit category" : "Create a category", "calendar-categories": "Calendar categories", "calendar-category": item.id ? "Edit calendar category" : "Create a calendar category", "calendar-source": "Edit calendar connection", contact: item.id ? "Edit contact" : "Add a contact", scan: "Photo to event", ai: "AI for photos", "photo-frame": "Photo frame", person: item.id ? "Edit family member" : "Add a family member", preferences: "Display & defaults", notifications: "Notifications", "ha-calendars": "Home Assistant calendars", "week-groceries": "Week to shopping list", staples: "Regular groceries", delete: "Delete this item?" };
+      ? { quick: "Wat wil je toevoegen?", "event-detail": item.title, event: !item.id ? "Afspraak toevoegen" : item.recurrence ? "Afspraakreeks bewerken" : "Afspraak bewerken", grocery: item.id ? "Item bewerken" : "Item toevoegen", list: item.id ? "Lijst bewerken" : "Lijst maken", "recipe-import": "Recept van internet importeren", meal: item.id ? "Geplande maaltijd bewerken" : "Maaltijd plannen", chore: item.id ? "Klus bewerken" : "Klus inplannen", points: "Gezinspunten aanpassen", reward: item.id ? "Prijs bewerken" : "Prijs toevoegen", recipe: item.id ? "Recept bewerken" : "Favoriet recept opslaan", categories: "Receptcategorieën", category: item.id ? "Categorie bewerken" : "Categorie maken", "calendar-categories": "Agendacategorieën", "calendar-category": item.id ? "Agendacategorie bewerken" : "Agendacategorie maken", "calendar-source": "Agendakoppeling bewerken", person: item.id ? "Familielid bewerken" : "Familielid toevoegen", contact: item.id ? "Contact bewerken" : "Contact toevoegen", scan: "Foto wordt afspraak", ai: "AI voor foto’s", offers: "Aanbiedingen", "photo-frame": "Fotolijst", preferences: "Weergave & standaarden", notifications: "Meldingen", "ha-calendars": "Agenda’s uit Home Assistant", "week-groceries": "Week naar boodschappenlijst", staples: "Vaste boodschappen", delete: "Dit item verwijderen?" }
+      : { quick: "What would you like to add?", "event-detail": item.title, event: !item.id ? "Add an event" : item.recurrence ? "Edit event series" : "Edit event", grocery: item.id ? "Edit item" : "Add item", list: item.id ? "Edit list" : "Create a list", "recipe-import": "Import a recipe from the web", meal: item.id ? "Edit planned meal" : "Plan a meal", chore: item.id ? "Edit chore" : "Schedule a chore", points: "Adjust family points", reward: item.id ? "Edit prize" : "Add a prize", recipe: item.id ? "Edit recipe" : "Save a favorite recipe", categories: "Recipe categories", category: item.id ? "Edit category" : "Create a category", "calendar-categories": "Calendar categories", "calendar-category": item.id ? "Edit calendar category" : "Create a calendar category", "calendar-source": "Edit calendar connection", contact: item.id ? "Edit contact" : "Add a contact", scan: "Photo to event", ai: "AI for photos", offers: "Offers", "photo-frame": "Photo frame", person: item.id ? "Edit family member" : "Add a family member", preferences: "Display & defaults", notifications: "Notifications", "ha-calendars": "Home Assistant calendars", "week-groceries": "Week to shopping list", staples: "Regular groceries", delete: "Delete this item?" };
     const isForm = !["quick", "event-detail", "categories", "calendar-categories"].includes(kind);
     return html`<dialog class=${`editor-dialog ${kind === "event-detail" ? "detail-dialog" : ""}`} aria-labelledby="dialog-title" @cancel=${(e: Event) => { e.preventDefault(); this.closeEditor(); }} @click=${(e: MouseEvent) => { if (e.target === e.currentTarget) { const box = (e.currentTarget as HTMLElement).getBoundingClientRect(); if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) this.closeEditor(); } }}>
       <header class="dialog-heading"><div><span class="eyebrow">FAMILY ORGANIZER</span><h2 id="dialog-title">${titles[kind]}</h2></div><button type="button" class="icon-button" aria-label=${this.t("close_dialog")} ?disabled=${this.saving} @click=${() => this.closeEditor()}>×</button></header>
@@ -2065,7 +2129,7 @@ export class FamilyOrganizerPanel extends LitElement {
 
     if (kind === "list") {
       const typeLabel = (t: string) => t === "todo" ? this.s("To-Do", "Taken") : t === "shopping" ? this.s("Winkelen", "Winkelen") : this.s("Boodschappen", "Boodschappen");
-      return html`${this.field("List name", "name", item.name, "text", true, { autofocus: true })}${!item.id ? this.select("Type", "list_type", item.list_type || "groceries", ["todo", "shopping", "groceries"].map((t): [string, string] => [t, typeLabel(t)])) : nothing}${(item.list_type || "groceries") !== "todo" ? this.field("Default store", "store", item.store) : nothing}${this.shared(item)}`;
+      return html`${this.field("List name", "name", item.name, "text", true, { autofocus: true })}${!item.id ? this.select("Type", "list_type", item.list_type || "groceries", ["todo", "shopping", "groceries"].map((t): [string, string] => [t, typeLabel(t)])) : nothing}${(item.list_type || "groceries") !== "todo" ? html`${this.field("Default store", "store", item.store)}<label class="check full"><input name="offers" type="checkbox" ?checked=${!!item.offers}>${this.s("Show supermarket offers on this list", "Toon aanbiedingen van supermarkten op deze lijst")}</label>` : nothing}${this.shared(item)}`;
     }
     if (kind === "recipe-import") return html`${this.field("Recipe page URL", "url", item.url, "url", true, { autofocus: true, placeholder: "https://â€¦" })}<p class="muted full">${this.x("We read the recipe details most cooking sites publish, then let you review before saving.")}</p>`;
     if (kind === "meal") {
@@ -2125,6 +2189,7 @@ export class FamilyOrganizerPanel extends LitElement {
     if (kind === "notifications") return this.notificationFields(item);
     if (kind === "ha-calendars") return this.haCalendarFields();
     if (kind === "scan") return this.scanFields();
+    if (kind === "offers") return this.offerFields();
     if (kind === "photo-frame") return this.folderFields();
     if (kind === "ai") return !this.aiEntities ? html`<p class="muted full" role="status">…</p>` : this.aiEntities.length
       ? html`${this.select(this.s("AI that reads photos", "AI die foto’s leest"), "ai_task_entity", item.ai_task_entity || "", [["", this.s("Default of Home Assistant", "Standaard van Home Assistant")], ...this.aiEntities.map((value): [string, string] => [value.id, value.name])])}<p class="muted full">${this.s("With a local Ollama model the photo stays in your house. With a cloud AI, such as Google or OpenAI, the photo is sent to that company.", "Met een lokaal Ollama-model blijft de foto in huis. Met een cloud-AI, zoals Google of OpenAI, gaat de foto naar dat bedrijf.")}</p>`

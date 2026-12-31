@@ -95,6 +95,10 @@ export const sweetHomeStyles = css`
   .app[data-layout=sweethome] .list-card-items { gap:6px; }
   .app[data-layout=sweethome] .list-item-row { flex-wrap:nowrap; gap:6px; min-height:48px; padding:2px 6px 2px 12px; border:1px solid var(--line); border-radius:12px; background:var(--row,var(--soft)); }
   .app[data-layout=sweethome] .list-item-row label.check { flex:1 1 auto; min-width:0; min-height:44px; gap:12px; font-size:15px; }
+  .app[data-layout=sweethome] .list-item-row.with-offers { flex-wrap:wrap; padding-bottom:8px; }
+  .app[data-layout=sweethome] .list-item-row.with-offers label.check { flex:1 1 0; }
+  .app[data-layout=sweethome] .item-offers { font-size:13px; padding-right:6px; }
+  .app[data-layout=sweethome] .item-offers summary,.app[data-layout=sweethome] .offer-suggestion button { min-height:44px; font-size:13px; }
   .app[data-layout=sweethome] .list-item-row label.check span { min-width:0; overflow-wrap:anywhere; line-height:1.25; }
   .app[data-layout=sweethome] .list-item-row input[type=checkbox] { appearance:none; width:22px; height:22px; min-height:22px; margin:0; border:2px solid var(--list-color); border-radius:50%; background:none; box-shadow:none; cursor:pointer; }
   .app[data-layout=sweethome] .list-item-row input[type=checkbox]:checked { border-color:var(--green); background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/16px no-repeat; }

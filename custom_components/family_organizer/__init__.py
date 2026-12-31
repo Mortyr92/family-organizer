@@ -19,6 +19,7 @@ from .const import DOMAIN, EVENT_UPDATED, PANEL_ICON, PANEL_TITLE, PANEL_URL
 from .notification_actions import NotificationActions
 from .permissions import capabilities_for, check_capability, person_for
 from .logic import merge_grocery_item
+from .offers import Offers
 from .storage import StoreManager
 from .caldav_sync import CalendarSyncCoordinator
 from .ha_calendars import HaCalendars
@@ -60,7 +61,8 @@ async def async_setup_entry(hass, entry):
         travel = domain_data["travel"] = domain_data["reminders"].travel = TravelPlanner(hass, stores)
         travel.actions = actions
         await travel.async_load()
-        domain_data["listeners"] = [actions, TagListener(hass, stores)]
+        offers = domain_data["offers"] = Offers(hass, stores)
+        domain_data["listeners"] = [actions, TagListener(hass, stores), offers]
         hass.async_create_background_task(
             _async_localize_recipe_images(hass, stores), f"{DOMAIN}_recipe_images"
         )

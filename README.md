@@ -27,6 +27,9 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
 - Multiple shopping lists with merging and Home Assistant todo entities; add items by
   name and quantity, check them off in place, and use the list's remove-checked
   icon to permanently delete checked items (including those hidden by a person filter)
+- Offers of Dutch supermarkets below the items on your shopping lists: turn them on per list and choose your shops.
+  Misspelled items ("jogurt") get a suggestion, with an AI task of Home Assistant as a safety net if you have one.
+  The offers are collected by [Bonusscanner](https://github.com/Siebekoo/bonusscanner); nothing is downloaded until a list has offers turned on
 - Separate To Do lists (packing, projects, errands) with due dates and assignees,
   also exposed as Home Assistant todo entities
 - Breakfast/lunch/dinner planning across a horizontally swipeable seven-day view
