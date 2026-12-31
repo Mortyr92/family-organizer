@@ -65,3 +65,15 @@ async def test_settings(admin):
     result = (await admin.call("settings", settings=chosen))["result"]
     assert {key: result[key] for key in chosen} == chosen
     assert not (await admin.call("settings", settings={"photo_folder": "https://example.test"}))["success"]
+
+
+async def test_photo_frame_for_users(admin, child):
+    """Which users get the photo frame is the same for every device, and everyone can read it."""
+    user = "0123456789abcdef0123456789abcdef"
+    result = (await admin.call("settings", settings={"photo_frame_users": [user, user], "photo_frame_minutes": 5}))["result"]
+    assert result["photo_frame_users"] == [user]
+    assert result["photo_frame_minutes"] == 5
+    assert (await child.call("list", resource="settings"))["result"]["photo_frame_users"] == [user]
+    assert not (await admin.call("settings", settings={"photo_frame_users": ["wallmonitor"]}))["success"]
+    assert not (await admin.call("settings", settings={"photo_frame_minutes": 500}))["success"]
+    assert not (await child.call("settings", settings={"photo_frame_users": []}))["success"]

@@ -2,7 +2,7 @@ import { LitElement, html, nothing, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 import { live } from "lit/directives/live.js";
-import { activeAssignee, assigneeIds, calendarDates, calendarPayload, choreCompletion, choreDue, choreForPerson, choreNotifyTime, choreStatus, DEFAULT_DAYPARTS, dayDate, duplicateEvent, eventCategories, eventLayout, eventsOnDay, fraction, iso, latestRecipes, localeName, moveDate, nextBirthday, occurrences, organizerRoute, presetCapability, recipeChapters, reminderLead, RECIPE_BOOK_ROUTE, resolveGroceryList, shift, unsupportedRecurrence, weekStart, weekStartIndex, type Item } from "./helpers";
+import { activeAssignee, assigneeIds, calendarDates, calendarPayload, choreCompletion, choreDue, choreForPerson, choreNotifyTime, choreStatus, DEFAULT_DAYPARTS, dayDate, duplicateEvent, eventCategories, eventLayout, eventsOnDay, fraction, iso, latestRecipes, localeName, moveDate, nextBirthday, occurrences, photoFrameOn, organizerRoute, presetCapability, recipeChapters, reminderLead, RECIPE_BOOK_ROUTE, resolveGroceryList, shift, unsupportedRecurrence, weekStart, weekStartIndex, type Item } from "./helpers";
 import { defineBar } from "./family-bar";
 import { barChips, homeNews, type HouseLike, type States } from "./family-news";
 
@@ -10,6 +10,7 @@ defineBar("family-organizer-bar");
 import { convertIngredient, parseImportedIngredients } from "./recipe-units";
 import { registerCards } from "./cards";
 import { connectSweetHome, locateSweetHome, openPath, storedSweetHome, storeSweetHome } from "./sweet-home";
+import { canKiosk, Kiosk, readKiosk, saveKiosk, type KioskHass } from "./kiosk";
 import { knownPalette, type Look, menuPlace, menus, paletteLook, palettes, readLook, saveLook, themeMode, themeModes, watchLook } from "./look";
 import { paletteStyles } from "./palette-styles";
 import { sweetHomeStyles } from "./sweet-home-styles";
@@ -187,7 +188,9 @@ export class FamilyOrganizerPanel extends LitElement {
   @state() private offerStores?: Item;
   @state() private folder?: Item;
   @state() private frame?: { photos: string[]; index: number; url: string };
-  @state() private idlePhotos = localStorage.getItem("family-organizer-idle-photos") === "true";
+  /** The photo frame on this device: "true", "false", or "" to do what is chosen for the user. */
+  @state() private framePhotos = localStorage.getItem("family-organizer-idle-photos") || "";
+  private askedUsers = false;
   private folderPath: Item[] = [];
   private frameTimer?: number;
   @state() private tags?: Item[];
@@ -207,6 +210,7 @@ export class FamilyOrganizerPanel extends LitElement {
   @state() private selectedIngredients: Record<string, Set<number>> = {};
   @state() private routes: Record<string, Record<string, string>> = {};
   @state() private look: Look = readLook();
+  private kiosk = new Kiosk(this, () => this._hass as KioskHass | undefined);
   @state() private sweetHome = storedSweetHome();
   @state() private error = "";
   @state() private calendarOverlay: "date" | "filters" | "views" | null = null;
@@ -268,14 +272,14 @@ export class FamilyOrganizerPanel extends LitElement {
   set hass(value: Hass) {
     const first = !this._hass;
     this._hass = value;
-    if (first) { void this.load(); void this.findSweetHome(); void this.loadHome(); }
+    if (first) { this.kiosk.apply(); void this.load(); void this.findSweetHome(); void this.loadHome(); }
     this.requestUpdate();
   }
   connectedCallback() {
     super.connectedCallback();
     window.addEventListener("hashchange", this.readRoute);
     this.syncLook();
-    this.stopLook = watchLook(this.syncLook);
+    this.stopLook = watchLook(this.syncLook); this.kiosk.connect();
     this.bookMedia.addEventListener("change", this.syncBookLayout);
     this.syncBookLayout();
     for (const name of ["pointerdown", "keydown", "wheel", "touchmove"]) window.addEventListener(name, this.noteActivity, { passive: true });
@@ -320,7 +324,7 @@ export class FamilyOrganizerPanel extends LitElement {
     this.stopHome?.();
     this.stopHome = undefined;
     window.removeEventListener("hashchange", this.readRoute);
-    this.stopLook?.();
+    this.stopLook?.(); this.kiosk.disconnect();
     this.bookMedia.removeEventListener("change", this.syncBookLayout);
     super.disconnectedCallback();
   }
@@ -340,13 +344,34 @@ export class FamilyOrganizerPanel extends LitElement {
   /** A tablet on the wall goes back to today's page when nobody uses it. */
   private checkIdle() {
     if (this.look.menu === "top" && !this.editor) this.requestUpdate(); // Keep the clock at the top running.
-    if (!this.idleMinutes || this.saving || Date.now() - this.lastActivity < this.idleMinutes * 60000) return;
+    if (this.saving) return;
+    const idle = Date.now() - this.lastActivity, frame = this.frameOn && idle >= this.frameMinutes * 60000;
+    if (!frame && !(this.idleMinutes && idle >= this.idleMinutes * 60000)) return;
     const today = iso(new Date());
     if (this.editor) this.closeEditor();
     if (this.selectedDay !== today) this.selectedDay = today;
     if (this.page !== "today") this.navigate("today");
-    if (this.idlePhotos && !this.frame) void this.startFrame();
+    if (frame && !this.frame) void this.startFrame();
     else if (this.frame) this.requestUpdate(); // Keep the clock running.
+  }
+  private get userId() { return String(this._hass?.user?.id || ""); }
+  private get frameOn() { return photoFrameOn(this.framePhotos, this.settingsData.photo_frame_users, this.userId); }
+  private get frameMinutes() { return this.settingsData.photo_frame_minutes || this.idleMinutes || 5; }
+  private setFrame(value: string) {
+    this.framePhotos = value; this.lastActivity = Date.now();
+    if (value) localStorage.setItem("family-organizer-idle-photos", value); else localStorage.removeItem("family-organizer-idle-photos");
+  }
+  /** The photo frame: for which users, whether this device does something else, and which photos. */
+  private frameChoice(settings: Item) {
+    const manage = this.can("manage_settings"), users: string[] = settings.photo_frame_users || [], follows = users.includes(this.userId), title = this.s("Photo frame", "Fotolijst");
+    if (manage && this.can("manage_people") && !this.askedUsers) { this.askedUsers = true; void this.loadHaUsers(); }
+    const save = (values: Item) => void this.action(() => this._hass!.callWS({ type: "family_organizer/settings", settings: values }), this.s("Saved", "Opgeslagen"));
+    const choices: [string, string, string][] = [["", "mdi:account", follows ? this.s("As the user (on)", "Als de gebruiker (aan)") : this.s("As the user (off)", "Als de gebruiker (uit)")], ["true", "mdi:image-frame", this.s("On", "Aan")], ["false", "mdi:image-off-outline", this.s("Off", "Uit")]];
+    return html`<hr><span class="eyebrow">${this.s("WHEN NOBODY IS THERE", "ALS ER NIEMAND IS")}</span><h3>${this.titleIcon("mdi:image-frame", "var(--amber)")}${title}</h3><p class="muted">${this.s("Shows photos with the time and the next events when nobody touches the screen.", "Toont foto’s met de tijd en de volgende afspraken als niemand het scherm aanraakt.")}</p>
+      ${manage && this.haUsers.length ? html`<h4 class="layout-title">${this.s("Users with the photo frame", "Gebruikers met de fotolijst")}</h4><div class="frame-users" role="group" aria-label=${this.s("Users with the photo frame", "Gebruikers met de fotolijst")}>${this.haUsers.map((user: Item) => html`<label class="check"><input type="checkbox" .checked=${users.includes(user.id)} ?disabled=${this.saving} @change=${(e: Event) => save({ photo_frame_users: this.haUsers.map((other: Item) => other.id).filter(id => id === user.id ? (e.target as HTMLInputElement).checked : users.includes(id)) })}>${user.name || user.id}${user.id === this.userId ? html` <small class="muted">${this.s("signed in here", "hier ingelogd")}</small>` : nothing}</label>`)}</div>` : nothing}
+      <h4 class="layout-title">${this.s("On this device", "Op dit apparaat")}</h4><div class="theme-options layout-options" role="group" aria-label=${this.s("Photo frame on this device", "Fotolijst op dit apparaat")}>${choices.map(([value, icon, name]) => html`<button class=${this.framePhotos === value ? "active" : ""} aria-pressed=${this.framePhotos === value} @click=${() => this.setFrame(value)}><ha-icon icon=${icon} aria-hidden="true"></ha-icon>${name}</button>`)}</div>
+      ${manage ? html`<label class="idle-choice">${this.s("Starts after", "Begint na")}<select ?disabled=${this.saving} @change=${(e: Event) => save({ photo_frame_minutes: Number((e.target as HTMLSelectElement).value) })}>${[...new Set([1, 2, 5, 10, 15, 30, 60, this.frameMinutes])].sort((a, b) => a - b).map(minutes => html`<option value=${minutes} ?selected=${minutes === this.frameMinutes}>${minutes} min</option>`)}</select></label>` : nothing}
+      <div class="toolbar-actions">${this.addButton(settings.photo_folder ? `${this.s("Photo folder", "Fotomap")}: ${settings.photo_folder_name}` : this.s("Choose photo folder", "Fotomap kiezen"), "photo-frame", manage)}<button @click=${() => void this.startFrame()}>${this.s("Show now", "Nu bekijken")}</button></div>`;
   }
   /** Images in the chosen folder and the folders directly in it. */
   private async listPhotos(folder: string, deep = true): Promise<string[]> {
@@ -1038,7 +1063,13 @@ export class FamilyOrganizerPanel extends LitElement {
     }
   }
   private haMenuButton(mobile = false) {
-    return html`<button type="button" class=${`ha-shell-menu ${mobile ? "" : "sidebar-ha-menu"}`} aria-label=${this.t("open_ha_navigation")} @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true, detail: {} }))}><span class="ha-menu-icon" aria-hidden="true"></span><span>${mobile ? this.t("ha_menu") : this.t("home_assistant")}</span></button>`;
+    return html`<button type="button" class=${`ha-shell-menu ${mobile ? "" : "sidebar-ha-menu"}`} aria-label=${this.kiosk.open ? this.s("Hide the menu of Home Assistant", "Menu van Home Assistant verbergen") : this.t("open_ha_navigation")} @click=${() => this.kiosk.press()}><span class="ha-menu-icon" aria-hidden="true"></span><span>${mobile ? this.t("ha_menu") : this.t("home_assistant")}</span></button>`;
+  }
+  /** Only these two programs on the screen, without the menu of Home Assistant. */
+  private kioskChoice() {
+    const title = this.s("Kiosk mode", "Kiosk mode"), on = readKiosk(), can = canKiosk(this._hass as KioskHass | undefined);
+    return html`<h4 class="layout-title">${title}</h4><div class="theme-options layout-options" role="group" aria-label=${title}>${[false, true].map(value => html`<button class=${on === value ? "active" : ""} aria-pressed=${on === value} ?disabled=${!can} @click=${() => saveKiosk(value)}><ha-icon icon=${value ? "mdi:fullscreen" : "mdi:dock-left"} aria-hidden="true"></ha-icon>${value ? this.s("On", "Aan") : this.s("Off", "Uit")}</button>`)}</div>
+      <p class="muted">${can ? this.s("The menu of Home Assistant disappears on this device. The button Home Assistant brings it back, and after a minute without touching the screen it goes away again.", "Het menu van Home Assistant verdwijnt op dit apparaat. Met de knop Home Assistant haal je het terug, en na een minuut niets doen verdwijnt het weer.") : this.s("This needs Home Assistant 2026.1 or newer.", "Hiervoor is Home Assistant 2026.1 of nieuwer nodig.")}</p>`;
   }
   private lookChoice(title: string, key: "theme" | "menu", choices: { id: string; icon: string; en: string; nl: string }[]) {
     return html`<h4 class="layout-title">${title}</h4><div class="theme-options layout-options" role="group" aria-label=${title}>${choices.map(item => html`<button class=${this.look[key] === item.id ? "active" : ""} aria-pressed=${this.look[key] === item.id} @click=${() => saveLook({ [key]: item.id })}><span aria-hidden="true">${item.icon}</span>${this.s(item.en, item.nl)}</button>`)}</div>`;
@@ -1890,8 +1921,8 @@ export class FamilyOrganizerPanel extends LitElement {
       <article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "MAAK HET EIGEN" : "MAKE YOURSELF AT HOME"}</span><h3>${this.titleIcon("mdi:palette-outline", "var(--pink)")}${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}</h3><p class="muted">${this.s("Choose a look for this device.", "Kies een uiterlijk voor dit apparaat.")}${this.homePanel ? ` ${this.s("Family Home follows it.", "Family Home volgt dit.")}` : ""}</p>
         ${this.look.palette === "homeassistant" ? html`<p class="muted">${this.s("Light or dark follows your theme in Home Assistant.", "Licht of donker volgt je thema in Home Assistant.")}</p>` : this.lookChoice(this.s("Light or dark", "Licht of donker"), "theme", themeModes)}
         <h4 class="layout-title">${this.s("Color theme", "Kleurthema")}</h4><div class="theme-options layout-options palette-options" role="group" aria-label=${this.s("Color theme", "Kleurthema")}>${palettes.map(item => html`<button class=${this.look.palette === item.id ? "active" : ""} aria-pressed=${this.look.palette === item.id} @click=${() => saveLook({ palette: item.id })}><span class="palette-colors" aria-hidden="true">${item.colors.map(color => html`<i style=${`background:${color}`}></i>`)}</span>${this.s(item.en, item.nl)}</button>`)}</div>
-        ${this.lookChoice(this.s("Menu", "Menu"), "menu", menus)}<label class="idle-choice">${this.s("Tablet on the wall: back to Today when nobody uses this device", "Tablet aan de muur: terug naar Vandaag als niemand dit apparaat gebruikt")}<select @change=${(e: Event) => this.setIdleMinutes(Number((e.target as HTMLSelectElement).value))}>${[0, 1, 2, 5, 10].map(minutes => html`<option value=${minutes} ?selected=${minutes === this.idleMinutes}>${minutes ? this.s(`After ${minutes} min`, `Na ${minutes} min`) : this.s("Off", "Uit")}</option>`)}</select></label>${this.idleMinutes ? html`<label class="check"><input type="checkbox" .checked=${this.idlePhotos} @change=${(e: Event) => { this.idlePhotos = (e.target as HTMLInputElement).checked; localStorage.setItem("family-organizer-idle-photos", String(this.idlePhotos)); }}>${this.s("Then show the photo frame", "Toon dan de fotolijst")}</label>` : nothing}
-        <div class="toolbar-actions">${this.addButton(settings.photo_folder ? `${this.s("Photo folder", "Fotomap")}: ${settings.photo_folder_name}` : this.s("Choose photo folder", "Fotomap kiezen"), "photo-frame", this.can("manage_settings"))}<button @click=${() => void this.startFrame()}>${this.s("Show now", "Nu bekijken")}</button></div>
+        ${this.lookChoice(this.s("Menu", "Menu"), "menu", menus)}${this.kioskChoice()}<label class="idle-choice">${this.s("Tablet on the wall: back to Today when nobody uses this device", "Tablet aan de muur: terug naar Vandaag als niemand dit apparaat gebruikt")}<select @change=${(e: Event) => this.setIdleMinutes(Number((e.target as HTMLSelectElement).value))}>${[0, 1, 2, 5, 10].map(minutes => html`<option value=${minutes} ?selected=${minutes === this.idleMinutes}>${minutes ? this.s(`After ${minutes} min`, `Na ${minutes} min`) : this.s("Off", "Uit")}</option>`)}</select></label>
+        ${this.frameChoice(settings)}
         <hr><span class="eyebrow">AI</span><h3>${this.titleIcon("mdi:image-text", "var(--violet)")}${this.s("AI for photos", "AI voor foto’s")}</h3><p class="muted">${this.s("Turns a photo of a letter into events. Works with a local AI too.", "Maakt van een foto van een brief afspraken. Werkt ook met een lokale AI.")}</p>${this.addButton(this.s("Choose AI", "AI kiezen"), "ai", this.can("manage_settings"), { ...settings })}<hr><span class="eyebrow">${this.languageCode === "nl" ? "AGENDA-KOPPELINGEN" : "CALENDAR CONNECTIONS"}</span><h3>${this.titleIcon("mdi:calendar-sync", "var(--green)")}${this.languageCode === "nl" ? "Houd agenda’s in sync" : "Keep calendars in sync"}</h3><p class="muted">${this.s("Show the calendars that Home Assistant already has, such as Google, iCloud or your waste calendar.", "Toon de agenda’s die Home Assistant al heeft, zoals Google, iCloud of je afvalkalender.")}</p>${this.addButton(this.s("Choose calendars", "Agenda’s kiezen"), "ha-calendars", this.can("manage_settings"))}<p class="muted">${this.languageCode === "nl" ? "Bronnen en inloggegevens worden veilig in Home Assistant beheerd, nooit in dit paneel." : "Sources and credentials are managed securely in Home Assistant, never in this panel."}</p><a class="button-link" href="/config/integrations/integration/family_organizer">${this.languageCode === "nl" ? "Open integratie-instellingen" : "Open integration settings"} →</a><p class="muted">${this.languageCode === "nl" ? "Instellingen → Apparaten & diensten → Family Organizer → Configureren." : "Settings → Devices & services → Family Organizer → Configure."}</p>${(this.data.calendar.sources || []).map((source: Item) => html`<div class="compact-row"><span class="event-dot" style=${`background:${this.color(source.color)}`}></span><strong>${source.name}</strong><span class="muted">${source.enabled === false ? (this.languageCode === "nl" ? "Uitgeschakeld" : "Disabled") : source.failed ? this.s("Not reachable", "Niet bereikbaar") : (this.languageCode === "nl" ? "Verbonden" : "Connected")}</span>${this.can("manage_calendar_all") && source.source_type !== "ha" ? html`<button class="icon-button" aria-label=${`${this.languageCode === "nl" ? "Bewerk" : "Edit"} ${source.name}`} @click=${() => this.openEditor("calendar-source", source)}>✎</button>` : nothing}</div>`)}</article></div></section>`;
   }
 

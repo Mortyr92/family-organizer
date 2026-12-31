@@ -346,3 +346,6 @@ export function eventLayout(events: Item[]) {
   flush();
   return result;
 }
+
+/** Whether the photo frame starts here: what was chosen on this device, and else what is chosen for its user. */
+export const photoFrameOn = (device: string, users: unknown, userId: string) => device === "true" || (device !== "false" && !!userId && Array.isArray(users) && users.includes(userId));

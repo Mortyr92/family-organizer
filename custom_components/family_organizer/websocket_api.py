@@ -217,6 +217,16 @@ def _validate_settings(values: dict) -> dict:
         vol.Match(r"^ai_task\.[a-z0-9_]+$")(str(result["ai_task_entity"]))
     if result.get("photo_folder"):
         vol.Match(r"^media-source://")(str(result["photo_folder"]))
+    if "photo_frame_users" in result:
+        # Home Assistant users that get the photo frame on every device where they are signed in.
+        result["photo_frame_users"] = list(dict.fromkeys(
+            vol.Match(r"^[0-9a-f]{32}$")(str(value)) for value in (result["photo_frame_users"] or [])[:100]
+        ))
+    if "photo_frame_minutes" in result:
+        # 0: not chosen yet.
+        result["photo_frame_minutes"] = vol.All(vol.Coerce(int), vol.Range(min=0, max=120))(
+            result["photo_frame_minutes"]
+        )
     if "travel_prep_minutes" in result:
         result["travel_prep_minutes"] = vol.All(vol.Coerce(int), vol.Range(min=0, max=240))(
             result["travel_prep_minutes"]
