@@ -186,6 +186,8 @@ export class FamilyOrganizerPanel extends LitElement {
   /** Supermarket offers and spelling suggestions per item, for the lists that ask for them. */
   @state() private offers: Item = {};
   @state() private offerStores?: Item;
+  /** What is probably running out, for who turned that on. */
+  @state() private restock: Item = {};
   @state() private folder?: Item;
   @state() private frame?: { photos: string[]; index: number; url: string };
   /** The photo frame on this device: "true", "false", or "" to do what is chosen for the user. */
@@ -568,6 +570,7 @@ export class FamilyOrganizerPanel extends LitElement {
       }
       this.error = "";
       void this.loadOffers(sequence);
+      void this.loadRestock(sequence);
       if (!this.pinPersonId && !this.pinUnlocked) this.pinPersonId = this.settingsData.current_user?.person_id || "";
       const fallbackTodayPerson = this.pinPersonId || this.me?.id || this.people[0]?.id || "";
       if (!this.people.some((p: Item) => p.id === this.todayPersonId)) this.todayPersonId = fallbackTodayPerson;
@@ -583,6 +586,32 @@ export class FamilyOrganizerPanel extends LitElement {
       }
     } catch (error) { if (sequence === this.loadSequence) this.error = this.message(error); }
     finally { if (sequence === this.loadSequence) this.loading = false; }
+  }
+  private async loadRestock(sequence: number) {
+    if (!this.settingsData.restock_enabled) { this.restock = {}; return; }
+    try { const value = await this._hass!.callWS<Item>({ type: "family_organizer/restock" }); if (sequence === this.loadSequence) this.restock = value; }
+    catch { if (sequence === this.loadSequence) this.restock = {}; }
+  }
+  private restockChoice(item: Item, action: string, done: string) {
+    return () => void this.action(() => this._hass!.callWS({ type: "family_organizer/restock_choice", key: item.key, action }), done);
+  }
+  /** Ask a week ahead whether something in the house is running out. */
+  private restockCard(can: boolean) {
+    const items: Item[] = this.restock.items || []; if (!items.length) return nothing;
+    const today = iso(new Date()), every = (days: number) => days >= 60 ? this.s(`every ${Math.round(days / 30.4)} months`, `elke ${Math.round(days / 30.4)} maanden`) : days >= 14 ? this.s(`every ${Math.round(days / 7)} weeks`, `elke ${Math.round(days / 7)} weken`) : this.s(`every ${days} days`, `elke ${days} dagen`);
+    const list = (id: string) => (this.data.groceries.lists || []).find((value: Item) => value.id === id)?.name || "";
+    return html`<article class="surface restock" aria-label=${this.s("Running out", "Raakt bijna op")}><h3>${this.titleIcon("mdi:basket-clock-outline", "var(--amber)")}${this.s("Running out?", "Raakt dit bijna op?")}</h3>
+      <ul>${items.slice(0, 6).map(item => html`<li><div><strong>${item.name}</strong><small class="muted">${this.s(`You buy this ${every(item.interval)}, last on ${this.date(item.last)}.`, `Jullie kopen dit ${every(item.interval)}, laatst op ${this.date(item.last)}.`)}${item.due < today ? ` ${this.s("It may already be gone.", "Misschien is het al op.")}` : ""}</small></div>
+        ${can ? html`<div class="restock-acts"><button class="primary" title=${list(item.list_id)} ?disabled=${this.saving} @click=${this.restockChoice(item, "add", this.s("On the list", "Op het lijstje gezet"))}>${this.s("Put on the list", "Zet op de lijst")}</button><button ?disabled=${this.saving} @click=${this.restockChoice(item, "enough", this.s("I will ask again later", "Ik vraag het later nog eens"))}>${this.s("Still enough", "Nog genoeg")}</button><button class="text-button" ?disabled=${this.saving} @click=${this.restockChoice(item, "never", this.s("I will not ask about this again", "Ik vraag hier niet meer naar"))}>${this.s("Never ask", "Niet meer vragen")}</button></div>` : nothing}</li>`)}</ul></article>`;
+  }
+  /** The option in the settings. */
+  private restockSetting(settings: Item) {
+    const on = !!settings.restock_enabled, manage = this.can("manage_settings"), never: Item[] = this.restock.never || [], known = this.restock.known || 0;
+    const set = (value: boolean) => void this.action(() => this._hass!.callWS({ type: "family_organizer/settings", settings: { restock_enabled: value } }), this.s("Saved", "Opgeslagen"));
+    return html`<article class="surface"><span class="eyebrow">${this.s("SHOPPING", "BOODSCHAPPEN")}</span><h3>${this.titleIcon("mdi:basket-clock-outline", "var(--amber)")}${this.s("Running out", "Raakt bijna op")}</h3><p class="muted">${this.s("Remembers when you check off groceries, and asks about a week ahead whether something is running out. Things you buy every week are left out.", "Onthoudt wanneer jullie boodschappen afvinken, en vraagt ongeveer een week van tevoren of iets bijna op is. Wat jullie elke week kopen blijft weg.")}</p>
+      <div class="theme-options layout-options" role="group" aria-label=${this.s("Running out", "Raakt bijna op")}>${[false, true].map(value => html`<button class=${on === value ? "active" : ""} aria-pressed=${on === value} ?disabled=${!manage || this.saving} @click=${() => set(value)}>${value ? this.s("On", "Aan") : this.s("Off", "Uit")}</button>`)}</div>
+      ${on ? html`<p class="muted">${known ? this.s(`Knows the rhythm of ${known} ${known === 1 ? "product" : "products"}.`, `Kent het ritme van ${known} ${known === 1 ? "product" : "producten"}.`) : this.s("It is still learning: something has to be bought two or three times first.", "Het leert nog: iets moet eerst twee of drie keer gekocht zijn.")}</p>` : nothing}
+      ${on && never.length ? html`<h4 class="layout-title">${this.s("Never ask about", "Niet meer vragen over")}</h4><ul class="restock-never">${never.map(item => html`<li><span>${item.name}</span><button ?disabled=${!this.can("manage_groceries") || this.saving} @click=${this.restockChoice(item, "again", this.s("I will ask about it again", "Ik vraag er weer naar"))}>${this.s("Ask again", "Weer vragen")}</button></li>`)}</ul>` : nothing}</article>`;
   }
   /** Offers are an extra: the lists work without them. */
   private async loadOffers(sequence: number) {
@@ -1279,6 +1308,7 @@ export class FamilyOrganizerPanel extends LitElement {
     const typeLabel = (t: string) => t === "todo" ? this.s("To-Do", "Taken") : t === "shopping" ? this.s("Shopping", "Winkelen") : this.s("Groceries", "Boodschappen");
     const itemsFor = (listId: string) => (grocery.items || []).filter((x: Item) => x.list_id === listId && (!this.groceryAssignee || x.assignee_id === this.groceryAssignee));
     return html`<section><div class="section-toolbar lists-toolbar"><div><span class="eyebrow">${this.x("LISTS")}</span><h2>${this.s("Lists", "Lijstjes")}</h2></div><div class="toolbar-actions"><label>${this.x("Assigned to")}<select .value=${this.groceryAssignee} @change=${(e: Event) => this.groceryAssignee = (e.target as HTMLSelectElement).value}><option value="">${this.x("Everyone")}</option>${this.peopleOptions()}</select></label><label class="check"><input type="checkbox" .checked=${this.groupAisles} @change=${(e: Event) => { this.groupAisles = (e.target as HTMLInputElement).checked; localStorage.setItem("family-organizer-group-aisles", String(this.groupAisles)); }}>${this.s("Sort by aisle", "Sorteer op schap")}</label></div></div>
+      ${this.restockCard(can)}
       <div class="list-type-chips" role="group" aria-label=${this.s("Create a list", "Maak een lijst")}>${["groceries", "shopping", "todo"].map(t => html`<button class="chip" style=${`--list-color:${listLooks[t][1]}`} ?disabled=${!can} @click=${() => this.openEditor("list", { list_type: t })}>+ ${typeLabel(t)}</button>`)}</div>
       <div class="lists-overview">${allLists.map((list: Item) => {
         const listType = list.list_type || "groceries", hasQuantity = listType !== "todo";
@@ -1918,6 +1948,7 @@ export class FamilyOrganizerPanel extends LitElement {
       <div class="settings-grid"><article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "WEERGAVE & STANDAARDEN" : "DISPLAY & DEFAULTS"}</span><h3>${this.titleIcon("mdi:tune", "var(--blue)")}${this.languageCode === "nl" ? "Stel jullie dagritme in" : "Set your everyday rhythm"}</h3><dl><div><dt>${this.languageCode === "nl" ? "Agenda" : "Calendar"}</dt><dd>${settings.default_calendar_view || "list"} ${this.languageCode === "nl" ? "weergave" : "view"} · ${this.languageCode === "nl" ? "week start" : "week starts"} ${settings.week_start || (this.languageCode === "nl" ? "volgens taal" : "by locale")}</dd></div><div><dt>${this.languageCode === "nl" ? "Dagoverzicht" : "Day overview"}</dt><dd>${settings.overview_position || "right"} · ${settings.overview_collapsed ? (this.languageCode === "nl" ? "ingeklapt" : "collapsed") : (this.languageCode === "nl" ? "uitgeklapt" : "expanded")}</dd></div><div><dt>${this.languageCode === "nl" ? "Tijd & taal" : "Time & language"}</dt><dd>${settings.time_format || "24"} ${this.languageCode === "nl" ? "uur" : "hour"} · ${settings.language || this.locale}</dd></div><div><dt>${this.languageCode === "nl" ? "Maaltijdvakken" : "Meal slots"}</dt><dd>${(settings.meal_slots || []).join(", ")}</dd></div><div><dt>${this.languageCode === "nl" ? "Winkels" : "Stores"}</dt><dd>${(settings.stores || []).join(", ") || (this.languageCode === "nl" ? "Nog geen winkels" : "No stores yet")}</dd></div><div><dt>${this.languageCode === "nl" ? "Boodschappen standaard" : "Grocery default"}</dt><dd>${this.groceryDefaultLabel(settings.default_grocery_list_id)}</dd></div><div><dt>${this.languageCode === "nl" ? "Competitie" : "Competition"}</dt><dd>${settings.competition_default || "week"}</dd></div><div><dt>${this.languageCode === "nl" ? "Sync-interval" : "Sync interval"}</dt><dd>${settings.sync_interval || 30} ${this.languageCode === "nl" ? "minuten" : "minutes"}</dd></div></dl>${this.addButton(this.languageCode === "nl" ? "Voorkeuren bewerken" : "Edit preferences", "preferences", this.can("manage_settings"), { ...settings, theme: this.look.theme, palette: this.look.palette, layout: this.look.menu })}</article>
       <article class="surface"><span class="eyebrow">${this.s("ON TIME", "OP TIJD")}</span><h3>${this.titleIcon("mdi:bell-outline", "var(--amber)")}${this.s("Notifications", "Meldingen")}</h3><dl>${this.people.map((person: Item) => html`<div><dt>${person.name}</dt><dd>${person.notify_service ? this.deviceName(person.notify_service) : this.s("No device", "Geen apparaat")}</dd></div>`)}<div><dt>${this.s("Family", "Gezin")}</dt><dd>${(settings.family_notify_services || []).map((service: string) => this.deviceName(service)).join(", ") || this.s("No device", "Geen apparaat")}</dd></div></dl>${this.addButton(this.s("Choose devices", "Apparaten kiezen"), "notifications", this.can("manage_settings"), { ...settings })}</article>
       <article class="surface"><span class="eyebrow">${this.s("SHOPPING", "BOODSCHAPPEN")}</span><h3>${this.titleIcon("mdi:tag-outline", "var(--green)")}${this.s("Offers", "Aanbiedingen")}</h3><p class="muted">${this.s("See what is on offer at Dutch supermarkets below the items on your lists.", "Zie onder de items op je lijstjes wat er in de aanbieding is.")}</p><dl><div><dt>${this.s("Shops", "Winkels")}</dt><dd>${(settings.offer_stores || []).join(", ") || this.s("All shops", "Alle winkels")}</dd></div><div><dt>${this.s("Lists", "Lijstjes")}</dt><dd>${this.offerLists().filter(list => list.offers).map(list => list.name).join(", ") || this.s("Off", "Uit")}</dd></div></dl>${this.addButton(this.s("Choose shops and lists", "Winkels en lijstjes kiezen"), "offers", this.can("manage_settings"))}</article>
+      ${this.restockSetting(settings)}
       <article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "MAAK HET EIGEN" : "MAKE YOURSELF AT HOME"}</span><h3>${this.titleIcon("mdi:palette-outline", "var(--pink)")}${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}</h3><p class="muted">${this.s("Choose a look for this device.", "Kies een uiterlijk voor dit apparaat.")}${this.homePanel ? ` ${this.s("Family Home follows it.", "Family Home volgt dit.")}` : ""}</p>
         ${this.look.palette === "homeassistant" ? html`<p class="muted">${this.s("Light or dark follows your theme in Home Assistant.", "Licht of donker volgt je thema in Home Assistant.")}</p>` : this.lookChoice(this.s("Light or dark", "Licht of donker"), "theme", themeModes)}
         <h4 class="layout-title">${this.s("Color theme", "Kleurthema")}</h4><div class="theme-options layout-options palette-options" role="group" aria-label=${this.s("Color theme", "Kleurthema")}>${palettes.map(item => html`<button class=${this.look.palette === item.id ? "active" : ""} aria-pressed=${this.look.palette === item.id} @click=${() => saveLook({ palette: item.id })}><span class="palette-colors" aria-hidden="true">${item.colors.map(color => html`<i style=${`background:${color}`}></i>`)}</span>${this.s(item.en, item.nl)}</button>`)}</div>

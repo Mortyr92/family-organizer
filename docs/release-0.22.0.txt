@@ -1,0 +1,9 @@
+New option: Running out.
+
+- Switch it on in Settings, below Groceries. It then remembers when you check off groceries.
+- After two or three times it knows how often you buy something, and asks about a week ahead on the page Lists whether it is running out, such as dishwasher salt or detergent.
+- Put it on the list, say that there is still enough, or never ask about it again. In Settings you can take that back.
+- What you buy every week is left out, and so are private lists and to-do lists.
+- It starts with what you check off from now on, so the first questions come after some weeks or months.
+
+Family Home 0.0.18 now shows the photo frame too, with the settings you choose here. Restart Home Assistant after the update.

@@ -20,6 +20,7 @@ from .notification_actions import NotificationActions
 from .permissions import capabilities_for, check_capability, person_for
 from .logic import merge_grocery_item
 from .offers import Offers
+from .restock import Restock
 from .storage import StoreManager
 from .caldav_sync import CalendarSyncCoordinator
 from .ha_calendars import HaCalendars
@@ -62,7 +63,8 @@ async def async_setup_entry(hass, entry):
         travel.actions = actions
         await travel.async_load()
         offers = domain_data["offers"] = Offers(hass, stores)
-        domain_data["listeners"] = [actions, TagListener(hass, stores), offers]
+        restock = domain_data["restock"] = Restock(hass, stores)
+        domain_data["listeners"] = [actions, TagListener(hass, stores), offers, restock]
         hass.async_create_background_task(
             _async_localize_recipe_images(hass, stores), f"{DOMAIN}_recipe_images"
         )

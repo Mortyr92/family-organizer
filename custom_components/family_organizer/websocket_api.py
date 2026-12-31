@@ -233,6 +233,8 @@ def _validate_settings(values: dict) -> dict:
         )
     if "reminders_enabled" in result:
         result["reminders_enabled"] = bool(result["reminders_enabled"])
+    if "restock_enabled" in result:
+        result["restock_enabled"] = bool(result["restock_enabled"])
     if "offer_ai" in result:
         result["offer_ai"] = bool(result["offer_ai"])
     if "offer_stores" in result:
@@ -1199,6 +1201,31 @@ async def ws_offer_choice(hass, connection, msg):
     connection.send_result(msg["id"], _sanitize_item("groceries", item))
 
 
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/restock"})
+@callback
+def ws_restock(hass, connection, msg):
+    """What is probably running out. Only things from lists that everyone may see are in it."""
+    _manager(hass)
+    connection.send_result(msg["id"], hass.data[DOMAIN]["restock"].state())
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/restock_choice",
+    vol.Required("key"): vol.All(str, vol.Length(min=1, max=200)),
+    vol.Required("action"): vol.In(("add", "enough", "never", "again")),
+})
+@websocket_api.async_response
+async def ws_restock_choice(hass, connection, msg):
+    """Put it on the list, ask again later, or never."""
+    manager = _manager(hass)
+    user, people = _user(connection), _people(manager)
+    check_capability(user, "groceries", "manage_groceries", _settings(manager), people=people)
+    if not await hass.data[DOMAIN]["restock"].async_choose(msg["key"], msg["action"], (_person(manager, user) or {}).get("id") or user.id):
+        connection.send_error(msg["id"], "not_found", "Item not found")
+        return
+    connection.send_result(msg["id"], hass.data[DOMAIN]["restock"].state())
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tags"})
 @callback
 def ws_tags(hass, connection, msg):
@@ -1320,6 +1347,6 @@ def async_register(hass):
         ws_complete_chore, ws_uncomplete_chore, ws_adjust_points, ws_buy_reward, ws_subscribe, ws_settings,
         ws_verify_pin, ws_lock_pin, ws_import_recipe, ws_ha_users,
         ws_notify_devices, ws_test_notification, ws_change_occurrence, ws_ha_calendars, ws_ha_event, ws_tags, ws_travel_time, ws_ai_entities, ws_scan_photo,
-        ws_meals_to_groceries, ws_staples_to_groceries, ws_offers, ws_offer_stores, ws_offer_choice,
+        ws_meals_to_groceries, ws_staples_to_groceries, ws_offers, ws_offer_stores, ws_offer_choice, ws_restock, ws_restock_choice,
     ):
         websocket_api.async_register_command(hass, command)
