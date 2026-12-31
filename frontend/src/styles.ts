@@ -300,6 +300,22 @@ export const panelStyles = css`
   .list-item-row label.check { flex:1 1 140px; min-width:140px; font-weight:500; }
   .list-item-row label.check span { display:inline-block; white-space:normal; word-break:normal; overflow-wrap:break-word; }
   .list-item-row.checked label.check span { text-decoration:line-through; color:var(--muted); }
+  .list-item-row.with-offers { flex-wrap:wrap; }
+  .item-offers { flex:1 0 100%; min-width:0; font-size:12px; }
+  .item-offers summary { display:flex; align-items:center; gap:8px; min-height:32px; padding:5px 10px; border-radius:10px; cursor:pointer; list-style:none; color:var(--text); background:color-mix(in srgb,var(--green) 13%,transparent); }
+  .item-offers summary::-webkit-details-marker { display:none; }
+  .item-offers summary ha-icon { flex:none; color:var(--green); --mdc-icon-size:18px; }
+  .offer-best { flex:1; min-width:0; overflow-wrap:anywhere; line-height:1.35; }
+  .offer-best small { display:block; font-size:inherit; color:var(--muted); }
+  .offer-more { flex:none; font-weight:650; }
+  .item-offers ul { list-style:none; margin:4px 0 0; padding:0 10px; }
+  .item-offers li { padding:8px 0; border-bottom:1px solid var(--line); line-height:1.4; overflow-wrap:anywhere; }
+  .item-offers li:last-child { border-bottom:0; }
+  .item-offers li>span:not(.muted),.item-offers li>span.muted:not(strong+.muted) { display:block; }
+  .item-offers li a { color:inherit; }
+  .offer-suggestion { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:0 0 4px; padding:0 10px; }
+  .offer-suggestion button { min-height:32px; padding:2px 14px; font-size:12px; }
+  .offer-status { margin:0 0 4px; font-size:12px; }
   .list-item-row>.icon-button { flex:0 0 auto; min-width:30px; min-height:30px; padding:2px; font-size:15px; border:0; background:transparent; }
   .qty-stepper { flex:0 0 auto; display:flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:999px; padding:2px; background:var(--surface); }
   .qty-stepper span { min-width:22px; text-align:center; font-size:12px; font-weight:650; }

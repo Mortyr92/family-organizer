@@ -2560,6 +2560,10 @@ var An = o`
   .app[data-layout=sweethome] .list-card-items { gap:6px; }
   .app[data-layout=sweethome] .list-item-row { flex-wrap:nowrap; gap:6px; min-height:48px; padding:2px 6px 2px 12px; border:1px solid var(--line); border-radius:12px; background:var(--row,var(--soft)); }
   .app[data-layout=sweethome] .list-item-row label.check { flex:1 1 auto; min-width:0; min-height:44px; gap:12px; font-size:15px; }
+  .app[data-layout=sweethome] .list-item-row.with-offers { flex-wrap:wrap; padding-bottom:8px; }
+  .app[data-layout=sweethome] .list-item-row.with-offers label.check { flex:1 1 0; }
+  .app[data-layout=sweethome] .item-offers { font-size:13px; padding-right:6px; }
+  .app[data-layout=sweethome] .item-offers summary,.app[data-layout=sweethome] .offer-suggestion button { min-height:44px; font-size:13px; }
   .app[data-layout=sweethome] .list-item-row label.check span { min-width:0; overflow-wrap:anywhere; line-height:1.25; }
   .app[data-layout=sweethome] .list-item-row input[type=checkbox] { appearance:none; width:22px; height:22px; min-height:22px; margin:0; border:2px solid var(--list-color); border-radius:50%; background:none; box-shadow:none; cursor:pointer; }
   .app[data-layout=sweethome] .list-item-row input[type=checkbox]:checked { border-color:var(--green); background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/16px no-repeat; }
@@ -3125,6 +3129,22 @@ var Bn = o`
   .list-item-row label.check { flex:1 1 140px; min-width:140px; font-weight:500; }
   .list-item-row label.check span { display:inline-block; white-space:normal; word-break:normal; overflow-wrap:break-word; }
   .list-item-row.checked label.check span { text-decoration:line-through; color:var(--muted); }
+  .list-item-row.with-offers { flex-wrap:wrap; }
+  .item-offers { flex:1 0 100%; min-width:0; font-size:12px; }
+  .item-offers summary { display:flex; align-items:center; gap:8px; min-height:32px; padding:5px 10px; border-radius:10px; cursor:pointer; list-style:none; color:var(--text); background:color-mix(in srgb,var(--green) 13%,transparent); }
+  .item-offers summary::-webkit-details-marker { display:none; }
+  .item-offers summary ha-icon { flex:none; color:var(--green); --mdc-icon-size:18px; }
+  .offer-best { flex:1; min-width:0; overflow-wrap:anywhere; line-height:1.35; }
+  .offer-best small { display:block; font-size:inherit; color:var(--muted); }
+  .offer-more { flex:none; font-weight:650; }
+  .item-offers ul { list-style:none; margin:4px 0 0; padding:0 10px; }
+  .item-offers li { padding:8px 0; border-bottom:1px solid var(--line); line-height:1.4; overflow-wrap:anywhere; }
+  .item-offers li:last-child { border-bottom:0; }
+  .item-offers li>span:not(.muted),.item-offers li>span.muted:not(strong+.muted) { display:block; }
+  .item-offers li a { color:inherit; }
+  .offer-suggestion { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:0 0 4px; padding:0 10px; }
+  .offer-suggestion button { min-height:32px; padding:2px 14px; font-size:12px; }
+  .offer-status { margin:0 0 4px; font-size:12px; }
   .list-item-row>.icon-button { flex:0 0 auto; min-width:30px; min-height:30px; padding:2px; font-size:15px; border:0; background:transparent; }
   .qty-stepper { flex:0 0 auto; display:flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:999px; padding:2px; background:var(--surface); }
   .qty-stepper span { min-width:22px; text-align:center; font-size:12px; font-weight:650; }
@@ -4188,7 +4208,7 @@ var Un = [
 	}
 }, $ = class extends P {
 	constructor(...e) {
-		super(...e), this.page = "today", this.data = {}, this.selectedDay = L(/* @__PURE__ */ new Date()), this.calendarView = "list", this.personFilter = /* @__PURE__ */ new Set(), this.listId = "default", this.groceryAssignee = "", this.groupAisles = localStorage.getItem("family-organizer-group-aisles") !== "false", this.idleMinutes = Number(localStorage.getItem("family-organizer-idle-minutes")) || 0, this.contactQuery = "", this.travelResult = "", this.scanning = !1, this.idlePhotos = localStorage.getItem("family-organizer-idle-photos") === "true", this.folderPath = [], this.lastActivity = Date.now(), this.noteActivity = () => {
+		super(...e), this.page = "today", this.data = {}, this.selectedDay = L(/* @__PURE__ */ new Date()), this.calendarView = "list", this.personFilter = /* @__PURE__ */ new Set(), this.listId = "default", this.groceryAssignee = "", this.groupAisles = localStorage.getItem("family-organizer-group-aisles") !== "false", this.idleMinutes = Number(localStorage.getItem("family-organizer-idle-minutes")) || 0, this.contactQuery = "", this.travelResult = "", this.scanning = !1, this.offers = {}, this.idlePhotos = localStorage.getItem("family-organizer-idle-photos") === "true", this.folderPath = [], this.lastActivity = Date.now(), this.noteActivity = () => {
 			this.lastActivity = Date.now();
 		}, this.mealWeek = 0, this.scorePeriod = "week", this.recipeSearch = "", this.recipeCategory = "", this.recipeId = "", this.recipeBook = !1, this.recipeFromBook = !1, this.bookPage = 0, this.bookSingle = !1, this.servings = {}, this.selectedIngredients = {}, this.routes = {}, this.look = Dn(), this.sweetHome = un(), this.error = "", this.calendarOverlay = null, this.hiddenCalendarSources = Vn("family-organizer-hidden-calendar-sources"), this.hiddenCalendarCategories = Vn("family-organizer-hidden-calendar-categories"), this.notice = "", this.pinPersonId = localStorage.getItem("family-organizer-person-id") || "", this.todayPersonId = localStorage.getItem("family-organizer-today-person-id") || "", this.settingsPinPersonId = localStorage.getItem("family-organizer-settings-person-id") || "", this.settingsUnlocked = !1, this.loading = !0, this.saving = !1, this.ingredientDraft = [], this.mealTitleQuery = "", this.haUsers = [], this.calendarSearch = "", this.celebrate = !1, this.coinCelebration = !1, this.choresManageOpen = !1, this.choresManageUnlocked = !1, this.choresPinPersonId = localStorage.getItem("family-organizer-chores-person-id") || "", this.treasuryManageOpen = !1, this.treasuryManageUnlocked = !1, this.treasuryPersonId = "", this.subscribing = !1, this.initialized = !1, this.loadSequence = 0, this.bookTurn = "", this.bookPageCount = 0, this.bookMedia = window.matchMedia("(max-width:900px)"), this.syncBookLayout = () => {
 			this.bookTurn = "", this.bookSingle = this.bookMedia.matches;
@@ -4557,7 +4577,7 @@ var Un = [
 			if (e !== this.loadSequence) return;
 			this.data = Object.fromEntries(Un.map((e, n) => [e, t[n]]));
 			let n = this.settingsData;
-			this.listId = Ze(this.data.groceries.lists || [], this.listId, n.default_grocery_list_id, !this.initialized), this.initialized ||= (this.calendarView = this.normalizedCalendarView(n.default_calendar_view || "list", n), this.scorePeriod = n.competition_default || "week", this.syncLook(), !0), this.error = "", !this.pinPersonId && !this.pinUnlocked && (this.pinPersonId = this.settingsData.current_user?.person_id || "");
+			this.listId = Ze(this.data.groceries.lists || [], this.listId, n.default_grocery_list_id, !this.initialized), this.initialized ||= (this.calendarView = this.normalizedCalendarView(n.default_calendar_view || "list", n), this.scorePeriod = n.competition_default || "week", this.syncLook(), !0), this.error = "", this.loadOffers(e), !this.pinPersonId && !this.pinUnlocked && (this.pinPersonId = this.settingsData.current_user?.person_id || "");
 			let r = this.pinPersonId || this.me?.id || this.people[0]?.id || "";
 			this.people.some((e) => e.id === this.todayPersonId) || (this.todayPersonId = r);
 			let i = this.people.filter((e) => ["parent", "parent_admin"].includes(e.role));
@@ -4574,6 +4594,18 @@ var Un = [
 			e === this.loadSequence && (this.error = this.message(t));
 		} finally {
 			e === this.loadSequence && (this.loading = !1);
+		}
+	}
+	async loadOffers(e) {
+		if (!(this.data.groceries.lists || []).some((e) => e.offers)) {
+			this.offers = {};
+			return;
+		}
+		try {
+			let t = await this._hass.callWS({ type: "family_organizer/offers" });
+			e === this.loadSequence && (this.offers = t);
+		} catch {
+			e === this.loadSequence && (this.offers = { failed: !0 });
 		}
 	}
 	message(e) {
@@ -4661,7 +4693,12 @@ var Un = [
 		}, e === "recipe" && (this.ingredientDraft = (t.ingredients || []).map((e) => ({
 			...Vt(e, this.settingsData.recipe_unit_system || "metric"),
 			_originalIngredient: e
-		}))), this.mealTitleQuery = "", this.travelResult = "", this.scanned = void 0, e === "photo-frame" && this.browse(), e === "ai" && this.loadList("ai_entities").then((e) => this.aiEntities = e), e === "person" && this.loadHaUsers(), e === "ha-calendars" && this.loadList("ha_calendars").then((e) => this.haCalendars = e), e === "chore" && this.loadList("tags").then((e) => this.tags = e), e === "notifications" && (this.notice = "", this.loadNotifyDevices()), this.updateComplete.then(() => {
+		}))), this.mealTitleQuery = "", this.travelResult = "", this.scanned = void 0, e === "photo-frame" && this.browse(), e === "ai" && this.loadList("ai_entities").then((e) => this.aiEntities = e), e === "offers" && (this.offerStores = void 0, this._hass.callWS({ type: "family_organizer/offer_stores" }).then((e) => this.offerStores = e, (e) => {
+			this.offerStores = {
+				stores: [],
+				failed: !0
+			}, this.error = this.message(e);
+		})), e === "person" && this.loadHaUsers(), e === "ha-calendars" && this.loadList("ha_calendars").then((e) => this.haCalendars = e), e === "chore" && this.loadList("tags").then((e) => this.tags = e), e === "notifications" && (this.notice = "", this.loadNotifyDevices()), this.updateComplete.then(() => {
 			let e = this.renderRoot.querySelector("dialog");
 			e.open || e.showModal(), (e.querySelector("[autofocus]") || e.querySelector("input,select,button"))?.focus();
 		}));
@@ -4975,7 +5012,8 @@ var Un = [
 			list_type: u("list_type") || a.list_type || "groceries",
 			store: u("store"),
 			deadline: u("deadline") || null,
-			shared: d("shared")
+			shared: d("shared"),
+			offers: d("offers")
 		};
 		else if (i === "meal") {
 			o = "groceries", s = "meal_slots";
@@ -5167,6 +5205,22 @@ var Un = [
 				type: "family_organizer/settings",
 				settings: { ai_task_entity: u("ai_task_entity") }
 			}), this.s("Saved", "Opgeslagen"), !0);
+			return;
+		} else if (i === "offers") {
+			let e = n.getAll("offer_stores").map(String), t = n.getAll("offer_lists").map(String), r = this.offerLists().filter((e) => t.includes(e.id) !== !!e.offers);
+			await this.action(async () => {
+				await this._hass.callWS({
+					type: "family_organizer/settings",
+					settings: {
+						...this.offerStores?.stores?.length ? { offer_stores: e } : {},
+						offer_ai: d("offer_ai")
+					}
+				});
+				for (let e of r) await this.mutate("groceries", {
+					id: e.id,
+					offers: t.includes(e.id)
+				}, "lists");
+			}, this.s("Offers saved", "Aanbiedingen opgeslagen"), !0);
 			return;
 		} else if (i === "photo-frame") {
 			let e = this.folderPath.at(-1);
@@ -5662,14 +5716,18 @@ var Un = [
 			"todo"
 		].map((e) => O`<button class="chip" style=${`--list-color:${Q[e][1]}`} ?disabled=${!n} @click=${() => this.openEditor("list", { list_type: e })}>+ ${i(e)}</button>`)}</div>
       <div class="lists-overview">${t.map((t) => {
-			let i = t.list_type || "groceries", o = i !== "todo", s = a(t.id), c = e.aisle_memory || {}, l = s.filter((e) => !e.checked), u = s.filter((e) => e.checked), d = (e.items || []).some((e) => e.list_id === t.id && e.checked), f = (e) => O`<div class=${`list-item-row ${e.checked ? "checked" : ""}`}><label class="check"><input type="checkbox" aria-label=${`${this.x("Mark")} ${e.name} ${this.x(e.checked ? "to buy" : "bought")}`} .checked=${He(!!e.checked)} ?disabled=${!n || this.saving} @change=${() => void this.action(() => this.mutate("groceries", {
-				id: e.id,
-				checked: !e.checked
-			}), e.checked ? "Moved back to your list" : "Added to the basket")}><span>${e.name}${r && e.assignee_id ? O`<small class="list-item-person">${String(this.person(e.assignee_id)?.name || "").split(/\s+/)[0]}</small>` : A}</span></label>${o ? O`<div class="qty-stepper"><button class="icon-button" ?disabled=${!n || this.saving} aria-label=${`${this.x("Decrease")} ${e.name}`} @click=${() => this.step(e, -1)}>−</button><span>${B(Number(e.quantity))}</span><button class="icon-button" ?disabled=${!n || this.saving} aria-label=${`${this.x("Increase")} ${e.name}`} @click=${() => this.step(e, 1)}>+</button></div>` : A}${n ? O`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor("grocery", e)}>⋮</button>` : A}</div>`, p = o ? s : l, m = this.s("Remove checked items", "Afgevinkte boodschappen weghalen");
+			let i = t.list_type || "groceries", o = i !== "todo", s = a(t.id), c = e.aisle_memory || {}, l = s.filter((e) => !e.checked), u = s.filter((e) => e.checked), d = (e.items || []).some((e) => e.list_id === t.id && e.checked), f = (e) => {
+				let i = o && t.offers && !e.checked ? this.itemOffers(e, n) : A;
+				return O`<div class=${`list-item-row ${e.checked ? "checked" : ""} ${i === A ? "" : "with-offers"}`}><label class="check"><input type="checkbox" aria-label=${`${this.x("Mark")} ${e.name} ${this.x(e.checked ? "to buy" : "bought")}`} .checked=${He(!!e.checked)} ?disabled=${!n || this.saving} @change=${() => void this.action(() => this.mutate("groceries", {
+					id: e.id,
+					checked: !e.checked
+				}), e.checked ? "Moved back to your list" : "Added to the basket")}><span>${e.name}${r && e.assignee_id ? O`<small class="list-item-person">${String(this.person(e.assignee_id)?.name || "").split(/\s+/)[0]}</small>` : A}</span></label>${o ? O`<div class="qty-stepper"><button class="icon-button" ?disabled=${!n || this.saving} aria-label=${`${this.x("Decrease")} ${e.name}`} @click=${() => this.step(e, -1)}>−</button><span>${B(Number(e.quantity))}</span><button class="icon-button" ?disabled=${!n || this.saving} aria-label=${`${this.x("Increase")} ${e.name}`} @click=${() => this.step(e, 1)}>+</button></div>` : A}${n ? O`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor("grocery", e)}>⋮</button>` : A}${i}</div>`;
+			}, p = o ? s : l, m = this.s("Remove checked items", "Afgevinkte boodschappen weghalen");
 			return O`<article class="surface list-card" style=${`--list-color:${(Q[i] || Q.groceries)[1]}`}><div class="list-card-heading">${r ? O`<span class="list-card-icon"><ha-icon icon=${(Q[i] || Q.groceries)[0]} aria-hidden="true"></ha-icon></span>` : A}<h3>${t.name}</h3>${r ? O`<span class="list-card-count">${l.length}<span> ${this.x("open")}</span></span>` : A}${n ? O`<div class="list-card-menu">${o ? O`<button class="icon-button" ?disabled=${!d || this.saving} aria-label=${`${m}: ${t.name}`} title=${m} @click=${() => void this.action(() => this._hass.callWS({
 				type: "family_organizer/clear_checked_groceries",
 				list_id: t.id
 			}), this.s("Checked items removed", "Afgevinkte boodschappen verwijderd"))}><ha-icon icon="mdi:delete-sweep-outline" aria-hidden="true"></ha-icon></button>` : A}<button class="icon-button" aria-label=${`${this.x("Edit list")} ${t.name}`} @click=${() => this.openEditor("list", t)}>✎</button><button class="icon-button" ?disabled=${t.id === "default"} aria-label=${`${this.x("Delete list")} ${t.name}`} @click=${() => this.confirmDelete("groceries", t, "lists")}>×</button></div>` : A}</div>
+          ${o && t.offers && (this.offers.loading || this.offers.failed) ? O`<p class="muted offer-status" role="status">${this.offers.loading ? this.s("Looking for offers…", "Aanbiedingen zoeken…") : this.offers.generated ? this.s("The offers could not be renewed, so some may be out of date.", "De aanbiedingen konden niet worden ververst en zijn misschien verouderd.") : this.s("The offers cannot be loaded right now.", "De aanbiedingen zijn nu niet op te halen.")}</p>` : A}
           <div class="list-card-items">${p.length ? o && this.groupAisles ? O`${zn(l, c).map((e) => O`<h4 class="aisle">${Ln(e.id, this.languageCode === "nl")}</h4>${e.items.map(f)}`)}${u.length ? O`<h4 class="aisle">${this.s("In the basket", "In de mand")}</h4>${u.map(f)}` : A}` : p.map(f) : O`<p class="muted list-card-empty">${this.x("Nothing here yet.")}</p>`}</div>
           ${n ? O`<button class="text-button" @click=${() => this.openEditor("grocery", {
 				list_id: t.id,
@@ -5679,6 +5737,55 @@ var Un = [
         </article>`;
 		})}</div>
       <div class="lists-footer"><button @click=${() => this.navigate("recipes")}>${this.x("Meal planner & recipes →")}</button></div></section>`;
+	}
+	offerLists() {
+		return (this.data.groceries.lists || []).filter((e) => e.list_type !== "todo");
+	}
+	money(e) {
+		return new Intl.NumberFormat(this.locale, {
+			style: "currency",
+			currency: "EUR"
+		}).format(e);
+	}
+	offerDate(e) {
+		let t = (e) => this.date(e, {
+			weekday: "short",
+			day: "numeric",
+			month: "short"
+		});
+		return e.upcoming ? e.valid_from ? `${this.s("from", "vanaf")} ${t(e.valid_from)}` : this.s("next week", "volgende week") : e.valid_until ? e.valid_until === L(/* @__PURE__ */ new Date()) ? this.s("last day", "laatste dag") : `${this.s("until", "t/m")} ${t(e.valid_until)}` : "";
+	}
+	offerDeal(e) {
+		return e.deal_text || (e.discount ? `${e.discount}% ${this.s("off", "korting")}` : this.s("On offer", "Aanbieding"));
+	}
+	itemOffers(e, t) {
+		let n = this.offers.items?.[e.id], r = this.offers.suggestions?.[e.id];
+		if (!n && !r) return A;
+		let i = n?.offers[0], a = (t) => void this.action(() => this._hass.callWS({
+			type: "family_organizer/offer_choice",
+			item_id: e.id,
+			suggestion: r,
+			accept: t
+		}), t ? this.s("Changed", "Aangepast") : this.s("Kept as it is", "Zo gelaten"));
+		return O`<div class="item-offers">
+      ${r ? O`<p class="offer-suggestion"><span>${this.s("Did you mean", "Bedoel je")} <strong>${r}</strong>?</span>${t ? O`<button ?disabled=${this.saving} aria-label=${`${this.s("Yes, change", "Ja, wijzig")} ${e.name} ${this.s("to", "in")} ${r}`} @click=${() => a(!0)}>${this.s("Yes", "Ja")}</button><button ?disabled=${this.saving} aria-label=${`${this.s("No, keep", "Nee, laat staan:")} ${e.name}`} @click=${() => a(!1)}>${this.s("No", "Nee")}</button>` : A}</p>` : A}
+      ${i ? O`<details><summary><ha-icon icon="mdi:tag-outline" aria-hidden="true"></ha-icon><span class="offer-best"><strong>${i.store}</strong> · ${this.offerDeal(i)}${this.offerDate(i) ? ` · ${this.offerDate(i)}` : ""}<small>${i.title}</small></span>${n.count > 1 ? O`<span class="offer-more" aria-label=${`${n.count - 1} ${this.s("more offers", "andere aanbiedingen")}`}>+${n.count - 1}</span>` : A}</summary>
+        <ul>${n.offers.map((e) => O`<li><strong>${e.url ? O`<a href=${e.url} target="_blank" rel="noopener noreferrer">${e.title}</a>` : e.title}</strong>${e.size ? O` <span class="muted">${e.size}</span>` : A}<span>${e.store} · ${this.offerDeal(e)}${e.price_now ? O` · ${this.money(e.price_now)}` : A}${e.price_was && e.price_was > (e.price_now || 0) ? O` <s>${this.money(e.price_was)}</s>` : A}</span>${this.offerDate(e) ? O`<span class="muted">${this.offerDate(e)}</span>` : A}${e.general ? O`<span class="muted">${this.s("Offer for a whole brand: check that your product is included.", "Actie voor een heel merk: controleer of jouw product meedoet.")}</span>` : A}</li>`)}</ul>
+        ${n.count > n.offers.length ? O`<p class="muted">${this.s(`And ${n.count - n.offers.length} more.`, `En nog ${n.count - n.offers.length} andere.`)}</p>` : A}</details>` : A}
+    </div>`;
+	}
+	offerFields() {
+		let e = this.settingsData, t = this.offerStores;
+		if (!t) return O`<p class="muted full" role="status">${this.s("Getting the shops…", "Winkels ophalen…")}</p>`;
+		let n = e.offer_stores || [], r = [...t.stores, ...t.stores.length ? n.filter((e) => !t.stores.some((t) => t.name === e)).map((e) => ({ name: e })) : []], i = this.offerLists();
+		return O`<fieldset class="full"><legend>${this.s("Shops", "Winkels")}</legend>${r.length ? O`<div class="checkbox-group">${r.map((e) => O`<label class="check"><input type="checkbox" name="offer_stores" value=${e.name} ?checked=${n.includes(e.name)}>${e.name}${e.failed ? O`<span class="muted">(${this.s("no offers right now", "nu geen aanbiedingen")})</span>` : A}</label>`)}</div><p class="muted">${this.s("Nothing ticked: all shops.", "Niets aangevinkt: alle winkels.")}</p>` : O`<p role="status">${this.s("The shops cannot be loaded right now. Try again later.", "De winkels zijn nu niet op te halen. Probeer het later opnieuw.")}</p>`}</fieldset>
+      <fieldset class="full"><legend>${this.s("Show offers on", "Aanbiedingen tonen op")}</legend><div class="checkbox-group">${i.map((e) => O`<label class="check"><input type="checkbox" name="offer_lists" value=${e.id} ?checked=${!!e.offers}>${e.name}</label>`)}</div></fieldset>
+      <label class="check full"><input type="checkbox" name="offer_ai" ?checked=${e.offer_ai !== !1}>${this.s("Let the AI help with words that are not recognised", "Laat de AI meekijken bij woorden die niet herkend worden")}</label>
+      <p class="muted full">${t.ai ? this.s("Only the names of items that are not recognised are sent, never the whole list. With a cloud AI they go to that company.", "Alleen de namen van niet-herkende items gaan mee, nooit de hele lijst. Bij een cloud-AI gaan ze naar dat bedrijf.") : this.s("Home Assistant has no AI yet. Spelling mistakes are still recognised without one.", "Home Assistant heeft nog geen AI. Typefouten worden ook zonder AI herkend.")}</p>
+      <p class="muted full">${this.s("The offers are Dutch and come from the Bonusscanner project.", "De aanbiedingen komen van het project Bonusscanner.")}${t.generated ? ` ${this.s("Updated", "Bijgewerkt")}: ${new Date(t.generated).toLocaleString(this.locale, {
+			dateStyle: "medium",
+			timeStyle: "short"
+		})}.` : ""}</p>`;
 	}
 	weekMeals(e) {
 		let t = z(e, 6);
@@ -6269,6 +6376,7 @@ var Un = [
 			layout: this.look.menu
 		})}</article>
       <article class="surface"><span class="eyebrow">${this.s("ON TIME", "OP TIJD")}</span><h3>${this.titleIcon("mdi:bell-outline", "var(--amber)")}${this.s("Notifications", "Meldingen")}</h3><dl>${this.people.map((e) => O`<div><dt>${e.name}</dt><dd>${e.notify_service ? this.deviceName(e.notify_service) : this.s("No device", "Geen apparaat")}</dd></div>`)}<div><dt>${this.s("Family", "Gezin")}</dt><dd>${(e.family_notify_services || []).map((e) => this.deviceName(e)).join(", ") || this.s("No device", "Geen apparaat")}</dd></div></dl>${this.addButton(this.s("Choose devices", "Apparaten kiezen"), "notifications", this.can("manage_settings"), { ...e })}</article>
+      <article class="surface"><span class="eyebrow">${this.s("SHOPPING", "BOODSCHAPPEN")}</span><h3>${this.titleIcon("mdi:tag-outline", "var(--green)")}${this.s("Offers", "Aanbiedingen")}</h3><p class="muted">${this.s("See what is on offer at Dutch supermarkets below the items on your lists.", "Zie onder de items op je lijstjes wat er in de aanbieding is.")}</p><dl><div><dt>${this.s("Shops", "Winkels")}</dt><dd>${(e.offer_stores || []).join(", ") || this.s("All shops", "Alle winkels")}</dd></div><div><dt>${this.s("Lists", "Lijstjes")}</dt><dd>${this.offerLists().filter((e) => e.offers).map((e) => e.name).join(", ") || this.s("Off", "Uit")}</dd></div></dl>${this.addButton(this.s("Choose shops and lists", "Winkels en lijstjes kiezen"), "offers", this.can("manage_settings"))}</article>
       <article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "MAAK HET EIGEN" : "MAKE YOURSELF AT HOME"}</span><h3>${this.titleIcon("mdi:palette-outline", "var(--pink)")}${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}</h3><p class="muted">${this.s("Choose a look for this device.", "Kies een uiterlijk voor dit apparaat.")}${this.homePanel ? ` ${this.s("Family Home follows it.", "Family Home volgt dit.")}` : ""}</p>
         ${this.look.palette === "homeassistant" ? O`<p class="muted">${this.s("Light or dark follows your theme in Home Assistant.", "Licht of donker volgt je thema in Home Assistant.")}</p>` : this.lookChoice(this.s("Light or dark", "Licht of donker"), "theme", _n)}
         <h4 class="layout-title">${this.s("Color theme", "Kleurthema")}</h4><div class="theme-options layout-options palette-options" role="group" aria-label=${this.s("Color theme", "Kleurthema")}>${gn.map((e) => O`<button class=${this.look.palette === e.id ? "active" : ""} aria-pressed=${this.look.palette === e.id} @click=${() => On({ palette: e.id })}><span class="palette-colors" aria-hidden="true">${e.colors.map((e) => O`<i style=${`background:${e}`}></i>`)}</span>${this.s(e.en, e.nl)}</button>`)}</div>
@@ -6545,6 +6653,7 @@ var Un = [
 			contact: t.id ? "Contact bewerken" : "Contact toevoegen",
 			scan: "Foto wordt afspraak",
 			ai: "AI voor foto’s",
+			offers: "Aanbiedingen",
 			"photo-frame": "Fotolijst",
 			preferences: "Weergave & standaarden",
 			notifications: "Meldingen",
@@ -6572,6 +6681,7 @@ var Un = [
 			contact: t.id ? "Edit contact" : "Add a contact",
 			scan: "Photo to event",
 			ai: "AI for photos",
+			offers: "Offers",
 			"photo-frame": "Photo frame",
 			person: t.id ? "Edit family member" : "Add a family member",
 			preferences: "Display & defaults",
@@ -6768,7 +6878,7 @@ var Un = [
 				"todo",
 				"shopping",
 				"groceries"
-			].map((t) => [t, e(t)]))}${(t.list_type || "groceries") === "todo" ? A : this.field("Default store", "store", t.store)}${this.shared(t)}`;
+			].map((t) => [t, e(t)]))}${(t.list_type || "groceries") === "todo" ? A : O`${this.field("Default store", "store", t.store)}<label class="check full"><input name="offers" type="checkbox" ?checked=${!!t.offers}>${this.s("Show supermarket offers on this list", "Toon aanbiedingen van supermarkten op deze lijst")}</label>`}${this.shared(t)}`;
 		}
 		if (e === "recipe-import") return O`${this.field("Recipe page URL", "url", t.url, "url", !0, {
 			autofocus: !0,
@@ -6896,7 +7006,7 @@ var Un = [
 			["default", "Use role preset"],
 			["allow", "Allow"],
 			["deny", "Deny"]
-		]))}</fieldset>` : e === "notifications" ? this.notificationFields(t) : e === "ha-calendars" ? this.haCalendarFields() : e === "scan" ? this.scanFields() : e === "photo-frame" ? this.folderFields() : e === "ai" ? this.aiEntities ? this.aiEntities.length ? O`${this.select(this.s("AI that reads photos", "AI die foto’s leest"), "ai_task_entity", t.ai_task_entity || "", [["", this.s("Default of Home Assistant", "Standaard van Home Assistant")], ...this.aiEntities.map((e) => [e.id, e.name])])}<p class="muted full">${this.s("With a local Ollama model the photo stays in your house. With a cloud AI, such as Google or OpenAI, the photo is sent to that company.", "Met een lokaal Ollama-model blijft de foto in huis. Met een cloud-AI, zoals Google of OpenAI, gaat de foto naar dat bedrijf.")}</p>` : O`<p class="full">${this.s("No suitable AI found. For a local AI, install Ollama with a model that can look at images. Then add the Ollama integration in Home Assistant and create an AI task in it.", "Geen geschikte AI gevonden. Voor een lokale AI installeer je Ollama met een model dat afbeeldingen kan bekijken. Voeg daarna in Home Assistant de integratie Ollama toe en maak daarin een AI-taak aan.")}</p>` : O`<p class="muted full" role="status">…</p>` : e === "week-groceries" ? this.weekGroceryFields(t) : e === "staples" ? this.stapleFields(t) : e === "preferences" ? O`${this.select("Appearance default", "theme", xn(t.theme), [
+		]))}</fieldset>` : e === "notifications" ? this.notificationFields(t) : e === "ha-calendars" ? this.haCalendarFields() : e === "scan" ? this.scanFields() : e === "offers" ? this.offerFields() : e === "photo-frame" ? this.folderFields() : e === "ai" ? this.aiEntities ? this.aiEntities.length ? O`${this.select(this.s("AI that reads photos", "AI die foto’s leest"), "ai_task_entity", t.ai_task_entity || "", [["", this.s("Default of Home Assistant", "Standaard van Home Assistant")], ...this.aiEntities.map((e) => [e.id, e.name])])}<p class="muted full">${this.s("With a local Ollama model the photo stays in your house. With a cloud AI, such as Google or OpenAI, the photo is sent to that company.", "Met een lokaal Ollama-model blijft de foto in huis. Met een cloud-AI, zoals Google of OpenAI, gaat de foto naar dat bedrijf.")}</p>` : O`<p class="full">${this.s("No suitable AI found. For a local AI, install Ollama with a model that can look at images. Then add the Ollama integration in Home Assistant and create an AI task in it.", "Geen geschikte AI gevonden. Voor een lokale AI installeer je Ollama met een model dat afbeeldingen kan bekijken. Voeg daarna in Home Assistant de integratie Ollama toe en maak daarin een AI-taak aan.")}</p>` : O`<p class="muted full" role="status">…</p>` : e === "week-groceries" ? this.weekGroceryFields(t) : e === "staples" ? this.stapleFields(t) : e === "preferences" ? O`${this.select("Appearance default", "theme", xn(t.theme), [
 			["auto", "Follow Home Assistant"],
 			["light", "Light"],
 			["dark", "Dark"]
@@ -6964,7 +7074,7 @@ var Un = [
 		];
 	}
 };
-J([F()], $.prototype, "page", void 0), J([F()], $.prototype, "data", void 0), J([F()], $.prototype, "selectedDay", void 0), J([F()], $.prototype, "calendarView", void 0), J([F()], $.prototype, "personFilter", void 0), J([F()], $.prototype, "listId", void 0), J([F()], $.prototype, "groceryAssignee", void 0), J([F()], $.prototype, "groupAisles", void 0), J([F()], $.prototype, "idleMinutes", void 0), J([F()], $.prototype, "haCalendars", void 0), J([F()], $.prototype, "contactQuery", void 0), J([F()], $.prototype, "travelResult", void 0), J([F()], $.prototype, "scanned", void 0), J([F()], $.prototype, "scanning", void 0), J([F()], $.prototype, "aiEntities", void 0), J([F()], $.prototype, "folder", void 0), J([F()], $.prototype, "frame", void 0), J([F()], $.prototype, "idlePhotos", void 0), J([F()], $.prototype, "tags", void 0), J([F()], $.prototype, "mealWeek", void 0), J([F()], $.prototype, "scorePeriod", void 0), J([F()], $.prototype, "recipeSearch", void 0), J([F()], $.prototype, "recipeCategory", void 0), J([F()], $.prototype, "recipeId", void 0), J([F()], $.prototype, "recipeBook", void 0), J([F()], $.prototype, "recipeFromBook", void 0), J([F()], $.prototype, "bookPage", void 0), J([F()], $.prototype, "bookSingle", void 0), J([F()], $.prototype, "servings", void 0), J([F()], $.prototype, "selectedIngredients", void 0), J([F()], $.prototype, "routes", void 0), J([F()], $.prototype, "look", void 0), J([F()], $.prototype, "sweetHome", void 0), J([F()], $.prototype, "error", void 0), J([F()], $.prototype, "calendarOverlay", void 0), J([F()], $.prototype, "hiddenCalendarSources", void 0), J([F()], $.prototype, "hiddenCalendarCategories", void 0), J([F()], $.prototype, "notice", void 0), J([F()], $.prototype, "pinPersonId", void 0), J([F()], $.prototype, "todayPersonId", void 0), J([F()], $.prototype, "settingsPinPersonId", void 0), J([F()], $.prototype, "settingsUnlocked", void 0), J([F()], $.prototype, "pinCapabilites", void 0), J([F()], $.prototype, "loading", void 0), J([F()], $.prototype, "saving", void 0), J([F()], $.prototype, "editor", void 0), J([F()], $.prototype, "mealTitleQuery", void 0), J([F()], $.prototype, "haUsers", void 0), J([F()], $.prototype, "notifyDevices", void 0), J([F()], $.prototype, "calendarSearch", void 0), J([F()], $.prototype, "celebrate", void 0), J([F()], $.prototype, "coinCelebration", void 0), J([F()], $.prototype, "choresManageOpen", void 0), J([F()], $.prototype, "choresManageUnlocked", void 0), J([F()], $.prototype, "choresPinPersonId", void 0), J([F()], $.prototype, "treasuryManageOpen", void 0), J([F()], $.prototype, "treasuryManageUnlocked", void 0), J([F()], $.prototype, "treasuryPersonId", void 0), J([F()], $.prototype, "pendingFreeCompletion", void 0), J([F()], $.prototype, "pointsCelebration", void 0), J([F()], $.prototype, "homeHouse", void 0), customElements.get("family-organizer-panel") || customElements.define("family-organizer-panel", $);
+J([F()], $.prototype, "page", void 0), J([F()], $.prototype, "data", void 0), J([F()], $.prototype, "selectedDay", void 0), J([F()], $.prototype, "calendarView", void 0), J([F()], $.prototype, "personFilter", void 0), J([F()], $.prototype, "listId", void 0), J([F()], $.prototype, "groceryAssignee", void 0), J([F()], $.prototype, "groupAisles", void 0), J([F()], $.prototype, "idleMinutes", void 0), J([F()], $.prototype, "haCalendars", void 0), J([F()], $.prototype, "contactQuery", void 0), J([F()], $.prototype, "travelResult", void 0), J([F()], $.prototype, "scanned", void 0), J([F()], $.prototype, "scanning", void 0), J([F()], $.prototype, "aiEntities", void 0), J([F()], $.prototype, "offers", void 0), J([F()], $.prototype, "offerStores", void 0), J([F()], $.prototype, "folder", void 0), J([F()], $.prototype, "frame", void 0), J([F()], $.prototype, "idlePhotos", void 0), J([F()], $.prototype, "tags", void 0), J([F()], $.prototype, "mealWeek", void 0), J([F()], $.prototype, "scorePeriod", void 0), J([F()], $.prototype, "recipeSearch", void 0), J([F()], $.prototype, "recipeCategory", void 0), J([F()], $.prototype, "recipeId", void 0), J([F()], $.prototype, "recipeBook", void 0), J([F()], $.prototype, "recipeFromBook", void 0), J([F()], $.prototype, "bookPage", void 0), J([F()], $.prototype, "bookSingle", void 0), J([F()], $.prototype, "servings", void 0), J([F()], $.prototype, "selectedIngredients", void 0), J([F()], $.prototype, "routes", void 0), J([F()], $.prototype, "look", void 0), J([F()], $.prototype, "sweetHome", void 0), J([F()], $.prototype, "error", void 0), J([F()], $.prototype, "calendarOverlay", void 0), J([F()], $.prototype, "hiddenCalendarSources", void 0), J([F()], $.prototype, "hiddenCalendarCategories", void 0), J([F()], $.prototype, "notice", void 0), J([F()], $.prototype, "pinPersonId", void 0), J([F()], $.prototype, "todayPersonId", void 0), J([F()], $.prototype, "settingsPinPersonId", void 0), J([F()], $.prototype, "settingsUnlocked", void 0), J([F()], $.prototype, "pinCapabilites", void 0), J([F()], $.prototype, "loading", void 0), J([F()], $.prototype, "saving", void 0), J([F()], $.prototype, "editor", void 0), J([F()], $.prototype, "mealTitleQuery", void 0), J([F()], $.prototype, "haUsers", void 0), J([F()], $.prototype, "notifyDevices", void 0), J([F()], $.prototype, "calendarSearch", void 0), J([F()], $.prototype, "celebrate", void 0), J([F()], $.prototype, "coinCelebration", void 0), J([F()], $.prototype, "choresManageOpen", void 0), J([F()], $.prototype, "choresManageUnlocked", void 0), J([F()], $.prototype, "choresPinPersonId", void 0), J([F()], $.prototype, "treasuryManageOpen", void 0), J([F()], $.prototype, "treasuryManageUnlocked", void 0), J([F()], $.prototype, "treasuryPersonId", void 0), J([F()], $.prototype, "pendingFreeCompletion", void 0), J([F()], $.prototype, "pointsCelebration", void 0), J([F()], $.prototype, "homeHouse", void 0), customElements.get("family-organizer-panel") || customElements.define("family-organizer-panel", $);
 var Xn = class extends HTMLElement {
 	setConfig(e) {
 		this._panel || (this._panel = document.createElement("family-organizer-panel"), this._panel.style.display = "block", this._panel.style.minHeight = "100vh", this.appendChild(this._panel), this._hass && (this._panel.hass = this._hass));
