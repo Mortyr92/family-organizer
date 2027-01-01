@@ -56,6 +56,9 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
   and the menu at the left, right, top or bottom
 - Kiosk mode for each device: the menu of Home Assistant is hidden, the button Home Assistant brings it back, and after a
   minute without touching the screen it goes away again (Home Assistant 2026.1 or newer)
+- Doorbell: when somebody rings, the live picture of the doorbell fills the screen, on every page of Family Home and Family
+  Organizer and over the photo frame. Works with a Reolink doorbell and with every doorbell event of Home Assistant; the camera
+  is found by itself. Each device chooses whether it does this, which camera and how long.
 - A bar at the top of every page, wherever the menu is: the time and the date, what is going on in the house (a washing
   machine with the time to go, a room with bad air, the alarm) from Family Home, and the weather, doors and windows, the
   temperature inside and the climate

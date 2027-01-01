@@ -5,8 +5,10 @@ import { live } from "lit/directives/live.js";
 import { activeAssignee, assigneeIds, calendarDates, calendarPayload, choreCompletion, choreDue, choreForPerson, choreNotifyTime, choreStatus, DEFAULT_DAYPARTS, dayDate, duplicateEvent, eventCategories, eventLayout, eventsOnDay, fraction, iso, latestRecipes, localeName, moveDate, nextBirthday, occurrences, photoFrameOn, organizerRoute, presetCapability, recipeChapters, reminderLead, RECIPE_BOOK_ROUTE, resolveGroceryList, shift, unsupportedRecurrence, weekStart, weekStartIndex, type Item } from "./helpers";
 import { defineBar } from "./family-bar";
 import { barChips, homeNews, type HouseLike, type States } from "./family-news";
+import { bellSeconds, cameraFor, defineDoorbell, findBells, readBell, saveBell, showBell, type BellChoice, type BellHass } from "./doorbell";
 
 defineBar("family-organizer-bar");
+defineDoorbell("family-organizer-doorbell");
 import { convertIngredient, parseImportedIngredients } from "./recipe-units";
 import "./purchases-page";
 import { registerCards } from "./cards";
@@ -368,6 +370,17 @@ export class FamilyOrganizerPanel extends LitElement {
     if (value) localStorage.setItem("family-organizer-idle-photos", value); else localStorage.removeItem("family-organizer-idle-photos");
   }
   /** The photo frame: for which users, whether this device does something else, and which photos. */
+  /** The camera of the doorbell on the whole screen when somebody rings; every tablet and phone has its own choice. */
+  private bellChoice() {
+    const hass = this._hass as unknown as BellHass | undefined, states = hass?.states || {}, name = (id: string) => String(states[id]?.attributes.friendly_name || id), bells = findBells(states, hass), value = readBell(), own = cameraFor(bells[0], states, hass), title = this.s("When somebody rings", "Als er wordt aangebeld"), save = (change: Partial<BellChoice>) => { saveBell(change); this.requestUpdate(); };
+    const cameras = Object.keys(states).filter(id => id.startsWith("camera.")).sort((a, b) => name(a).localeCompare(name(b)));
+    return html`<hr><span class="eyebrow">${this.s("AT THE DOOR", "AAN DE DEUR")}</span><h3>${this.titleIcon("mdi:doorbell-video", "var(--blue)")}${title}</h3><p class="muted">${this.s("The camera of the doorbell fills the screen, on every page of Family Organizer and Family Home. Only for this device.", "De camera van de deurbel komt groot in beeld, op elke pagina van Family Organizer en Family Home. Alleen voor dit apparaat.")}</p>
+      <div class="theme-options layout-options" role="group" aria-label=${title}>${[true, false].map(on => html`<button class=${value.on === on ? "active" : ""} aria-pressed=${value.on === on} @click=${() => save({ on })}><ha-icon icon=${on ? "mdi:doorbell-video" : "mdi:bell-off-outline"} aria-hidden="true"></ha-icon>${on ? this.s("Show the camera", "Camera tonen") : this.s("Nothing", "Niets doen")}</button>`)}</div>
+      ${value.on ? html`<label class="idle-choice">${this.s("Camera", "Camera")}<select @change=${(e: Event) => save({ camera: (e.target as HTMLSelectElement).value })}><option value="" ?selected=${!value.camera}>${this.s("Automatic", "Automatisch")}${own ? ` (${name(own)})` : ""}</option>${cameras.map(id => html`<option value=${id} ?selected=${value.camera === id}>${name(id)}</option>`)}</select></label>
+        <label class="idle-choice">${this.s("Closes after", "Sluit na")}<select @change=${(e: Event) => save({ seconds: Number((e.target as HTMLSelectElement).value) })}>${bellSeconds.map(seconds => html`<option value=${seconds} ?selected=${value.seconds === seconds}>${seconds < 60 ? `${seconds} s` : `${seconds / 60} min`}</option>`)}</select></label>` : nothing}
+      ${bells.length ? nothing : html`<p class="muted">${this.s("No doorbell was found in Home Assistant.", "Er is geen deurbel gevonden in Home Assistant.")}</p>`}
+      <div class="toolbar-actions"><button @click=${showBell}>${this.s("Show now", "Nu bekijken")}</button></div>`;
+  }
   private frameChoice(settings: Item) {
     const manage = this.can("manage_settings"), users: string[] = settings.photo_frame_users || [], follows = users.includes(this.userId), title = this.s("Photo frame", "Fotolijst");
     if (manage && this.can("manage_people") && !this.askedUsers) { this.askedUsers = true; void this.loadHaUsers(); }
@@ -1083,6 +1096,7 @@ export class FamilyOrganizerPanel extends LitElement {
       ${sweet ? nothing : bottomNavigation ? this.floatingNavigationBar() : html`<nav class="mobile-nav" aria-label=${this.x("Mobile navigation")}>${pages.map(page => html`<button class=${this.page === page.id ? "active" : ""} aria-current=${this.page === page.id ? "page" : nothing} @click=${() => this.navigate(page.id)}><span aria-hidden="true">${page.icon}</span>${this.pageName(page.id, page.name)}</button>`)}${this.houseButton()}${this.haMenuButton(true)}</nav>`}
       ${this.editor ? this.dialog() : nothing}
       ${this.frame ? this.photoFrame() : nothing}
+      <family-organizer-doorbell .hass=${this._hass} .language=${this.locale} ?twelve=${this.settingsData.time_format === "12"}></family-organizer-doorbell>
     </div>`;
   }
   private async exportCalendar() {
@@ -1961,7 +1975,7 @@ export class FamilyOrganizerPanel extends LitElement {
         ${this.look.palette === "homeassistant" ? html`<p class="muted">${this.s("Light or dark follows your theme in Home Assistant.", "Licht of donker volgt je thema in Home Assistant.")}</p>` : this.lookChoice(this.s("Light or dark", "Licht of donker"), "theme", themeModes)}
         <h4 class="layout-title">${this.s("Color theme", "Kleurthema")}</h4><div class="theme-options layout-options palette-options" role="group" aria-label=${this.s("Color theme", "Kleurthema")}>${palettes.map(item => html`<button class=${this.look.palette === item.id ? "active" : ""} aria-pressed=${this.look.palette === item.id} @click=${() => saveLook({ palette: item.id })}><span class="palette-colors" aria-hidden="true">${item.colors.map(color => html`<i style=${`background:${color}`}></i>`)}</span>${this.s(item.en, item.nl)}</button>`)}</div>
         ${this.lookChoice(this.s("Menu", "Menu"), "menu", menus)}${this.kioskChoice()}<label class="idle-choice">${this.s("Tablet on the wall: back to Today when nobody uses this device", "Tablet aan de muur: terug naar Vandaag als niemand dit apparaat gebruikt")}<select @change=${(e: Event) => this.setIdleMinutes(Number((e.target as HTMLSelectElement).value))}>${[0, 1, 2, 5, 10].map(minutes => html`<option value=${minutes} ?selected=${minutes === this.idleMinutes}>${minutes ? this.s(`After ${minutes} min`, `Na ${minutes} min`) : this.s("Off", "Uit")}</option>`)}</select></label>
-        ${this.frameChoice(settings)}
+        ${this.bellChoice()}${this.frameChoice(settings)}
         <hr><span class="eyebrow">AI</span><h3>${this.titleIcon("mdi:image-text", "var(--violet)")}${this.s("AI for photos", "AI voor foto’s")}</h3><p class="muted">${this.s("Turns a photo of a letter into events. Works with a local AI too.", "Maakt van een foto van een brief afspraken. Werkt ook met een lokale AI.")}</p>${this.addButton(this.s("Choose AI", "AI kiezen"), "ai", this.can("manage_settings"), { ...settings })}<hr><span class="eyebrow">${this.languageCode === "nl" ? "AGENDA-KOPPELINGEN" : "CALENDAR CONNECTIONS"}</span><h3>${this.titleIcon("mdi:calendar-sync", "var(--green)")}${this.languageCode === "nl" ? "Houd agenda’s in sync" : "Keep calendars in sync"}</h3><p class="muted">${this.s("Show the calendars that Home Assistant already has, such as Google, iCloud or your waste calendar.", "Toon de agenda’s die Home Assistant al heeft, zoals Google, iCloud of je afvalkalender.")}</p>${this.addButton(this.s("Choose calendars", "Agenda’s kiezen"), "ha-calendars", this.can("manage_settings"))}<p class="muted">${this.languageCode === "nl" ? "Bronnen en inloggegevens worden veilig in Home Assistant beheerd, nooit in dit paneel." : "Sources and credentials are managed securely in Home Assistant, never in this panel."}</p><a class="button-link" href="/config/integrations/integration/family_organizer">${this.languageCode === "nl" ? "Open integratie-instellingen" : "Open integration settings"} →</a><p class="muted">${this.languageCode === "nl" ? "Instellingen → Apparaten & diensten → Family Organizer → Configureren." : "Settings → Devices & services → Family Organizer → Configure."}</p>${(this.data.calendar.sources || []).map((source: Item) => html`<div class="compact-row"><span class="event-dot" style=${`background:${this.color(source.color)}`}></span><strong>${source.name}</strong><span class="muted">${source.enabled === false ? (this.languageCode === "nl" ? "Uitgeschakeld" : "Disabled") : source.failed ? this.s("Not reachable", "Niet bereikbaar") : (this.languageCode === "nl" ? "Verbonden" : "Connected")}</span>${this.can("manage_calendar_all") && source.source_type !== "ha" ? html`<button class="icon-button" aria-label=${`${this.languageCode === "nl" ? "Bewerk" : "Edit"} ${source.name}`} @click=${() => this.openEditor("calendar-source", source)}>✎</button>` : nothing}</div>`)}</article></div></section>`;
   }
 
