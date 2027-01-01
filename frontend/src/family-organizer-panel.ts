@@ -5,10 +5,12 @@ import { live } from "lit/directives/live.js";
 import { activeAssignee, assigneeIds, calendarDates, calendarPayload, choreCompletion, choreDue, choreForPerson, choreNotifyTime, choreStatus, DEFAULT_DAYPARTS, dayDate, duplicateEvent, eventCategories, eventLayout, eventsOnDay, fraction, isAdminAccount, iso, latestRecipes, localeName, moveDate, nextBirthday, occurrences, photoFrameOn, organizerRoute, presetCapability, recipeChapters, reminderLead, RECIPE_BOOK_ROUTE, resolveGroceryList, shift, unsupportedRecurrence, weekStart, weekStartIndex, type Item } from "./helpers";
 import { defineBar } from "./family-bar";
 import { barChips, homeNews, type HouseLike, type States } from "./family-news";
+import { babycamOf, babycamOpen, babycamPage, defineBabycam, openBabycam, resumeBabycam, watchBabycam, type BabycamSetting } from "./babycam";
 import { bellSeconds, cameraFor, defineDoorbell, findBells, readBell, saveBell, showBell, type BellChoice, type BellHass } from "./doorbell";
 
 defineBar("family-organizer-bar");
 defineDoorbell("family-organizer-doorbell");
+const BABYCAM = "family-organizer-babycam"; defineBabycam(BABYCAM);
 import { convertIngredient, parseImportedIngredients } from "./recipe-units";
 import "./purchases-page";
 import { registerCards } from "./cards";
@@ -254,6 +256,9 @@ export class FamilyOrganizerPanel extends LitElement {
   /** The house of Family Home, for what it has to tell in the bar. */
   @state() private homeHouse?: HouseLike;
   private stopHome?: () => void;
+  /** The baby cam, as it is set in Family Home. */
+  @state() private babycam: BabycamSetting = {};
+  private stopBabycam?: () => void;
   private stopLook?: () => void;
   private subscribing = false;
   private initialized = false;
@@ -281,13 +286,14 @@ export class FamilyOrganizerPanel extends LitElement {
   set hass(value: Hass) {
     const first = !this._hass;
     this._hass = value;
-    if (first) { this.kiosk.apply(); void this.load(); void this.findSweetHome(); void this.loadHome(); }
+    if (first) { if (this.isConnected) resumeBabycam(BABYCAM, value as unknown as BellHass); this.kiosk.apply(); void this.load(); void this.findSweetHome(); void this.loadHome(); }
     this.requestUpdate();
   }
   connectedCallback() {
     super.connectedCallback();
     window.addEventListener("hashchange", this.readRoute);
     this.syncLook();
+    this.stopBabycam = watchBabycam(this.babycamChanged); this.babycamChanged(); if (this._hass) resumeBabycam(BABYCAM, this._hass as unknown as BellHass);
     this.stopLook = watchLook(this.syncLook); this.kiosk.connect();
     this.bookMedia.addEventListener("change", this.syncBookLayout);
     this.syncBookLayout();
@@ -300,15 +306,18 @@ export class FamilyOrganizerPanel extends LitElement {
   private async loadHome() {
     if (this.homePanel !== "family-home" || !this._hass) return;
     try {
-      this.homeHouse = (await this._hass.callWS<{ house?: HouseLike }>({ type: "family_home/get" })).house || undefined;
+      const home = await this._hass.callWS<{ house?: HouseLike; babycam?: BabycamSetting }>({ type: "family_home/get" }); this.homeHouse = home.house || undefined; this.babycam = home.babycam || {};
       if (!this.stopHome && this.isConnected) { const stop = await this._hass.connection.subscribeMessage(() => void this.loadHome(), { type: "family_home/subscribe" }); if (this.isConnected) this.stopHome = stop; else stop(); }
     } catch { this.homeHouse = undefined; }
   }
+  /** It starts or stops: this page becomes small or normal again, and the photo frame goes away. */
+  private babycamChanged = () => { this.toggleAttribute("babycam", babycamOpen()); if (babycamOpen() && this.frame) this.stopFrame(); this.requestUpdate(); };
+  private openBabycam = () => { const camera = babycamOf(this.babycam); if (camera && this._hass) openBabycam(BABYCAM, this._hass as unknown as BellHass, { camera, language: this.locale }); };
   /** The bar at the top: the time, what is going on in the house, and the weather, doors and climate. */
   private bar() {
     const hass = this._hass; if (!hass) return nothing;
     const states = hass.states || {}, s = (en: string, nl: string) => this.s(en, nl), inside = (this.homeHouse?.floors || []).flatMap(floor => floor.rooms).filter(room => !room.outdoor && (room as { sensor?: string }).sensor).map(room => (room as { sensor?: string }).sensor!);
-    return html`<family-organizer-bar class="top-bar" .hass=${hass} .language=${this.locale} ?twelve=${this.settingsData.time_format === "12"} news-title="Family Home" .news=${homeNews(this.homeHouse, states, hass, s, this.housePath || "/family-home")} .chips=${barChips(states, hass, s, inside)}></family-organizer-bar>`;
+    return html`<family-organizer-bar class="top-bar" ?babycam=${!!babycamOf(this.babycam)} ?dark=${paletteLook(this.look.palette, this.look.theme, this._hass?.themes?.darkMode).look === "dark"} @babycam=${this.openBabycam} .hass=${hass} .language=${this.locale} ?twelve=${this.settingsData.time_format === "12"} news-title="Family Home" .news=${homeNews(this.homeHouse, states, hass, s, this.housePath || "/family-home")} .chips=${barChips(states, hass, s, inside)}></family-organizer-bar>`;
   }
   private syncLook = () => { this.look = readLook(this.settingsData); };
   /** Where the dashboard of the house is; looked up each time the page opens. */
@@ -334,7 +343,7 @@ export class FamilyOrganizerPanel extends LitElement {
     this.stopHome?.();
     this.stopHome = undefined;
     window.removeEventListener("hashchange", this.readRoute);
-    this.stopLook?.(); this.kiosk.disconnect();
+    this.stopBabycam?.(); this.stopLook?.(); this.kiosk.disconnect();
     this.bookMedia.removeEventListener("change", this.syncBookLayout);
     super.disconnectedCallback();
   }
@@ -355,7 +364,7 @@ export class FamilyOrganizerPanel extends LitElement {
   private checkIdle() {
     if (this.look.menu === "top" && !this.editor) this.requestUpdate(); // Keep the clock at the top running.
     if (this.saving) return;
-    const idle = Date.now() - this.lastActivity, frame = this.frameOn && idle >= this.frameMinutes * 60000;
+    const idle = Date.now() - this.lastActivity, frame = this.frameOn && !babycamOpen() && idle >= this.frameMinutes * 60000;
     if (!frame && !(this.idleMinutes && idle >= this.idleMinutes * 60000)) return;
     const today = iso(new Date());
     if (this.editor) this.closeEditor();
@@ -404,6 +413,7 @@ export class FamilyOrganizerPanel extends LitElement {
   }
   private isPhoto(child: Item) { return child.media_class === "image" || String(child.media_content_type || "").startsWith("image/"); }
   private async startFrame() {
+    if (babycamOpen()) return;
     this.frame = { photos: [], index: -1, url: "" };
     try {
       const photos = this.settingsData.photo_folder ? await this.listPhotos(this.settingsData.photo_folder) : [];
@@ -1119,7 +1129,7 @@ export class FamilyOrganizerPanel extends LitElement {
     }
   }
   private haMenuButton(mobile = false) {
-    return html`<button type="button" class=${`ha-shell-menu ${mobile ? "" : "sidebar-ha-menu"}`} aria-label=${this.kiosk.open ? this.s("Hide the menu of Home Assistant", "Menu van Home Assistant verbergen") : this.t("open_ha_navigation")} @click=${() => this.kiosk.press()}><span class="ha-menu-icon" aria-hidden="true"></span><span>${mobile ? this.t("ha_menu") : this.t("home_assistant")}</span></button>`;
+    return html`<button type="button" class=${`ha-shell-menu ${mobile ? "" : "sidebar-ha-menu"}`} ?disabled=${babycamOpen()} aria-label=${this.kiosk.open ? this.s("Hide the menu of Home Assistant", "Menu van Home Assistant verbergen") : this.t("open_ha_navigation")} @click=${() => this.kiosk.press()}><span class="ha-menu-icon" aria-hidden="true"></span><span>${mobile ? this.t("ha_menu") : this.t("home_assistant")}</span></button>`;
   }
   /** Only these two programs on the screen, without the menu of Home Assistant. */
   private kioskChoice() {
@@ -2324,7 +2334,7 @@ export class FamilyOrganizerPanel extends LitElement {
       </fieldset>`;
     return nothing;
   }
-  static styles = [panelStyles, paletteStyles, sweetHomeStyles];
+  static styles = [panelStyles, paletteStyles, sweetHomeStyles, babycamPage];
 }
 if (!customElements.get("family-organizer-panel")) {
   customElements.define("family-organizer-panel", FamilyOrganizerPanel);

@@ -9,6 +9,8 @@ const USE = ["pointerdown", "pointermove", "keydown", "wheel", "touchmove"];
 export type KioskHass = { kioskMode?: boolean; dockedSidebar?: string; auth?: { external?: { config?: { hasSidebar?: boolean } } } };
 /** `free`: the menu of Home Assistant is there for a while. `hid`: we took it away, so we have to bring it back. */
 type Now = { free: boolean; hid: boolean; used: number; begun: boolean };
+/** As long as the baby cam runs (babycam.ts), the menu of Home Assistant stays away, also without kiosk mode. */
+const babycam = () => !!(window as { familyBabycam?: { open: boolean } }).familyBabycam?.open;
 const now = () => ((window as { familyKiosk?: Now }).familyKiosk ??= { free: false, hid: false, used: 0, begun: false });
 
 export const readKiosk = () => localStorage.getItem(KEY) === "on";
@@ -46,12 +48,13 @@ export class Kiosk {
   /** Do what was chosen; also call it when the page gets its first connection with Home Assistant. */
   apply() {
     clearTimeout(this.timer); if (!this.alive || !canKiosk(this.hass())) return;
-    const state = now(), hide = readKiosk() && !state.free;
+    const state = now(), hide = babycam() || (readKiosk() && !state.free);
     if (hide !== state.hid || (hide && !this.hass()!.kioskMode)) this.hide(hide);
     if (this.open) this.wait(); this.page.requestUpdate();
   }
   /** The button Home Assistant: shows the menu, or takes it away again. Without kiosk mode it does what it always did. */
   press() {
+    if (babycam()) { window.dispatchEvent(new CustomEvent("family-babycam-refuse")); return; }
     const state = now(); if (!readKiosk() || !canKiosk(this.hass())) return this.menu();
     // On a phone the menu slides over the page and closes by a tap next to it, so there the button always opens it.
     const over = this.over; state.free = over || !state.free; state.used = Date.now(); this.apply(); if (over) this.menu(true);

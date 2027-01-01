@@ -65,7 +65,7 @@ export function newRing(bells: string[], states: States, seen: Record<string, st
 }
 
 /** Live video of Home Assistant over WebRTC. */
-class Live {
+export class Live {
   private pc?: RTCPeerConnection; private stop?: () => void; private ended = false;
   async start(hass: BellHass, camera: string, stream: MediaStream, lost: () => void) {
     const config = await hass.callWS<{ configuration?: RTCConfiguration; dataChannel?: string; getCandidatesUpfront?: boolean }>({ type: "camera/webrtc/get_client_config", entity_id: camera });
@@ -87,6 +87,13 @@ class Live {
       else if (message.type === "error") lost();
     }, { type: "camera/webrtc/offer", entity_id: camera, offer: pc.localDescription!.sdp });
     if (this.ended) stop(); else this.stop = stop;
+  }
+  /** How many pictures and how much sound came in so far. */
+  async received() {
+    const counts = { video: 0, audio: 0 };
+    // A picture that cannot be shown does not count. A page in the background shows none, so there what comes in counts.
+    (await this.pc?.getStats())?.forEach(part => { if (part.type !== "inbound-rtp") return; if (part.kind === "video") counts.video += (document.hidden ? undefined : part.framesDecoded) ?? part.framesReceived ?? part.packetsReceived ?? 0; else counts.audio += part.packetsReceived ?? 0; });
+    return counts;
   }
   end() { this.ended = true; this.stop?.(); this.pc?.close(); }
 }
@@ -162,7 +169,7 @@ export class FamilyDoorbell extends LitElement {
         <button type="button" class="close" @click=${this.close}><ha-icon icon="mdi:close"></ha-icon>${this.s("Close", "Sluiten")}</button></footer></dialog>`;
   }
   static styles = css`
-    dialog { position:fixed; inset:0; box-sizing:border-box; width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; overflow:hidden; background:#000; color:#fff; font:18px/1.4 Inter,"Segoe UI",system-ui,sans-serif; } dialog:focus { outline:0; }
+    dialog { position:fixed; inset:auto 0 0 0; box-sizing:border-box; width:calc(100vw / var(--babycam-zoom,1)); height:var(--full,100vh); height:var(--full,100dvh); max-width:none; max-height:none; margin:0; padding:0; border:0; overflow:hidden; background:#000; color:#fff; font:18px/1.4 Inter,"Segoe UI",system-ui,sans-serif; } dialog:focus { outline:0; }
     video,.picture { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; } video.still { opacity:0; }
     header,footer { position:absolute; left:0; right:0; display:flex; align-items:center; gap:12px; padding:18px max(20px,env(safe-area-inset-right)) 18px max(20px,env(safe-area-inset-left)); text-shadow:0 1px 4px #000; }
     header { top:0; padding-top:max(18px,env(safe-area-inset-top)); padding-bottom:44px; background:linear-gradient(#000b,transparent); pointer-events:none; } header b { font-size:clamp(20px,3.4vw,30px); } header span { font-variant-numeric:tabular-nums; opacity:.85; }

@@ -1,9 +1,0 @@
-A device signed in as an administrator no longer asks for a PIN.
-
-- Settings, and Manage on the Chores and Treasure Room pages, open at once when the device is signed in to Home Assistant with an administrator's account, or with the account of a family administrator.
-- Every other device still asks for the PIN of a parent.
-
-Good to know:
-- A tablet on the wall that is signed in with an administrator's account opens them for everybody. Give it an account of its own, without administrator rights, to keep the PIN there.
-
-Restart Home Assistant after the update.
