@@ -103,7 +103,7 @@ export function nextBirthday(birthday: string | undefined | null, today: string)
   return { date: next, days, age: year ? Number(next.slice(0, 4)) - Number(year) : undefined };
 }
 export function organizerRoute(hash: string) {
-  const match = hash.match(/^#fo\/(today|calendar|lists|chores|recipes|treasury|contacts|settings|groceries|todos|birthdays)(?:\/(.+))?$/);
+  const match = hash.match(/^#fo\/(today|calendar|lists|chores|recipes|treasury|contacts|purchases|settings|groceries|todos|birthdays)(?:\/(.+))?$/);
   if (!match) return undefined;
   // Links from before the lists were combined.
   const page = ["groceries", "todos"].includes(match[1]) ? "lists" : match[1] === "birthdays" ? "contacts" : match[1];

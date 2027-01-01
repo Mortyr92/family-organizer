@@ -191,5 +191,11 @@
         "both": "Allebei"
       }
     }
+  },
+  "issues": {
+    "albert_heijn_login": {
+      "title": "Log opnieuw in bij Albert Heijn",
+      "description": "Albert Heijn heeft de login beëindigd, dus nieuwe bonnen worden niet meer gelezen. Open Family Organizer, ga naar Instellingen, Albert Heijn, en log opnieuw in. De bonnen die al gelezen zijn blijven staan."
+    }
   }
 }

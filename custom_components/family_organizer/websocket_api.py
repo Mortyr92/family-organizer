@@ -15,6 +15,7 @@ from homeassistant.components import websocket_api
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .albert_heijn import LOGIN_URL, AhBlockedError, AhError, AhLoginError
 from .chore_actions import ChoreError, complete_chore
 from .chore_triggers import known_tags
 from .const import DOMAIN, EVENT_UPDATED, SETTING_KEYS, STORES
@@ -1226,6 +1227,148 @@ async def ws_restock_choice(hass, connection, msg):
     connection.send_result(msg["id"], hass.data[DOMAIN]["restock"].state())
 
 
+# ---- What was bought, and Albert Heijn as the first shop that tells it
+
+def _check_finances(hass, connection, capability="view_finances"):
+    manager = _manager(hass)
+    user = _user(connection)
+    check_capability(user, "settings", "view_finances", _settings(manager), people=_people(manager))
+    if capability != "view_finances":
+        check_capability(user, "settings", capability, _settings(manager), people=_people(manager))
+    return user
+
+
+def _ah_state(hass, connection):
+    """The state, with the login page only for who can use it."""
+    manager = _manager(hass)
+    manage = capabilities_for(_user(connection), _settings(manager), _people(manager))["manage_settings"]
+    return {**hass.data[DOMAIN]["albert_heijn"].state(), **({"login_url": LOGIN_URL} if manage else {})}
+
+
+async def _ah_try(connection, msg, work):
+    """Answer with the result, or with a reason that the page can explain."""
+    try:
+        connection.send_result(msg["id"], await work)
+    except AhError as err:
+        code = "ah_login" if isinstance(err, AhLoginError) else "ah_blocked" if isinstance(err, AhBlockedError) else "ah_error"
+        connection.send_error(msg["id"], code, str(err))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ah_state"})
+@callback
+def ws_ah_state(hass, connection, msg):
+    _check_finances(hass, connection)
+    connection.send_result(msg["id"], _ah_state(hass, connection))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/ah_connect", vol.Required("code"): vol.All(str, vol.Length(min=4, max=20000)),
+})
+@websocket_api.async_response
+async def ws_ah_connect(hass, connection, msg):
+    """Sign in with the code from the login page of Albert Heijn. The password never comes here."""
+    _check_finances(hass, connection, "manage_settings")
+
+    async def work():
+        await hass.data[DOMAIN]["albert_heijn"].async_connect(msg["code"])
+        return _ah_state(hass, connection)
+
+    await _ah_try(connection, msg, work())
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ah_disconnect", vol.Required("forget"): bool})
+@websocket_api.async_response
+async def ws_ah_disconnect(hass, connection, msg):
+    _check_finances(hass, connection, "manage_settings")
+    await hass.data[DOMAIN]["albert_heijn"].async_disconnect(msg["forget"])
+    connection.send_result(msg["id"], _ah_state(hass, connection))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ah_sync"})
+@callback
+def ws_ah_sync(hass, connection, msg):
+    _check_finances(hass, connection)
+    started = hass.data[DOMAIN]["albert_heijn"].async_sync(by_hand=True)
+    connection.send_result(msg["id"], {**_ah_state(hass, connection), "started": started})
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ah_list"})
+@websocket_api.async_response
+async def ws_ah_list(hass, connection, msg):
+    """The shopping list in the app of Albert Heijn."""
+    _check_finances(hass, connection)
+    await _ah_try(connection, msg, hass.data[DOMAIN]["albert_heijn"].async_list())
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/ah_bonus"})
+@websocket_api.async_response
+async def ws_ah_bonus(hass, connection, msg):
+    """The personal bonus, and the bonus on what was bought before."""
+    _check_finances(hass, connection)
+    await _ah_try(connection, msg, hass.data[DOMAIN]["albert_heijn"].async_bonus())
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/ah_list_copy", vol.Required("list_id"): str, vol.Required("items"): vol.All([str], vol.Length(min=1, max=300)),
+})
+@websocket_api.async_response
+async def ws_ah_list_copy(hass, connection, msg):
+    """Put items of the list of Albert Heijn on a list of the family. The list of Albert Heijn stays as it is."""
+    user = _check_finances(hass, connection, "manage_groceries")
+    manager = _manager(hass)
+    groceries = manager["groceries"].data
+    target = next((value for value in groceries.get("lists", []) if value["id"] == msg["list_id"]), None)
+    if target is None or target.get("list_type") == "todo" or not _can_view(user, "groceries", _settings(manager), target, _people(manager)):
+        connection.send_error(msg["id"], "not_found", "List not found")
+        return
+    creator = (_person(manager, user) or {}).get("id") or user.id
+
+    async def work():
+        added = 0
+        for item in await hass.data[DOMAIN]["albert_heijn"].async_list():
+            if item["id"] in msg["items"]:
+                merge_grocery_item(groceries["items"], {
+                    "id": uuid4().hex, "name": item["name"], "quantity": item["quantity"], "unit": "", "checked": False, "category": "Other",
+                    "list_id": target["id"], "store": target.get("store", ""), "creator_id": creator, "shared": target.get("shared", True),
+                })
+                added += 1
+        await manager["groceries"].async_save()
+        hass.bus.async_fire(EVENT_UPDATED, {"resource": "groceries", "collection": "items", "operation": "create"})
+        return {"added": added}
+
+    await _ah_try(connection, msg, work())
+
+
+_DAY = vol.Match(r"^\d{4}-\d{2}-\d{2}$")
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/purchases", vol.Optional("since", default=""): vol.Any("", _DAY), vol.Optional("until", default=""): vol.Any("", _DAY),
+    vol.Optional("search", default=""): vol.All(str, vol.Length(max=80)),
+    vol.Optional("offset", default=0): vol.All(int, vol.Range(min=0)), vol.Optional("limit", default=100): vol.All(int, vol.Range(min=1, max=500)),
+})
+@callback
+def ws_purchases(hass, connection, msg):
+    """What was bought, newest first, and what was spent per month and per kind."""
+    _check_finances(hass, connection)
+    purchases = hass.data[DOMAIN]["purchases"]
+    found = purchases.select(msg["since"], msg["until"], msg["search"].strip())
+    connection.send_result(msg["id"], {
+        "items": found[msg["offset"]:msg["offset"] + msg["limit"]], "count": len(found), "months": purchases.totals(msg["since"], msg["until"]),
+    })
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/purchase", vol.Required("purchase_id"): str})
+@callback
+def ws_purchase(hass, connection, msg):
+    """One purchase with everything on the receipt."""
+    _check_finances(hass, connection)
+    if (found := hass.data[DOMAIN]["purchases"].detail(msg["purchase_id"])) is None:
+        connection.send_error(msg["id"], "not_found", "Purchase not found")
+        return
+    connection.send_result(msg["id"], found)
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tags"})
 @callback
 def ws_tags(hass, connection, msg):
@@ -1348,5 +1491,6 @@ def async_register(hass):
         ws_verify_pin, ws_lock_pin, ws_import_recipe, ws_ha_users,
         ws_notify_devices, ws_test_notification, ws_change_occurrence, ws_ha_calendars, ws_ha_event, ws_tags, ws_travel_time, ws_ai_entities, ws_scan_photo,
         ws_meals_to_groceries, ws_staples_to_groceries, ws_offers, ws_offer_stores, ws_offer_choice, ws_restock, ws_restock_choice,
+        ws_ah_state, ws_ah_connect, ws_ah_disconnect, ws_ah_sync, ws_ah_list, ws_ah_bonus, ws_ah_list_copy, ws_purchases, ws_purchase,
     ):
         websocket_api.async_register_command(hass, command)
