@@ -1,0 +1,19 @@
+A baby cam: the live picture and sound of one camera, that warns when it stops.
+
+- Switch it on in the settings of Family Home 0.0.20, Baby cam, and choose the camera there. It counts for all devices.
+- A bright button BABYcam then is at the top right in Family Home and Family Organizer: yellow when dark, blue when light.
+- Opening it gives a ding-dong, so you hear that the sound of the device works. The sound of the camera is always on.
+- No picture for more than 20 seconds: it beeps every second and a red box says that the baby cam does not work. It does the same when the sound of the camera stops. It keeps connecting again, and stops beeping when it is back.
+- Family Home and Family Organizer stay small below the picture, and you can go from one to the other without a gap. Home Assistant itself and the photo frame stay away until you press the red button Stop.
+- While it runs, the doorbell shows below the picture, and on a screen that is locked with the alarm only the warning comes through.
+
+Good to know:
+- The device has to stay on, with this page open. A phone that is locked, or an app that is closed, does not watch and does not beep.
+- The camera needs live video over WebRTC in Home Assistant, as the doorbell uses.
+- Without Family Home there is no baby cam.
+
+Also new: a device signed in as an administrator no longer asks for a PIN.
+- Settings, and Manage on the Chores and Treasure Room pages, open at once for an administrator of Home Assistant or a family administrator. Every other device still asks for the PIN of a parent.
+- A tablet on the wall that is signed in with an administrator's account opens them for everybody. Give it an account of its own to keep the PIN there.
+
+Restart Home Assistant after the update.
