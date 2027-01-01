@@ -2,7 +2,7 @@ import { LitElement, html, nothing, type TemplateResult } from "lit";
 import { state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 import { live } from "lit/directives/live.js";
-import { activeAssignee, assigneeIds, calendarDates, calendarPayload, choreCompletion, choreDue, choreForPerson, choreNotifyTime, choreStatus, DEFAULT_DAYPARTS, dayDate, duplicateEvent, eventCategories, eventLayout, eventsOnDay, fraction, iso, latestRecipes, localeName, moveDate, nextBirthday, occurrences, photoFrameOn, organizerRoute, presetCapability, recipeChapters, reminderLead, RECIPE_BOOK_ROUTE, resolveGroceryList, shift, unsupportedRecurrence, weekStart, weekStartIndex, type Item } from "./helpers";
+import { activeAssignee, assigneeIds, calendarDates, calendarPayload, choreCompletion, choreDue, choreForPerson, choreNotifyTime, choreStatus, DEFAULT_DAYPARTS, dayDate, duplicateEvent, eventCategories, eventLayout, eventsOnDay, fraction, isAdminAccount, iso, latestRecipes, localeName, moveDate, nextBirthday, occurrences, photoFrameOn, organizerRoute, presetCapability, recipeChapters, reminderLead, RECIPE_BOOK_ROUTE, resolveGroceryList, shift, unsupportedRecurrence, weekStart, weekStartIndex, type Item } from "./helpers";
 import { defineBar } from "./family-bar";
 import { barChips, homeNews, type HouseLike, type States } from "./family-news";
 import { bellSeconds, cameraFor, defineDoorbell, findBells, readBell, saveBell, showBell, type BellChoice, type BellHass } from "./doorbell";
@@ -199,6 +199,7 @@ export class FamilyOrganizerPanel extends LitElement {
   /** The photo frame on this device: "true", "false", or "" to do what is chosen for the user. */
   @state() private framePhotos = localStorage.getItem("family-organizer-idle-photos") || "";
   private askedUsers = false;
+  private askedDevices = false;
   private folderPath: Item[] = [];
   private frameTimer?: number;
   @state() private tags?: Item[];
@@ -317,6 +318,7 @@ export class FamilyOrganizerPanel extends LitElement {
     storeSweetHome(home);
   }
   protected updated() {
+    if (this.page === "settings" && !this.loading && !this.askedDevices && this.adminAccount("manage_settings")) { this.askedDevices = true; void this.loadNotifyDevices(); }
     const frame = this.renderRoot.querySelector<HTMLDialogElement>("dialog.photo-frame");
     if (frame && !frame.open) frame.showModal();
     const scroll = this.renderRoot.querySelector(".time-scroll") as HTMLElement | null;
@@ -504,6 +506,11 @@ export class FamilyOrganizerPanel extends LitElement {
     localStorage.setItem("family-organizer-idle-minutes", String(minutes));
   }
   private get pinUnlocked() { return this.settingsUnlocked || this.choresManageUnlocked || this.treasuryManageUnlocked; }
+  /** An administrator's own account already has these rights, so it needs no PIN. Anyone else's device asks for one. */
+  private adminAccount(capability: string) { return isAdminAccount(this._hass?.user, this.people, capability); }
+  private get settingsOpen() { return this.settingsUnlocked || this.adminAccount("manage_settings"); }
+  private get choresManageAllowed() { return this.choresManageUnlocked || this.adminAccount("manage_chores"); }
+  private get treasuryManageAllowed() { return this.treasuryManageUnlocked || this.adminAccount("manage_chores"); }
   /** A parent PIN gives this connection the parent's rights; give them back when the protected part closes. */
   private lockPin() {
     const wasUnlocked = this.pinUnlocked;
@@ -1172,7 +1179,7 @@ export class FamilyOrganizerPanel extends LitElement {
       case "contacts": return this.contactsPage();
       case "treasury": return this.treasury();
       case "purchases": return html`<section><button class="back-lists" @click=${() => this.navigate("lists")}>← ${this.pageName("lists", "Lists")}</button><family-organizer-purchases .hass=${this._hass} .language=${this.locale} .lists=${this.offerLists()} .canAdd=${this.can("manage_groceries")} @settings=${() => this.navigate("settings")}></family-organizer-purchases></section>`;
-      default: return this.settingsUnlocked ? this.settings() : this.settingsPinGate();
+      default: return this.settingsOpen ? this.settings() : this.settingsPinGate();
     }
   }
   private empty(title: string, description: string, button?: TemplateResult | typeof nothing) { return html`<div class="empty"><span class="empty-icon" aria-hidden="true">✧</span><h3>${this.x(title)}</h3><p>${this.x(description)}</p>${button || nothing}</div>`; }
@@ -1697,7 +1704,7 @@ export class FamilyOrganizerPanel extends LitElement {
         </div>
       </div>
       ${this.treasuryManageOpen ? html`<section class="surface chores-manage-panel">
-        ${this.treasuryManageUnlocked ? html`<div class="manage-actions">
+        ${this.treasuryManageAllowed ? html`<div class="manage-actions">
             ${this.addButton(this.s("New prize", "Nieuwe prijs"), "reward", true)}
           </div>
           <div class="manage-existing">
@@ -1740,7 +1747,7 @@ export class FamilyOrganizerPanel extends LitElement {
         </div>
       </div>
       ${this.choresManageOpen ? html`<section class="surface chores-manage-panel">
-        ${this.choresManageUnlocked ? html`${(() => {
+        ${this.choresManageAllowed ? html`${(() => {
           const managed = [...chores].sort((a: Item, b: Item) => `${a.title || ""}`.localeCompare(`${b.title || ""}`));
           const assigneeNames = (chore: Item) => {
             const ids = chore.assignee_ids || (chore.assignee_id ? [chore.assignee_id] : []);

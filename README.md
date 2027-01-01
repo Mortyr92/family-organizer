@@ -242,6 +242,11 @@ as `parent_admin`. Role presets initialize the exact capability matrix, while
 explicit per-person checkbox overrides are authoritative. Own-calendar and
 assigned-chore operations enforce the linked person ID.
 
+Settings and the management of chores and prizes ask for the PIN of a parent.
+A device signed in with an administrator's account (a Home Assistant
+administrator, or a family member with the role `parent_admin`) opens them
+without a PIN.
+
 ## Services
 
 - `family_organizer.add_grocery_item`: name, quantity/unit, notes, list, store, and assignee

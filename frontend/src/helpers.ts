@@ -75,6 +75,13 @@ export function presetCapability(role: string, capability: string) {
   return role === "parent_admin" || role === "parent"
     || (role === "child" && ["manage_calendar_own", "manage_groceries", "manage_todos", "manage_meal_plan", "complete_own_chores", "manage_recipes", "manage_journal"].includes(capability));
 }
+/** A Home Assistant administrator, or someone signed in as a family administrator, already has the rights that a parent PIN gives. */
+export function isAdminAccount(user: { id: string; is_admin: boolean } | undefined, people: Item[], capability: string) {
+  if (!user) return false;
+  if (user.is_admin) return true;
+  const person = people.find(p => (p.user_id || p.ha_user_id) === user.id);
+  return person?.role === "parent_admin" && person.permissions?.[capability] !== false;
+}
 export function calendarPayload(item: Item) {
   const fields = ["title", "start", "end", "all_day", "person_ids", "description", "location", "recurrence", "exdates", "source_id", "external_id", "shared", "reminder_minutes", "reminder_time", "notify_to", "category", "contact_id", "travel_notify", "travel_minutes", "prep_minutes"];
   return Object.fromEntries(fields.filter(field => item[field] !== undefined).map(field => [field, item[field]]));

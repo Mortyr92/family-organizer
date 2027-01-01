@@ -2,8 +2,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { aisleOf, byAisle } from "../src/aisles.ts";
-import { activeAssignee, calendarDates, calendarPayload, choreCompletion, choreDue, choreForPerson, choreNotifyTime, choreStatus, DEFAULT_DAYPARTS, duplicateEvent, eventLayout, eventsOnDay, fraction, iso, latestRecipes, localeName, mergeIngredients, moveDate, nextBirthday, occurrences, organizerRoute, parseIngredients, presetCapability, recipeChapters, reminderLead, RECIPE_BOOK_ROUTE, resolveGroceryList, serializeIngredients, shift, unsupportedRecurrence, weekStartIndex } from "../src/helpers.ts";
+import { activeAssignee, calendarDates, calendarPayload, choreCompletion, choreDue, choreForPerson, choreNotifyTime, choreStatus, DEFAULT_DAYPARTS, duplicateEvent, eventLayout, eventsOnDay, fraction, isAdminAccount, iso, latestRecipes, localeName, mergeIngredients, moveDate, nextBirthday, occurrences, organizerRoute, parseIngredients, presetCapability, recipeChapters, reminderLead, RECIPE_BOOK_ROUTE, resolveGroceryList, serializeIngredients, shift, unsupportedRecurrence, weekStartIndex } from "../src/helpers.ts";
 
+test("only an administrator's own account skips the parent PIN", () => {
+  const people = [{ id: "ma", role: "parent_admin", user_id: "u-ma" }, { id: "pa", role: "parent", user_id: "u-pa" }, { id: "kid", role: "child", user_id: "u-kid" },
+    { id: "oma", role: "parent_admin", ha_user_id: "u-oma", permissions: { manage_settings: false } }];
+  const skips = (id, is_admin = false, capability = "manage_settings") => isAdminAccount({ id, is_admin }, people, capability);
+  assert.equal(skips("tablet", true), true);
+  assert.equal(skips("u-ma"), true);
+  assert.equal(skips("u-pa"), false);
+  assert.equal(skips("u-kid"), false);
+  assert.equal(skips("tablet"), false);
+  assert.equal(skips("u-oma"), false); assert.equal(skips("u-oma", false, "manage_chores"), true);
+  assert.equal(isAdminAccount(undefined, people, "manage_settings"), false);
+});
 test("month navigation clamps at month end and handles leap years", () => {
   assert.equal(moveDate("2024-01-31", "month", 1), "2024-02-29");
   assert.equal(moveDate("2025-01-31", "month", 1), "2025-02-28");
