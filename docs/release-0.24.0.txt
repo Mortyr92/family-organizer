@@ -1,0 +1,14 @@
+When somebody rings, the live picture of the doorbell fills the screen.
+
+- On every page of Family Home and Family Organizer, also over the photo frame. Install Family Home 0.0.19 too, so both do it.
+- The doorbell and its camera are found by themselves: a Reolink doorbell, or any doorbell event of Home Assistant.
+- Live video over WebRTC, without sound until you press Sound on. Where live video does not get through, it shows pictures after each other.
+- Closes by itself after a minute, or with the button. Ring again, or touch the screen, and it stays longer.
+- Settings, When somebody rings: for each device whether it does this, which camera, how long, and a button to try it.
+
+Good to know:
+- It works while Family Home or Family Organizer is open on the screen, not on other pages of Home Assistant.
+- While a screen only shows the code of the alarm, the doorbell does not come over it.
+- Fully Kiosk Browser, with its JavaScript interface switched on: the screen is switched on too.
+
+Restart Home Assistant after the update.
