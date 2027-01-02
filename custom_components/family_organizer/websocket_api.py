@@ -17,11 +17,13 @@ from yarl import URL
 
 from .actual_book import BookCertificateError, BookError, BookGoneError
 from .albert_heijn import LOGIN_URL, AhBlockedError, AhError, AhLoginError
+from .cbs import CODES
 from .chore_actions import ChoreError, complete_chore
 from .chore_triggers import known_tags
 from .const import DOMAIN, EVENT_UPDATED, SETTING_KEYS, STORES
 from .finance import match_receipts
 from .finance_access import FAMILY, AccessError
+from .finance_analysis import POSTS
 from .ha_calendars import CALENDAR_NOTIFICATIONS, CalendarError, details_from
 from .logic import merge_grocery_item, recipe_items
 from .recurrence import exclude_occurrence
@@ -1831,6 +1833,63 @@ async def ws_finance_people(hass, connection, msg):
     await _actual_try(connection, msg, work())
 
 
+# ---- Comparing months and years
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/finance_analysis", vol.Optional("view", default=FAMILY): _VIEW})
+@websocket_api.async_response
+async def ws_finance_analysis(hass, connection, msg):
+    """What came in and went out per month and category, how prices changed, and what Nibud says."""
+    _check_finances(hass, connection)
+
+    async def work():
+        ledger, prices = _ledger(hass, connection, msg["view"]), hass.data[DOMAIN]["finance_prices"]
+        if ledger is None:
+            return {"ready": False}
+        prices.async_look()
+        return {
+            "ready": True, "edit": _may_edit_money(hass, connection, msg["view"]), "prices": prices.state(),
+            **hass.data[DOMAIN]["finance_analysis"].of(ledger, local_now().date().isoformat(), msg["view"] == FAMILY),
+        }
+
+    await _actual_try(connection, msg, work())
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/finance_kind", vol.Required("category_id"): str, vol.Optional("view", default=FAMILY): _VIEW,
+    vol.Optional("price"): vol.Any(None, vol.In(["auto", *CODES])), vol.Optional("post"): vol.Any(None, vol.In(["auto", *POSTS])),
+})
+@websocket_api.async_response
+async def ws_finance_kind(hass, connection, msg):
+    """Which prices a category follows, and under which heading Nibud counts it."""
+    _check_finances(hass, connection)
+
+    async def work():
+        ledger = _edit_ledger(hass, connection, msg["view"])
+        category = ledger.categories.get(msg["category_id"])
+        if category is None or category["income"] or not (category["id"] in ledger.mine or any(item["category"] == category["id"] for item in ledger.transactions)):
+            raise AccessError("not_found")
+        await hass.data[DOMAIN]["finance_analysis"].async_kind(category["id"], {key: msg[key] for key in ("price", "post") if key in msg})
+        _finance_changed(hass)
+
+    await _actual_try(connection, msg, work())
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/finance_nibud", vol.Required("amounts"): {vol.In(POSTS): vol.All(int, vol.Range(min=0, max=10_000_000))},
+})
+@websocket_api.async_response
+async def ws_finance_nibud(hass, connection, msg):
+    """What a household like this one spends per month, typed over from the advice of Nibud."""
+    _check_money_editor(hass, connection)
+
+    async def work():
+        _edit_ledger(hass, connection)
+        await hass.data[DOMAIN]["finance_analysis"].async_nibud(msg["amounts"], local_now().date().isoformat())
+        _finance_changed(hass)
+
+    await _actual_try(connection, msg, work())
+
+
 # ---- Whose account it is, and the codes in front of it
 
 def _finance_changed(hass) -> None:
@@ -2102,6 +2161,6 @@ def async_register(hass):
         ws_actual_state, ws_actual_connect, ws_actual_choose, ws_actual_disconnect, ws_actual_sync, ws_actual_bank,
         ws_finance, ws_finance_items, ws_finance_category, ws_finance_budget, ws_finance_budget_copy,
         ws_finance_access, ws_finance_owner, ws_finance_unlock, ws_finance_lock, ws_finance_code, ws_finance_code_reset,
-        ws_finance_share, ws_finance_categories_add, ws_finance_categories_give, ws_finance_for, ws_finance_line_for, ws_finance_people,
+        ws_finance_share, ws_finance_categories_add, ws_finance_categories_give, ws_finance_for, ws_finance_line_for, ws_finance_people, ws_finance_analysis, ws_finance_kind, ws_finance_nibud,
     ):
         websocket_api.async_register_command(hass, command)

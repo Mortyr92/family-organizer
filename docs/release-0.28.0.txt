@@ -1,0 +1,21 @@
+Analysis: a page of its own, to see how it goes with the money over months and years.
+
+It is in the menu below Finance, with the same buttons: together, and everybody with accounts of their own. The same codes are in front of it.
+
+- The year in a few numbers, next to the same months of the year before.
+- Where the money flows: what came in on the left, where it went on the right, for a whole year or one month. Tap a name for what is behind it.
+- Month by month: tap a month to see what made the difference with the month before, and with the same month a year before.
+- This year next to the one before, per category. It tells how much of the difference comes from higher prices, and how much you really used more or less.
+- Your own inflation next to that of the Netherlands. The prices come from Statistics Netherlands (CBS), per kind of spending.
+- All years per month, also in the prices of now.
+- Next to a household like yours, with the amounts of Nibud. Its free advice asks for your family, house and income, and gives an amount per heading. You copy those once; the page tells when they are a year old.
+
+Good to know:
+- Only whole months are compared. The month that is going on does not count, and neither does a first month that began halfway.
+- To compare with earlier years, add older transactions in Actual, with a file from your bank.
+- Which prices a category follows, and under which heading of Nibud it counts, is guessed from its name. Change it at the bottom of the page when it is not right.
+- CBS has no prices of a mortgage, for example. That counts as if the price stayed the same.
+- Nibud looks at the whole household. What is paid from own accounts is not in the joint amounts.
+- The table of CBS is the same for everybody. Nothing about your household is sent.
+
+Restart Home Assistant after the update.
