@@ -33,5 +33,6 @@ export const problemText = (code: string, s: Say) => ({
   ah_login: s("Albert Heijn does not accept this. A code works once and only for a short time: sign in again and paste the new one right away.", "Albert Heijn accepteert dit niet. Een code werkt één keer en maar kort: log opnieuw in en plak de nieuwe meteen."),
   ah_blocked: s("Albert Heijn refuses it at the moment. That is not because of your code; try again tomorrow.", "Albert Heijn weigert het op dit moment. Dat ligt niet aan je code; probeer het morgen opnieuw."),
   ah_error: s("Albert Heijn does not answer as expected. Try again later.", "Albert Heijn geeft geen goed antwoord. Probeer het later opnieuw."),
+  finance_locked: s("The page is locked. Open Finance and give the code.", "De pagina is vergrendeld. Open Financiën en geef de code."),
   unauthorized: s("You are not allowed to see what is spent. A parent can change that in Settings, with the family member.", "Je mag de uitgaven niet bekijken. Een ouder kan dat aanpassen in Instellingen, bij het gezinslid."),
 })[code] || s("That did not work. Try again.", "Dat lukte niet. Probeer het opnieuw.");

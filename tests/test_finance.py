@@ -69,6 +69,25 @@ def test_what_is_left_goes_along_and_too_much_comes_off_the_next_month():
     assert rows(ledger, "2026-11")["food"] == (0, 0, 0) and ledger.month("2026-11")["to_budget"] is None
 
 
+def test_a_part_says_nothing_about_the_rest():
+    data = book([
+        item("1", "2026-12-20", 300000, "pay", account="save"), item("2", "2026-12-21", -100000, account="save", transfer="bank"), item("3", "2026-12-21", 100000, transfer="save"),
+        item("4", "2026-12-22", -5000, "food"), item("5", "2026-12-23", -700, "food", account="save"), item("6", "2026-12-24", -100, account="save"),
+    ], [("2026-12", "food", 40000, False)], held={"2026-12": 1000})
+    whole = Ledger(data)
+    joint, own = whole.part(frozenset({"bank"})), whole.part(frozenset({"save"}), planned=False)
+    assert whole.part(frozenset({"bank"})) is joint and joint.partial and not whole.partial
+    # What somebody puts on the joint account is money that comes in there, and has no category to choose.
+    assert joint.months("2026-12-31") == [{"month": "2026-12", "in": 100000, "out": 5000}] and own.months("2026-12-31") == [{"month": "2026-12", "in": 300000, "out": 100800}]
+    assert joint.month("2026-12")["moved"] == {"in": 100000, "out": 0} and own.month("2026-12")["moved"] == {"in": 0, "out": 100000}
+    assert joint.select(category="none") == [] and [value["id"] for value in own.select(category="none")] == ["6"]
+    assert not joint.row(joint.by_id["3"])["sortable"]
+    assert rows(joint, "2026-12")["food"] == (40000, 5000, 35000) and joint.month("2026-12")["to_budget"] == 100000 - 40000 - 1000
+    assert rows(own, "2026-12")["food"] == (0, 700, -700) and own.month("2026-12")["to_budget"] is None
+    assert [value["id"] for value in joint.account_list()] == ["bank"] and "1" not in joint.by_id and joint.select(search="shop 7,00") == []
+    assert whole.months("2026-12-31") == [{"month": "2026-12", "in": 300000, "out": 5800}]
+
+
 def test_take_over_the_plan_of_last_month():
     ledger = Ledger(book([], [("2026-12", "food", 5000, False), ("2026-12", "fuel", 700, False), ("2026-12", "old", 9, False), ("2027-01", "fuel", 1, False)]))
     assert ledger.plan_to_copy("2027-01") == {"food": 5000} and ledger.plan_to_copy("2026-12") == {}

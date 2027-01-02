@@ -47,6 +47,8 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
   kind and a search in all receipts. It never orders or changes anything there. Only for parents, unless you allow it per person
 - Finance (optional): your own [Actual Budget](https://actualbudget.org) on a page with accounts, income and spending per month, transactions to sort,
   the budget per category and the receipts that belong to a payment. Changes go to Actual right away; new transactions come from your bank by way of Actual.
+  Say whose account it is: a joint account is for everybody who may see the page, an account of one person only for the Home Assistant user of that
+  person, with a PIN or password if wanted. The page as a whole can have a code too.
   Only for parents, unless you allow it per person. Uses [actualpy](https://github.com/bvanelli/actualpy), which is installed when you connect Actual
 - Running out (optional): learns how often you buy something and asks a week ahead whether it is almost gone
 - Photo frame with the time and next events for a tablet that nobody uses, on or off for each user or device

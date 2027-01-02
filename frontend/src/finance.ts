@@ -4,7 +4,7 @@ export type Account = { id: string; name: string; off_budget: boolean; bank: str
 export type FlowMonth = { month: string; in: number; out: number };
 export type BudgetRow = { id: string; name: string; budget: number; total: number; left: number };
 export type BudgetGroup = { id: string; name: string; income: boolean; categories: BudgetRow[] };
-export type MonthSheet = { month: string; tracking: boolean; groups: BudgetGroup[]; to_budget: number | null; unsorted: { count: number; in: number; out: number } };
+export type MonthSheet = { month: string; tracking: boolean; partial: boolean; moved: { in: number; out: number }; groups: BudgetGroup[]; to_budget: number | null; unsorted: { count: number; in: number; out: number } };
 export type Choice = { id: string; name: string; income: boolean; categories: { id: string; name: string }[] };
 export type BankProblem = { id: string; name: string; added: number; problem: "login" | "limit" | "first" | "unknown" | "failed" };
 export type ActualState = {
@@ -12,7 +12,11 @@ export type ActualState = {
   bank: { possible: boolean; busy: boolean; auto: boolean; last: string | null; problems: BankProblem[]; added: number };
   budgets?: { id: string; name: string; locked: boolean }[]; certificate?: string;
 };
-export type Finance = { state: ActualState; accounts?: Account[]; months?: FlowMonth[]; month?: MonthSheet; categories?: Choice[]; unsorted?: number };
+export type View = "family" | "own";
+/** Which locks there are and which are open. */
+export type Access = { page_code: boolean; page_open: boolean; page_digits: boolean; own: boolean; name: string | null; person_id: string | null; own_code: boolean; own_open: boolean; own_digits: boolean; nobody: number; admin: boolean };
+export type Owners = Access & { edit: boolean; accounts: { id: string; name: string; closed: boolean; owner: string | null }[]; people: { id: string; name: string; code: boolean }[] };
+export type Finance = { state: ActualState; access: Access; view: View; locked?: "finance_locked" | "finance_own_locked"; accounts?: Account[]; months?: FlowMonth[]; month?: MonthSheet; categories?: Choice[]; unsorted?: number };
 export type Transaction = { id: string; date: string; amount: number; account: string; category: string | null; payee: string; notes: string; split: boolean; cleared: boolean; sortable: boolean; transfer: boolean; start: boolean; receipt: string | null; learns: boolean };
 
 /** '2026-12' and one further is '2027-01'. */
@@ -50,13 +54,18 @@ export function usual(months: FlowMonth[], month: string, count = 6) {
   const before = months.filter(value => value.month < month).slice(-count); return before.length < 2 ? undefined : Math.round(before.reduce((sum, value) => sum + value.out, 0) / before.length);
 }
 /** Why something did not work. */
-export const financeProblem = (code: string, s: Say) => ({
+export const financeProblem = (code: string, s: Say, detail = "") => ({
   actual_login: s("Actual does not accept the password. Check it and try again.", "Actual accepteert het wachtwoord niet. Controleer het en probeer het opnieuw."),
   actual_address: s("Nothing answers at this address, or it is not Actual. Check the address and the port.", "Op dit adres antwoordt niets, of het is geen Actual. Controleer het adres en de poort."),
   actual_budget: s("There is no budget on this server yet, or it was removed. Make one in Actual first.", "Op deze server staat nog geen budget, of het is verwijderd. Maak er eerst een in Actual."),
   actual_locked: s("This budget is encrypted with a password of its own. Family Organizer cannot open that. Switch encryption off in Actual.", "Dit budget is versleuteld met een eigen wachtwoord. Dat kan Family Organizer niet openen. Zet de versleuteling uit in Actual."),
   actual_certificate: s("The certificate of Actual has changed. Connect again in Settings.", "Het certificaat van Actual is veranderd. Koppel opnieuw in Instellingen."),
   actual_gone: s("This was changed or removed in Actual in the meantime. What you see now is up to date again.", "Dit is intussen in Actual veranderd of verwijderd. Wat je nu ziet is weer bijgewerkt."),
+  finance_wrong: s("That code is not right.", "Die code klopt niet."),
+  finance_wait: s(`Too many wrong codes. Wait ${detail || "a few"} minutes.`, `Te vaak een verkeerde code. Wacht ${detail || "een paar"} ${detail === "1" ? "minuut" : "minuten"}.`),
+  finance_locked: s("The page is locked. Give the code again.", "De pagina is vergrendeld. Geef de code opnieuw."),
+  finance_own_locked: s("Open your own accounts first with your code.", "Open eerst je eigen rekeningen met je code."),
+  finance_not_yours: s("This account belongs to somebody else. Only that person can give it away.", "Deze rekening is van iemand anders. Alleen diegene kan hem weggeven."),
   unauthorized: s("You are not allowed to do this. A parent can change that in Settings, with the family member.", "Dit mag je niet. Een ouder kan dat aanpassen in Instellingen, bij het gezinslid."),
 })[code] || s("That did not work with Actual. Try again later.", "Dat lukte niet met Actual. Probeer het later opnieuw.");
 /** What is wrong with the bank of one account. */

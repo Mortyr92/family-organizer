@@ -23,6 +23,7 @@ class FakeActual:
         self.budgets = [{"id": "home", "name": "Gezin", "locked": False}]
         self.trusted = self.problem = None
         self.done: list = []
+        self.more = {"x": "ABN"}
         self.transactions = [self.item("1", "2026-10-05", -2000, None, "Albert Heijn 1"), self.item("2", "2026-10-04", -3000, None, "Shell"), self.item("3", "2026-10-02", 250000, "pay", "Boss")]
         self.plan = [{"month": "2026-10", "category": "food", "amount": 40000, "carry": False}]
 
@@ -48,7 +49,8 @@ class FakeActual:
                     raise fake.problem
                 assert (address, token, certificate) == (ADDRESS, "the-key", "PEM")
                 return {
-                    "tracking": False, "accounts": [{"id": "bank", "name": "Revolut", "off_budget": False, "closed": False, "bank": "enableBanking", "synced": None}],
+                    "tracking": False, "accounts": [{"id": "bank", "name": "Revolut", "off_budget": False, "closed": False, "bank": "enableBanking", "synced": None}] + [
+                        {"id": key, "name": name, "off_budget": False, "closed": False, "bank": "enableBanking", "synced": None} for key, name in fake.more.items()],
                     "groups": [{"id": "g", "name": "Daily", "income": False, "hidden": False}, {"id": "i", "name": "In", "income": True, "hidden": False}],
                     "categories": [{"id": "food", "name": "Food", "group": "g", "income": False, "hidden": False}, {"id": "pay", "name": "Pay", "group": "i", "income": True, "hidden": False}],
                     "budgets": [dict(value) for value in fake.plan], "held": {}, "transactions": [dict(value) for value in fake.transactions],
@@ -120,7 +122,7 @@ async def test_the_whole_way(hass, actual, admin, sync, hass_storage):
     assert state["connected"] and state["budget"] == "Gezin" and state["budgets"] == [] and state["problem"] is None
     # The password is nowhere, and the key never goes to a page.
     assert PASSWORD not in json.dumps(hass_storage) and "the-key" in json.dumps(hass_storage["family_organizer.actual"])
-    assert "the-key" not in json.dumps([state, (await admin.call("finance"))["result"], (await admin.call("list"))])
+    assert "the-key" not in json.dumps([state, (await admin.call("finance"))["result"], (await admin.call("list", resource="settings"))["result"]])
 
     result = (await admin.call("finance"))["result"]
     assert result["month"]["month"] == "2026-10" and result["months"] == [{"month": "2026-10", "in": 250000, "out": 5000}] and result["unsorted"] == 2
@@ -228,6 +230,156 @@ async def test_asking_the_bank(hass, actual, admin, sync, freezer):
         sync._again(None)
         await done(hass)
     assert sum(value[0] == "bank" for value in actual.done) == 3
+
+
+# ---- Whose account it is, and the codes
+
+
+@pytest.fixture
+async def home(hass, actual, hass_ws_client, admin, stores, hass_admin_user):
+    """A household with a joint account, and one of each of the parents."""
+    actual.more = {"his": "Mine", "hers": "Anna private"}
+    actual.transactions += [{**actual.item(f"{key}1", "2026-10-06", -amount, None, "Secret shop"), "account": key} for key, amount in (("his", 1100), ("hers", 2200))]
+    anna = MockUser(groups=[]).add_to_hass(hass)
+    stores["people"].data["items"] += [
+        {"id": "joost", "name": "Joost", "role": "parent_admin", "user_id": hass_admin_user.id}, {"id": "anna", "name": "Anna", "role": "parent", "user_id": anna.id},
+        {"id": "child", "name": "Child", "role": "child", "user_id": "nobody"}, {"id": "loose", "name": "Loose", "role": "parent"},
+    ]
+    token = await hass.auth.async_create_refresh_token(anna, "https://example.test")
+
+    async def another():
+        return Client(await hass_ws_client(hass, hass.auth.async_create_access_token(token)))
+
+    await admin.call("actual_connect", address=ADDRESS, password=PASSWORD, trust=SEAL)
+    return SimpleNamespace(joost=admin, anna=await another(), another=another, actual=actual)
+
+
+async def give(client, **owners):
+    for account, owner in owners.items():
+        assert (await client.call("finance_owner", account_id=account, owner=owner))["success"], account
+
+
+async def test_an_account_of_one_person_is_only_for_that_person(home):
+    for client in (home.joost, home.anna):
+        assert len((await client.call("finance"))["result"]["accounts"]) == 3  # Before the first choice everything is joint.
+    await give(home.joost, his="joost", hers="anna")
+    for client, own, other in ((home.joost, "his", "hers"), (home.anna, "hers", "his")):
+        joint = (await client.call("finance"))["result"]
+        assert [value["id"] for value in joint["accounts"]] == ["bank"] and joint["access"]["own"] and joint["month"]["partial"]
+        mine = (await client.call("finance", view="own"))["result"]
+        assert [value["id"] for value in mine["accounts"]] == [own] and mine["month"]["to_budget"] is None
+        # Nothing of the other one in any answer, whatever is asked for. An administrator is no exception.
+        answers = [joint, mine] + [(await client.call("finance_items", view=view, **values))["result"] for view in ("family", "own") for values in ({}, {"search": "secret"}, {"account": other}, {"category": "none"})]
+        text = json.dumps(answers)
+        assert f'"{other}' not in text and {"his": "11", "hers": "22"}[other] + "00" not in text
+        assert (await client.call("finance_category", ids=[f"{other}1"], category_id="food"))["error"]["code"] == "actual_gone"
+        assert (await client.call("finance_category", ids=[f"{other}1"], category_id="food", view="own"))["error"]["code"] == "actual_gone"
+        assert (await client.call("finance_category", ids=[f"{own}1"], category_id="food"))["error"]["code"] == "actual_gone"
+    # The same shop on the account of somebody else is not touched either.
+    assert (await home.joost.call("finance_category", ids=["his1"], category_id="food", view="own", remember=True))["result"] == {"changed": 1}
+    assert home.actual.done[-1] == ("category", ["his1"], "food", True)
+
+
+async def test_whose_account_it_is(home, child):
+    await give(home.joost, hers="anna")
+    found = (await home.joost.call("finance_access"))["result"]
+    assert {value["id"]: value["owner"] for value in found["accounts"]} == {"bank": "family", "his": "family", "hers": "anna"}
+    assert [value["id"] for value in found["people"]] == ["joost", "anna"]  # A child, or somebody without a user, cannot open it.
+    for owner in ("joost", "family"):
+        assert (await home.joost.call("finance_owner", account_id="hers", owner=owner))["error"]["code"] == "finance_not_yours"
+    for owner in ("child", "loose", "stranger"):
+        assert (await home.joost.call("finance_owner", account_id="bank", owner=owner))["error"]["code"] == "not_found"
+    assert (await home.joost.call("finance_owner", account_id="nothing", owner="family"))["error"]["code"] == "not_found"
+    for command, values in {"finance_access": {}, "finance_owner": {"account_id": "bank", "owner": "family"}, "finance_unlock": {"code": "1234"}, "finance_code": {"which": "own", "code": "1234"}}.items():
+        assert (await child.call(command, **values))["error"]["code"] == "unauthorized"
+    # A new account waits until somebody says whose it is, and its name is only for who can do that.
+    home.actual.more["new"] = "New one"
+    await home.joost.call("actual_sync")
+    result = (await home.joost.call("finance"))["result"]
+    assert result["access"]["nobody"] == 1 and "new" not in [value["id"] for value in result["accounts"]]
+    await give(home.joost, new="family")
+    assert "new" in [value["id"] for value in (await home.anna.call("finance"))["result"]["accounts"]]
+    await give(home.anna, hers="family")
+    assert not (await home.anna.call("finance"))["result"]["access"]["own"]
+
+
+async def test_an_own_code(hass, home, freezer):
+    await give(home.joost, hers="anna")
+    assert (await home.anna.call("finance_code", which="own", code="123"))["error"]["code"] == "invalid_format"
+    assert (await home.anna.call("finance_code", which="own", code="2468"))["result"]["own_open"]
+    other = await home.another()
+    result = (await other.call("finance", view="own"))["result"]
+    assert result["locked"] == "finance_own_locked" and "accounts" not in result and "month" not in result and result["access"]["own_digits"]
+    assert "accounts" in (await other.call("finance"))["result"]
+    for command, values in {"finance_items": {"view": "own"}, "finance_category": {"view": "own", "ids": ["hers1"], "category_id": None}, "finance_code": {"which": "own", "code": None}, "finance_owner": {"account_id": "hers", "owner": "family"}}.items():
+        assert (await other.call(command, **values))["error"]["code"] == "finance_own_locked", command
+    assert (await other.call("finance_unlock", code="1111", view="own"))["error"]["code"] == "finance_wrong"
+    assert (await other.call("finance_unlock", code="2468", view="own"))["result"]["own_open"]
+    assert (await other.call("finance_items", view="own"))["result"]["count"] == 1
+    await other.call("finance_lock")
+    assert (await other.call("finance", view="own"))["result"]["locked"]
+    # An administrator can only remove a forgotten code, and does not see more by it.
+    assert (await home.anna.call("finance_code_reset", person_id="anna"))["error"]["code"] == "unauthorized"
+    assert (await home.joost.call("finance_code_reset", person_id="anna"))["success"]
+    assert not (await home.joost.call("finance"))["result"]["access"]["own"]
+    assert (await home.joost.call("finance_items", view="own"))["error"]["code"] == "not_found"
+    assert (await other.call("finance_items", view="own"))["result"]["count"] == 1
+
+
+async def test_guessing_gets_slow_and_an_open_page_closes(hass, home):
+    access = hass.data["family_organizer"]["finance_access"]
+    now = [1000.0]
+    access._clock = access._guard._clock = lambda: now[0]
+    await give(home.joost, hers="anna")
+    await home.anna.call("finance_code", which="own", code="2468")
+    now[0] += 3601
+    assert (await home.anna.call("finance", view="own"))["result"]["locked"]
+    for _ in range(5):
+        assert (await home.anna.call("finance_unlock", code="0000", view="own"))["error"]["code"] == "finance_wrong"
+    error = (await (await home.another()).call("finance_unlock", code="2468", view="own"))["error"]
+    assert (error["code"], error["message"]) == ("finance_wait", "1")
+    now[0] += 61
+    assert (await home.anna.call("finance_unlock", code="2468", view="own"))["result"]["own_open"]
+
+
+async def test_a_code_for_the_page(hass, home, hass_storage):
+    await give(home.joost, hers="anna")
+    await home.anna.call("finance_code", which="own", code="2468")
+    assert (await home.joost.call("finance_code", which="page", code="open sesame"))["result"]["page_open"]
+    other = await home.another()
+    for command, values in {"finance_items": {}, "purchases": {}, "purchase": {"purchase_id": "x"}, "finance_budget": {"month": "2026-10", "category_id": "food", "amount": 1}, "finance_budget_copy": {"month": "2026-10"}}.items():
+        assert (await other.call(command, **values))["error"]["code"] == "finance_locked", command
+    result = (await other.call("finance"))["result"]
+    assert result["locked"] == "finance_locked" and "accounts" not in result and not result["access"]["page_digits"]
+    # The code of the page does not open what is of one person; the own code opens both.
+    assert (await other.call("finance_unlock", code="open sesame"))["result"]["page_open"]
+    assert (await other.call("finance", view="own"))["result"]["locked"] == "finance_own_locked" and (await other.call("purchases"))["success"]
+    third = await home.another()
+    state = (await third.call("finance_unlock", code="2468"))["result"]
+    assert state["page_open"] and state["own_open"]
+    # Another code closes it everywhere else, and no code is readable anywhere.
+    assert (await third.call("finance_code", which="page", code="9999"))["success"]
+    assert (await other.call("finance"))["result"]["locked"] == "finance_locked"
+    stored = json.dumps(hass_storage["family_organizer.finance_access"])
+    assert "sesame" not in stored and hass_storage["family_organizer.finance_access"]["data"]["page"].keys() == {"hash", "digits"}
+    assert "2468" not in json.dumps((await home.joost.call("finance_access"))["result"]) and "hash" not in json.dumps((await home.joost.call("finance_access"))["result"])
+    await other.call("finance_lock")
+    assert (await other.call("finance_code", which="page", code=None))["error"]["code"] == "finance_locked"
+    assert (await home.joost.call("finance_code", which="page", code=None))["success"]  # Forgotten: an administrator.
+    assert "accounts" in (await other.call("finance"))["result"]
+
+
+async def test_a_parent_pin_on_the_wall_does_not_open_an_own_account(hass, home, hass_ws_client, stores):
+    from custom_components.family_organizer.pin_guard import hash_pin
+
+    await give(home.joost, hers="anna")
+    next(value for value in stores["people"].data["items"] if value["id"] == "anna")["pin_hash"] = hash_pin("1357")
+    user = MockUser(groups=[]).add_to_hass(hass)
+    token = await hass.auth.async_create_refresh_token(user, "https://example.test")
+    wall = Client(await hass_ws_client(hass, hass.auth.async_create_access_token(token)))
+    assert (await wall.call("verify_pin", person_id="anna", pin="1357"))["success"]
+    assert [value["id"] for value in (await wall.call("finance"))["result"]["accounts"]] == ["bank", "his"]
+    assert (await wall.call("finance_items", view="own"))["error"]["code"] == "not_found"
 
 
 # ---- Matching what the bank says with what is there

@@ -1,18 +1,46 @@
 import { css, html, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
-import { bankProblem, fill, financeProblem, shiftMonth, spending, sums, toCents, typed, usual, type ActualState, type BudgetGroup, type BudgetRow, type Finance, type Transaction } from "./finance";
+import { bankProblem, fill, financeProblem, shiftMonth, spending, sums, toCents, typed, usual, type Access, type ActualState, type BudgetGroup, type BudgetRow, type Finance, type Owners, type Transaction, type View } from "./finance";
 import { Part } from "./purchases-page";
 import { howMuch, type Receipt } from "./purchases";
 
 type Tab = "overview" | "items" | "budget" | "receipts";
 type Filters = { month: string; search: string; account: string; category: string };
 const LIMIT = 100;
+/** Nobody touched the page for this long: then the codes are asked again. */
+const IDLE = 5 * 60_000;
+
+/** What the page and the settings share about codes. */
+class Coded extends Part {
+  /** The code that is being set now. */
+  @state() protected setting?: "page" | "own";
+  protected why(error: unknown) { const { code, message } = (error || {}) as { code?: string; message?: string }; return financeProblem(code || "", this.s, code === "finance_wait" ? message : ""); }
+  protected async setCode(which: "page" | "own", code: string | null) {
+    this.busy = true; this.problem = "";
+    try { await this.call("finance_code", { which, code }); this.setting = undefined; return true; } catch (error) { this.problem = this.why(error); return false; } finally { await this.load(); this.busy = false; }
+  }
+  private async submitCode(event: SubmitEvent, which: "page" | "own") {
+    event.preventDefault(); const form = event.currentTarget as HTMLFormElement, values = new FormData(form), code = String(values.get("code") || "");
+    if (code.length < 4) { this.problem = this.s("Use at least four characters.", "Gebruik minstens vier tekens."); return; }
+    if (code !== values.get("again")) { this.problem = this.s("The two codes are not the same.", "De twee codes zijn niet hetzelfde."); return; }
+    if (await this.setCode(which, code)) form.reset();
+  }
+  protected codeForm(which: "page" | "own") {
+    return html`<form class="ask" @submit=${(e: SubmitEvent) => void this.submitCode(e, which)}>
+      <label>${this.s("New PIN or password", "Nieuwe pincode of wachtwoord")}<input name="code" type="password" autocomplete="new-password" minlength="4" maxlength="64" required></label>
+      <label>${this.s("Once more", "Nog een keer")}<input name="again" type="password" autocomplete="new-password" maxlength="64" required></label>
+      <div class="row"><button class="primary" ?disabled=${this.busy}>${this.s("Save", "Opslaan")}</button><button type="button" class="text" @click=${() => { this.setting = undefined; this.problem = ""; }}>${this.s("Cancel", "Annuleren")}</button></div></form>`;
+  }
+}
 
 /** Money of the household: what comes in and goes out, the transactions, the budget and the receipts. */
-export class FamilyOrganizerFinance extends Part {
+export class FamilyOrganizerFinance extends Coded {
   @property({ attribute: false }) lists: { id: string; name: string }[] = [];
   @property({ type: Boolean }) canAdd = false;
+  /** The page with receipts opens here too, so it is behind the same lock. */
+  @property() start: Tab = "overview";
   @state() private tab: Tab = "overview";
+  @state() private view: View = "family";
   @state() private data?: Finance;
   @state() private month = "";
   @state() private filters: Filters = { month: "", search: "", account: "", category: "" };
@@ -28,21 +56,47 @@ export class FamilyOrganizerFinance extends Part {
   private wait = 0; private sequence = 0;
 
   constructor() { super(); this.about = ["finance", "purchases"]; }
+  private touched = Date.now(); private idle = 0;
+  private touch = () => { this.touched = Date.now(); };
+  /** Also when a phone slept: then the time went on and the clock here did not. */
+  private look = () => { if (this.coded && !this.data?.locked && Date.now() - this.touched > IDLE) void this.lock(); };
+  private get coded() { const access = this.data?.access; return !!access && (access.page_code || (access.own && access.own_code)); }
+  connectedCallback() {
+    super.connectedCallback(); this.tab = this.start; this.touched = Date.now(); this.idle = window.setInterval(this.look, 15_000);
+    for (const name of ["pointerdown", "keydown", "wheel", "touchmove"]) window.addEventListener(name, this.touch, { passive: true }); document.addEventListener("visibilitychange", this.look);
+  }
+  disconnectedCallback() {
+    clearInterval(this.idle); for (const name of ["pointerdown", "keydown", "wheel", "touchmove"]) window.removeEventListener(name, this.touch); document.removeEventListener("visibilitychange", this.look);
+    // Who leaves the page closes the door.
+    if (this.coded) void this.call("finance_lock").catch(() => undefined);
+    this.data = undefined; this.items = undefined; this.loose = []; this.receipts = {}; this.view = "family"; super.disconnectedCallback();
+  }
+  private async lock() { this.items = undefined; this.loose = []; this.receipts = {}; this.sorted = undefined; this.setting = undefined; this.data = undefined; try { await this.call("finance_lock"); } catch { /* The server closes it by itself as well. */ } await this.load(); }
+  private async unlock(event: SubmitEvent) {
+    event.preventDefault(); const form = event.currentTarget as HTMLFormElement, code = String(new FormData(form).get("code") || ""); if (!code) return;
+    this.busy = true; this.problem = ""; form.reset();
+    try { await this.call("finance_unlock", { code, view: this.view }); this.touch(); await this.load(); } catch (error) { this.problem = this.why(error); } finally { this.busy = false; }
+    await this.updateComplete; (this.renderRoot.querySelector("form.lock input") as HTMLElement | null)?.focus();
+  }
+  private show(view: View) { if (view === this.view) return; this.view = view; this.choose("overview"); this.setting = undefined; this.data = this.data && { ...this.data, month: undefined, locked: undefined }; this.items = undefined; this.receipts = {}; this.filters = { month: "", search: "", account: "", category: "" }; void this.load(); }
+  /** Changing something: on an own account always, and on those of the household who may manage the settings. */
+  private get edits() { return this.view === "own" || !!this.data?.state.edit; }
   private cents = (value: number, whole = false) => new Intl.NumberFormat(this.language, { style: "currency", currency: "EUR", ...(whole ? { maximumFractionDigits: 0 } : {}) }).format(value / 100);
   private get today() { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`; }
   private long = (month: string) => this.day(`${month}-01`, { month: "long", year: "numeric" });
-  protected why(error: unknown) { const code = (error as { code?: string })?.code || ""; return financeProblem(code, this.s); }
   protected updated(changed: PropertyValues) { super.updated(changed); if (changed.has("tab") && changed.get("tab") !== undefined) (this.renderRoot.querySelector(".tabs .active") as HTMLElement | null)?.scrollIntoView({ block: "nearest", inline: "nearest" }); }
 
   protected async load() {
     const sequence = ++this.sequence;
     try {
-      const data = await this.call<Finance>("finance", this.month ? { month: this.month } : {});
-      const [found, loose] = data.state.ready ? await Promise.all([
-        this.call<{ items: Transaction[]; count: number; total: number }>("finance_items", { ...this.filters, search: this.filters.search.trim(), limit: this.shown }),
-        this.call<{ items: Transaction[] }>("finance_items", { category: "none", limit: 5 }),
+      const data = await this.call<Finance>("finance", { view: this.view, ...(this.month ? { month: this.month } : {}) });
+      const [found, loose] = data.state.ready && !data.locked ? await Promise.all([
+        this.call<{ items: Transaction[]; count: number; total: number }>("finance_items", { ...this.filters, view: this.view, search: this.filters.search.trim(), limit: this.shown }),
+        this.call<{ items: Transaction[] }>("finance_items", { view: this.view, category: "none", limit: 5 }),
       ]) : [undefined, undefined];
       if (sequence !== this.sequence) return;
+      // The last own account went to somebody else: then there is only the page of the household.
+      if (this.view === "own" && !data.access.own) { this.view = "family"; void this.load(); return; }
       this.data = data; this.month = data.month?.month || this.month; this.items = found?.items; this.count = found?.count || 0; this.total = found?.total || 0; this.loose = loose?.items || [];
     } catch (error) { if (sequence === this.sequence) this.problem = this.why(error); }
   }
@@ -68,9 +122,16 @@ export class FamilyOrganizerFinance extends Part {
 
   render() {
     const tabs: [Tab, string, string][] = [["overview", "mdi:chart-bar", this.s("Overview", "Overzicht")], ["items", "mdi:format-list-bulleted", this.s("Transactions", "Transacties")], ["budget", "mdi:wallet-outline", "Budget"], ["receipts", "mdi:receipt-text-outline", this.s("Receipts", "Bonnen")]];
-    return html`<nav class="tabs" role="tablist" aria-label=${this.s("Finance", "Financiën")}>${tabs.map(([id, icon, name]) => html`<button role="tab" aria-selected=${this.tab === id} class=${this.tab === id ? "active" : ""} @click=${() => this.choose(id)}><ha-icon icon=${icon}></ha-icon><span>${name}</span></button>`)}</nav>
+    const data = this.data, access = data?.access;
+    if (data?.locked === "finance_locked") return this.door(access!.page_digits, this.s("This page is locked", "Deze pagina is beveiligd"), access!.own && access!.own_code ? this.s("Give the code of the page, or your own.", "Geef de code van de pagina, of die van jezelf.") : this.s("Give the code to see it.", "Geef de code om hem te bekijken."));
+    const shown = this.view === "own" ? tabs.filter(([id]) => id === "overview" || id === "items") : tabs;
+    return html`${access?.own || this.coded ? html`<div class="row top">${access?.own ? html`<div class="views" role="group" aria-label=${this.s("Whose accounts", "Van wie")}>${([["family", "mdi:account-group", this.s("Together", "Gezamenlijk")], ["own", access.own_code ? access.own_open ? "mdi:lock-open-variant-outline" : "mdi:lock-outline" : "mdi:account", this.s("Mine", "Van mij")]] as [View, string, string][]).map(([id, icon, name]) => html`<button class=${this.view === id ? "active" : ""} aria-pressed=${this.view === id} @click=${() => this.show(id)}><ha-icon icon=${icon}></ha-icon>${name}</button>`)}</div>` : nothing}${this.coded && data?.locked !== "finance_own_locked" && (access!.page_code || access!.own_open) ? html`<button class="text lock-now" @click=${() => void this.lock()}><ha-icon icon="mdi:lock-outline"></ha-icon>${this.s("Lock", "Vergrendelen")}</button>` : nothing}</div>` : nothing}
+      ${data?.locked === "finance_own_locked" ? this.door(access!.own_digits, this.s("Your own accounts", "Je eigen rekeningen"), this.s("Give your code. Only you can see them.", "Geef je code. Alleen jij kunt ze zien.")) : html`<nav class="tabs" role="tablist" aria-label=${this.s("Finance", "Financiën")}>${shown.map(([id, icon, name]) => html`<button role="tab" aria-selected=${this.tab === id} class=${this.tab === id ? "active" : ""} @click=${() => this.choose(id)}><ha-icon icon=${icon}></ha-icon><span>${name}</span></button>`)}</nav>
       ${this.problem ? html`<p class="problem" role="alert">${this.problem}</p>` : nothing}${this.told ? html`<p class="told" role="status">${this.told}</p>` : nothing}
-      ${this.tab === "receipts" ? html`<family-organizer-purchases .hass=${this.hass} .language=${this.language} .lists=${this.lists} .canAdd=${this.canAdd} @settings=${this.settings}></family-organizer-purchases>` : this.money_()}`;
+      ${this.tab === "receipts" ? !data ? html`<p class="muted" role="status">${this.s("Loading…", "Laden…")}</p>` : html`<family-organizer-purchases .hass=${this.hass} .language=${this.language} .lists=${this.lists} .canAdd=${this.canAdd} @settings=${this.settings}></family-organizer-purchases>` : this.money_()}`}`;
+  }
+  private door(digits: boolean, title: string, text: string) {
+    return html`<section class="card center"><ha-icon icon="mdi:lock-outline"></ha-icon><h3>${title}</h3><p class="muted">${text}</p>${this.problem ? html`<p class="problem" role="alert">${this.problem}</p>` : nothing}<form class="lock" @submit=${(e: SubmitEvent) => void this.unlock(e)}><input name="code" type="password" inputmode=${digits ? "numeric" : "text"} autocomplete="off" maxlength="64" aria-label=${this.s("PIN or password", "Pincode of wachtwoord")} autofocus required><button class="primary" ?disabled=${this.busy}>${this.s("Open", "Openen")}</button></form></section>`;
   }
   private settings = () => this.dispatchEvent(new CustomEvent("settings"));
   private money_() {
@@ -92,18 +153,24 @@ export class FamilyOrganizerFinance extends Part {
     const top = Math.max(...row.flatMap(value => [value.in, value.out]), 1), net = flow.in - flow.out, mean = usual(months, sheet.month), went = spending(sheet), most = Math.max(...went.map(value => Math.max(value.total, value.budget)), 1);
     const on = data.accounts!.filter(item => !item.off_budget), off = data.accounts!.filter(item => item.off_budget), sum = (items: typeof on) => items.reduce((all, item) => all + item.balance, 0);
     const height = (value: number) => `height:${Math.max(value / top * 100, 0)}%`;
-    return html`<div class="split"><section class="card">${this.monthSwitch(data)}
+    return html`${data.access.nobody ? html`<div class="warning note" role="status"><ha-icon icon="mdi:account-question-outline"></ha-icon><p>${data.access.nobody === 1 ? this.s("One account is not shown yet, because nobody said whose it is.", "Eén rekening wordt nog niet getoond, omdat nog niet gekozen is van wie die is.") : this.s(`${data.access.nobody} accounts are not shown yet, because nobody said whose they are.`, `${data.access.nobody} rekeningen worden nog niet getoond, omdat nog niet gekozen is van wie ze zijn.`)}</p><button @click=${this.settings}>${this.s("Choose", "Kiezen")}</button></div>` : nothing}
+      <div class="split"><section class="card">${this.monthSwitch(data)}
         <dl class="flow"><div><dt><i class="in"></i>${this.s("In", "Erin")}</dt><dd>${this.cents(flow.in)}</dd></div><div><dt><i class="out"></i>${this.s("Out", "Eruit")}</dt><dd>${this.cents(flow.out)}</dd></div><div class="net"><dt>${net < 0 ? this.s("Short", "Tekort") : this.s("Left over", "Over")}</dt><dd class=${net < 0 ? "minus" : "plus"}>${this.cents(Math.abs(net))}</dd></div></dl>
         ${mean === undefined ? nothing : html`<p class="muted small">${this.s(`Usually ${this.cents(mean, true)} goes out in a month.`, `Gemiddeld gaat er ${this.cents(mean, true)} per maand uit.`)}</p>`}
         ${row.length > 1 ? html`<div class="bars" role="group" aria-label=${this.s("Choose a month", "Kies een maand")}>${row.map(value => html`<button class=${value.month === sheet.month ? "active" : ""} aria-pressed=${value.month === sheet.month} title=${`${this.long(value.month)}: ${this.s("in", "erin")} ${this.cents(value.in)}, ${this.s("out", "eruit")} ${this.cents(value.out)}`} aria-label=${`${this.long(value.month)}: ${this.s("in", "erin")} ${this.cents(value.in)}, ${this.s("out", "eruit")} ${this.cents(value.out)}`} @click=${() => this.go(value.month)}><span class="pair"><i class="in" style=${height(value.in)}></i><i class="out" style=${height(value.out)}></i></span><small>${this.day(`${value.month}-01`, { month: "short" }).replace(".", "")}</small></button>`)}</div>` : nothing}</section>
-      <section class="card"><div class="head"><h3>${this.s("Accounts", "Rekeningen")}</h3><b class="total">${this.cents(sum(on))}</b></div>
+      <section class="card"><div class="head"><h3>${this.view === "own" ? this.s("Your own accounts", "Je eigen rekeningen") : data.access.own || data.month!.partial ? this.s("Joint accounts", "Gezamenlijke rekeningen") : this.s("Accounts", "Rekeningen")}</h3><b class="total">${this.cents(sum(on))}</b></div>
         <ul class="accounts">${on.map(item => html`<li><button @click=${() => this.open({ account: item.id })}><ha-icon icon=${item.bank ? "mdi:bank-outline" : "mdi:wallet-outline"}></ha-icon><span>${item.name}</span><b class=${item.balance < 0 ? "minus" : ""}>${this.cents(item.balance)}</b></button></li>`)}</ul>
         ${off.length ? html`<h4>${this.s("Outside the budget", "Buiten het budget")}</h4><ul class="accounts">${off.map(item => html`<li><button @click=${() => this.open({ account: item.id })}><ha-icon icon="mdi:chart-line"></ha-icon><span>${item.name}</span><b class=${item.balance < 0 ? "minus" : ""}>${this.cents(item.balance)}</b></button></li>`)}</ul>` : nothing}
         ${this.bank(data.state)}</section>
-      ${data.unsorted ? html`<section class="card wide"><div class="head"><h3>${this.s("Still to sort", "Nog indelen")}<span class="badge">${data.unsorted}</span></h3>${data.unsorted > this.loose.length ? html`<button class="text" @click=${() => this.open({ category: "none" })}>${this.s("See all", "Alles bekijken")}</button>` : nothing}</div><p class="muted small">${data.state.edit ? this.s("Choose where it belongs. Then the overview and the budget are right.", "Kies waar het bij hoort. Dan kloppen het overzicht en het budget.") : this.s("These have no category yet.", "Deze hebben nog geen categorie.")}</p>${this.remember()}<ul class="items">${this.loose.map(item => this.item(item, data))}</ul></section>` : this.sorted ? html`<section class="card wide">${this.remember()}</section>` : nothing}
-      <section class="card wide"><div class="head"><h3>${this.s("Where it went", "Waar het heen ging")}</h3><button class="text" @click=${() => this.choose("budget")}>${this.s("To the budget", "Naar het budget")}</button></div>
-        ${went.length || sheet.unsorted.out ? html`<ul class="kinds">${went.map(value => html`<li><button @click=${() => this.open({ month: sheet.month, category: value.id })}><span class="name">${value.name}<small class="muted">${value.group}</small></span><b>${this.cents(value.total)}</b><span class="track"><i class=${value.budget && value.left < 0 ? "over" : ""} style=${`width:${Math.max(value.total / most * 100, 1)}%`}></i>${value.budget > 0 ? html`<em style=${`left:${value.budget / most * 100}%`} title=${this.s(`Planned: ${this.cents(value.budget)}`, `Gepland: ${this.cents(value.budget)}`)}></em>` : nothing}</span></button></li>`)}
-          ${sheet.unsorted.out ? html`<li><button @click=${() => this.open({ month: sheet.month, category: "none" })}><span class="name">${this.s("Not sorted yet", "Nog niet ingedeeld")}</span><b>${this.cents(sheet.unsorted.out)}</b><span class="track"><i class="none" style=${`width:${Math.min(Math.max(sheet.unsorted.out / most * 100, 1), 100)}%`}></i></span></button></li>` : nothing}</ul>${went.some(value => value.budget > 0) ? html`<p class="muted small legend"><em></em>${this.s("The line is what was planned.", "Het streepje is wat er gepland was.")}</p>` : nothing}` : html`<p class="muted">${this.s("Nothing went out in this month yet.", "In deze maand is er nog niets uitgegaan.")}</p>`}</section></div>`;
+      ${data.unsorted ? html`<section class="card wide"><div class="head"><h3>${this.s("Still to sort", "Nog indelen")}<span class="badge">${data.unsorted}</span></h3>${data.unsorted > this.loose.length ? html`<button class="text" @click=${() => this.open({ category: "none" })}>${this.s("See all", "Alles bekijken")}</button>` : nothing}</div><p class="muted small">${this.edits ? this.s("Choose where it belongs. Then the overview and the budget are right.", "Kies waar het bij hoort. Dan kloppen het overzicht en het budget.") : this.s("These have no category yet.", "Deze hebben nog geen categorie.")}</p>${this.remember()}<ul class="items">${this.loose.map(item => this.item(item, data))}</ul></section>` : this.sorted ? html`<section class="card wide">${this.remember()}</section>` : nothing}
+      <section class="card wide"><div class="head"><h3>${this.s("Where it went", "Waar het heen ging")}</h3>${this.view === "own" ? nothing : html`<button class="text" @click=${() => this.choose("budget")}>${this.s("To the budget", "Naar het budget")}</button>`}</div>
+        ${went.length || sheet.unsorted.out || sheet.moved.out ? html`<ul class="kinds">${went.map(value => html`<li><button @click=${() => this.open({ month: sheet.month, category: value.id })}><span class="name">${value.name}<small class="muted">${value.group}</small></span><b>${this.cents(value.total)}</b><span class="track"><i class=${value.budget && value.left < 0 ? "over" : ""} style=${`width:${Math.max(value.total / most * 100, 1)}%`}></i>${value.budget > 0 ? html`<em style=${`left:${value.budget / most * 100}%`} title=${this.s(`Planned: ${this.cents(value.budget)}`, `Gepland: ${this.cents(value.budget)}`)}></em>` : nothing}</span></button></li>`)}
+          ${sheet.unsorted.out ? html`<li><button @click=${() => this.open({ month: sheet.month, category: "none" })}><span class="name">${this.s("Not sorted yet", "Nog niet ingedeeld")}</span><b>${this.cents(sheet.unsorted.out)}</b><span class="track"><i class="none" style=${`width:${Math.min(Math.max(sheet.unsorted.out / most * 100, 1), 100)}%`}></i></span></button></li>` : nothing}
+          ${sheet.moved.out ? html`<li><button @click=${() => this.open({ month: sheet.month })}><span class="name">${this.view === "own" ? this.s("To other accounts at home", "Naar andere rekeningen thuis") : this.s("To accounts of one person", "Naar rekeningen van één persoon")}</span><b>${this.cents(sheet.moved.out)}</b><span class="track"><i class="none" style=${`width:${Math.min(Math.max(sheet.moved.out / most * 100, 1), 100)}%`}></i></span></button></li>` : nothing}</ul>${went.some(value => value.budget > 0) ? html`<p class="muted small legend"><em></em>${this.s("The line is what was planned.", "Het streepje is wat er gepland was.")}</p>` : nothing}` : html`<p class="muted">${this.s("Nothing went out in this month yet.", "In deze maand is er nog niets uitgegaan.")}</p>`}</section>${this.view === "own" ? this.security(data.access) : nothing}</div>`;
+  }
+  private security(access: Access) {
+    return html`<section class="card wide"><h3>${this.s("Your code", "Jouw code")}</h3><p class="muted small">${access.own_code ? this.s("Your own accounts open with your code. It is asked again when you leave the page, or do not touch it for five minutes.", "Je eigen rekeningen gaan open met je code. Die wordt opnieuw gevraagd als je de pagina verlaat of vijf minuten niets doet.") : this.s("Only your own Home Assistant account sees this. With a code it also stays closed when somebody has your phone.", "Alleen jouw eigen Home Assistant-account ziet dit. Met een code blijft het ook dicht als iemand je telefoon heeft.")}</p>
+      ${this.setting === "own" ? this.codeForm("own") : html`<div class="row"><button class=${access.own_code ? "" : "primary"} @click=${() => { this.setting = "own"; this.problem = ""; }}><ha-icon icon="mdi:lock-outline"></ha-icon>${access.own_code ? this.s("Change", "Wijzigen") : this.s("Set a PIN or password", "Pincode of wachtwoord instellen")}</button>${access.own_code ? html`<button class="text" ?disabled=${this.busy} @click=${() => void this.setCode("own", null)}>${this.s("Remove", "Verwijderen")}</button>` : nothing}</div>`}</section>`;
   }
   private bank(state: ActualState) {
     const moment = (value: string) => new Date(value).toLocaleString(this.language, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }), bank = state.bank;
@@ -136,7 +203,7 @@ export class FamilyOrganizerFinance extends Part {
     const about = [dated ? "" : this.day(item.date, { day: "numeric", month: "short" }), account, item.transfer ? this.s("between accounts", "tussen rekeningen") : item.start ? this.s("balance at the start", "beginsaldo") : item.notes, item.cleared ? "" : this.s("not final yet", "nog niet definitief")].filter(Boolean).join(" · ");
     return html`<li class="item"><span class="who"><b>${item.payee || this.s("Unknown", "Onbekend")}</b><small class="muted" title=${about}>${about}</small></span><b class=${`amount ${item.amount > 0 ? "plus" : ""}`}>${item.amount > 0 ? "+" : ""}${this.cents(item.amount)}</b>
       <span class="sort">${item.receipt ? html`<button class="text receipt-button" aria-expanded=${opened} @click=${() => void this.receipt(item)}><ha-icon icon="mdi:receipt-text-outline"></ha-icon>${this.s("Receipt", "Bon")}</button>` : nothing}
-        ${item.sortable && data.state.edit ? html`<select class=${item.category ? "" : "empty"} aria-label=${this.s(`Category of ${item.payee}`, `Categorie van ${item.payee}`)} ?disabled=${this.busy} @change=${(e: Event) => void this.sort(item, (e.target as HTMLSelectElement).value)}><option value="" ?selected=${!item.category}>${this.s("Choose a category", "Kies een categorie")}</option>${this.options(data, item.category)}</select>` : item.category ? html`<span class="chip">${this.name(data, item.category)}</span>` : nothing}</span>
+        ${item.sortable && this.edits ? html`<select class=${item.category ? "" : "empty"} aria-label=${this.s(`Category of ${item.payee}`, `Categorie van ${item.payee}`)} ?disabled=${this.busy} @change=${(e: Event) => void this.sort(item, (e.target as HTMLSelectElement).value)}><option value="" ?selected=${!item.category}>${this.s("Choose a category", "Kies een categorie")}</option>${this.options(data, item.category)}</select>` : item.category ? html`<span class="chip">${this.name(data, item.category)}</span>` : nothing}</span>
       ${opened ? receipt ? html`<ul class="lines">${receipt.lines.map(line => html`<li><span>${line.name}${howMuch(line, this.money, this.number) ? html`<small class="muted">${howMuch(line, this.money, this.number)}</small>` : nothing}</span><b>${line.amount === undefined ? "" : this.money(line.amount)}</b></li>`)}${receipt.discounts.map(value => html`<li class="plus"><span>${value.name}</span><b>−${this.money(value.amount)}</b></li>`)}</ul>` : html`<p class="status lines"><span class="spin"></span>${this.s("Loading…", "Laden…")}</p>` : nothing}</li>`;
   }
   private async receipt(item: Transaction) {
@@ -147,12 +214,12 @@ export class FamilyOrganizerFinance extends Part {
   }
   private async sort(item: Transaction, category: string) {
     this.sorted = undefined;
-    if (await this.change("finance_category", { ids: [item.id], category_id: category || null }) && category && item.learns) this.sorted = { item, category };
+    if (await this.change("finance_category", { view: this.view, ids: [item.id], category_id: category || null }) && category && item.learns) this.sorted = { item, category };
   }
   private remember() {
     const sorted = this.sorted; if (!sorted || !this.data) return nothing;
     const where = this.name(this.data, sorted.category), who = sorted.item.payee;
-    return html`<div class="ask row" role="status"><p>${this.s(`Always put ${who} in ${where}?`, `${who} voortaan altijd bij ${where}?`)}<small class="muted">${this.s("Also those that are not sorted yet. Actual remembers it as a rule.", "Ook wat nog niet is ingedeeld. Actual onthoudt het als regel.")}</small></p><button class="primary" ?disabled=${this.busy} @click=${async () => { this.sorted = undefined; const done = await this.change("finance_category", { ids: [sorted.item.id], category_id: sorted.category, remember: true }); if (done) this.told = (done.changed || 1) > 1 ? this.s(`Remembered, and ${done.changed! - 1} more sorted.`, `Onthouden, en nog ${done.changed! - 1} ingedeeld.`) : this.s("Remembered.", "Onthouden."); }}>${this.s("Yes, always", "Ja, altijd")}</button><button class="text" @click=${() => { this.sorted = undefined; }}>${this.s("Only this one", "Alleen deze")}</button></div>`;
+    return html`<div class="ask row" role="status"><p>${this.s(`Always put ${who} in ${where}?`, `${who} voortaan altijd bij ${where}?`)}<small class="muted">${this.s("Also those that are not sorted yet. Actual remembers it as a rule.", "Ook wat nog niet is ingedeeld. Actual onthoudt het als regel.")}</small></p><button class="primary" ?disabled=${this.busy} @click=${async () => { this.sorted = undefined; const done = await this.change("finance_category", { view: this.view, ids: [sorted.item.id], category_id: sorted.category, remember: true }); if (done) this.told = (done.changed || 1) > 1 ? this.s(`Remembered, and ${done.changed! - 1} more sorted.`, `Onthouden, en nog ${done.changed! - 1} ingedeeld.`) : this.s("Remembered.", "Onthouden."); }}>${this.s("Yes, always", "Ja, altijd")}</button><button class="text" @click=${() => { this.sorted = undefined; }}>${this.s("Only this one", "Alleen deze")}</button></div>`;
   }
 
   // ---- Budget
@@ -160,6 +227,7 @@ export class FamilyOrganizerFinance extends Part {
     const sheet = data.month!, spent = sheet.groups.filter(group => !group.income), earned = sheet.groups.filter(group => group.income), all = sums(spent.flatMap(group => group.categories)), free = sheet.to_budget;
     const empty = all.budget === 0;
     return html`<section class="card">${this.monthSwitch(data)}
+      ${sheet.partial ? html`<p class="muted small">${this.s("Only the joint accounts count here. Actual counts all accounts, so the amounts there can differ.", "Hier tellen alleen de gezamenlijke rekeningen mee. Actual telt alle rekeningen, dus daar kunnen de bedragen anders zijn.")}</p>` : nothing}
       <dl class="flow">${free === null ? nothing : html`<div class="net"><dt>${free < 0 ? this.s("Planned too much", "Te veel verdeeld") : this.s("Still to divide", "Nog te verdelen")}</dt><dd class=${free < 0 ? "minus" : free > 0 ? "plus" : ""}>${this.cents(Math.abs(free))}</dd></div>`}<div><dt>${this.s("Planned", "Gepland")}</dt><dd>${this.cents(all.budget)}</dd></div><div><dt>${this.s("Spent", "Uitgegeven")}</dt><dd>${this.cents(all.total)}</dd></div><div><dt>${this.s("Left", "Over")}</dt><dd class=${all.left < 0 ? "minus" : ""}>${this.cents(all.left)}</dd></div></dl>
       ${data.state.edit ? html`<div class="row">${empty ? html`<p class="muted small grow">${this.s("Nothing is planned for this month yet.", "Voor deze maand is nog niets gepland.")}</p>` : html`<p class="muted small grow">${this.s("Tap an amount below Planned to change it.", "Tik op een bedrag onder Gepland om het te veranderen.")}</p>`}<button class=${empty ? "primary" : ""} ?disabled=${this.busy} @click=${() => void this.copy(sheet.month)}><ha-icon icon="mdi:content-copy"></ha-icon>${this.s("Take over from last month", "Overnemen van vorige maand")}</button></div>` : nothing}</section>
       ${spent.map(group => this.group(group, data, true))}${earned.map(group => this.group(group, data, sheet.tracking))}`;
@@ -188,13 +256,14 @@ export class FamilyOrganizerFinance extends Part {
   }
 
   static styles = [Part.shared, css`
-    :host { display:grid; gap:16px; } .card { display:grid; align-content:start; gap:14px; min-width:0; padding:20px; border:1px solid var(--line); border-radius:var(--radius,22px); background:var(--surface); box-shadow:var(--shadow); } .center { justify-items:center; text-align:center; padding:44px 20px; } .center ha-icon { --mdc-icon-size:40px; color:var(--orange); }
+    :host { display:grid; gap:16px; } .card { display:grid; align-content:start; gap:14px; min-width:0; padding:20px; border:1px solid var(--line); border-radius:var(--radius,22px); background:var(--surface); box-shadow:var(--shadow); } .center { justify-items:center; text-align:center; padding:44px 20px; } .center>ha-icon { --mdc-icon-size:40px; color:var(--orange); }
     .tabs { display:flex; gap:4px; width:fit-content; max-width:100%; overflow-x:auto; padding:4px; border:1px solid var(--line); border-radius:999px; background:var(--surface); scrollbar-width:none; } .tabs button { flex:none; border:0; background:transparent; color:var(--muted); white-space:nowrap; } .tabs .active { background:var(--orange-soft); color:var(--orange); }
     .split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; } .wide { grid-column:1 / -1; } .head { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:32px; } .month h3 { font-size:19px; } h3::first-letter { text-transform:uppercase; } .total { font-size:22px; letter-spacing:-.4px; } .round { width:44px; padding:0; } .badge { display:inline-block; min-width:24px; margin-left:8px; padding:2px 8px; border-radius:999px; background:var(--orange-soft); color:var(--orange); font-size:13px; text-align:center; } .told { font-weight:600; color:var(--green); } .grow { flex:1 1 200px; }
     b,dd,td,.amount { font-variant-numeric:tabular-nums; } .plus { color:var(--green); } .minus { color:var(--error-color,#bb342f); }
     .warning { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:14px 18px; border:1px solid var(--error-color,#bb342f); border-radius:18px; background:var(--surface); } .warning p { flex:1 1 220px; } .warning ha-icon { color:var(--error-color,#bb342f); }
     .flow { display:flex; flex-wrap:wrap; gap:10px 28px; } .flow dt { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--muted); } .flow dt i { width:10px; height:10px; border-radius:3px; } .flow dd { font-size:20px; font-weight:700; letter-spacing:-.3px; } i.in { background:var(--green); } i.out { background:var(--orange); }
     .bars { display:flex; align-items:stretch; gap:3px; height:150px; } .bars button { flex:1 1 0; min-width:0; max-width:70px; flex-direction:column; justify-content:flex-end; gap:5px; padding:4px 0; border:0; border-radius:10px; background:transparent; font-weight:500; } .pair { flex:1; display:flex; align-items:flex-end; justify-content:center; gap:2px; width:min(78%,34px); min-height:0; } .pair i { flex:1; min-height:2px; border-radius:4px 4px 1px 1px; opacity:.5; } .bars .active i { opacity:1; } .bars small { font-size:11px; color:var(--muted); } .bars .active small { color:var(--text); font-weight:700; } .bars button:hover { background:var(--soft); }
+    .top { justify-content:space-between; } .views { display:flex; gap:4px; padding:4px; border-radius:16px; background:var(--soft); } .views button { border:0; border-radius:12px; background:transparent; color:var(--muted); } .views .active { background:var(--surface); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.14); } .lock-now { margin-left:auto; } form.lock { display:flex; gap:10px; width:min(100%,360px); } form.lock input { text-align:center; letter-spacing:3px; } form.ask { display:grid; gap:12px; max-width:420px; } form.ask label { display:grid; gap:6px; font-weight:600; } .note { border-color:var(--orange); } .note ha-icon { color:var(--orange) !important; }
     .accounts,.items { display:grid; grid-template-columns:minmax(0,1fr); } .accounts li+li { border-top:1px solid var(--line); } .accounts button { width:100%; justify-content:flex-start; gap:12px; padding:8px 4px; border:0; border-radius:12px; background:transparent; font-weight:500; text-align:left; } .accounts button:hover,.kinds button:hover { background:var(--soft); } .accounts span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .accounts ha-icon { color:var(--muted); } .foot p { flex:1 1 220px; } a.text { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:8px 10px; color:var(--muted); font-weight:650; text-decoration:none; border-radius:999px; } a.text:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
     .kinds { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:4px 28px; } .kinds button { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 12px; padding:8px 6px; border:0; border-radius:12px; background:transparent; font-weight:500; text-align:left; } .kinds .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .kinds small { margin-left:8px; font-weight:400; font-size:12px; }
     .track { position:relative; display:block; grid-column:1 / -1; height:7px; border-radius:4px; background:color-mix(in srgb,var(--line) 60%,transparent); } .track i { display:block; height:100%; border-radius:4px; background:var(--orange); } .track .over { background:var(--error-color,#bb342f); } .track .none { background:var(--muted); } .track em { position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; background:var(--text); } .legend { display:flex; align-items:center; gap:8px; } .legend em { width:2px; height:13px; background:var(--text); }
@@ -209,8 +278,9 @@ export class FamilyOrganizerFinance extends Part {
 }
 
 /** Connecting Actual, in the settings. */
-export class FamilyOrganizerActualSetup extends Part {
+export class FamilyOrganizerActualSetup extends Coded {
   @state() private actual?: ActualState;
+  @state() private owners?: Owners;
   @state() private asking = false;
   @state() private leaving = false;
   /** What was filled in, while the certificate or the budget still has to be chosen. */
@@ -218,8 +288,24 @@ export class FamilyOrganizerActualSetup extends Part {
   @state() private budgets: { id: string; name: string; locked: boolean }[] = [];
 
   constructor() { super(); this.about = ["finance"]; }
-  protected why(error: unknown) { return financeProblem((error as { code?: string })?.code || "", this.s); }
-  protected async load() { try { this.actual = await this.call<ActualState>("actual_state"); } catch (error) { this.problem = this.why(error); } }
+  protected async load() { try { [this.actual, this.owners] = await Promise.all([this.call<ActualState>("actual_state"), this.call<Owners>("finance_access")]); } catch (error) { this.problem = this.why(error); } }
+  private async give(account: string, owner: string, field: HTMLSelectElement, before: string) {
+    this.busy = true; this.problem = "";
+    try { await this.call("finance_owner", { account_id: account, owner }); } catch (error) { this.problem = this.why(error); field.value = before; } finally { await this.load(); this.busy = false; }
+  }
+  private async reset(person: string) { this.busy = true; this.problem = ""; try { await this.call("finance_code_reset", { person_id: person }); } catch (error) { this.problem = this.why(error); } finally { await this.load(); this.busy = false; } }
+  private whose(owners: Owners) {
+    const own = owners.person_id, name = (id: string) => owners.people.find(person => person.id === id)?.name || this.s("somebody else", "iemand anders");
+    return html`<h4>${this.s("Whose account is it?", "Van wie is welke rekening?")}</h4><p class="muted small">${this.s("Joint accounts are for everybody who may see Finance. An account of one person is only shown to the Home Assistant account of that person.", "Gezamenlijke rekeningen ziet iedereen die Financiën mag zien. Een rekening van één persoon ziet alleen het Home Assistant-account van die persoon.")}</p>
+      <ul class="owners">${owners.accounts.map(item => { const theirs = !!item.owner && item.owner !== "family" && item.owner !== own; return html`<li><span>${item.name}${item.closed ? html` <small class="muted">${this.s("closed", "gesloten")}</small>` : nothing}</span>${theirs ? html`<span class="muted">${this.s(`Of ${name(item.owner!)}`, `Van ${name(item.owner!)}`)}</span>` : html`<select class=${item.owner ? "" : "empty"} aria-label=${this.s(`Owner of ${item.name}`, `Van wie is ${item.name}`)} ?disabled=${this.busy} @change=${(e: Event) => void this.give(item.id, (e.target as HTMLSelectElement).value, e.target as HTMLSelectElement, item.owner || "")}>${item.owner ? nothing : html`<option value="" selected disabled>${this.s("Choose", "Kies")}</option>`}<option value="family" ?selected=${item.owner === "family"}>${this.s("Together", "Gezamenlijk")}</option>${owners.people.map(person => html`<option value=${person.id} ?selected=${item.owner === person.id}>${person.name}</option>`)}</select>`}</li>`; })}</ul>
+      ${owners.people.length ? nothing : html`<p class="muted small">${this.s("To choose a person, link that family member to a Home Assistant user first, above.", "Om een persoon te kunnen kiezen, koppel je dat gezinslid eerst aan een Home Assistant-gebruiker, hierboven.")}</p>`}
+      ${owners.admin ? owners.people.filter(person => person.code && person.id !== own).map(person => html`<div class="row"><p class="muted small grow">${this.s(`${person.name} has a code. Forgotten? Then remove it; the accounts stay only for ${person.name}.`, `${person.name} heeft een code. Vergeten? Dan kun je hem wissen; de rekeningen blijven alleen voor ${person.name}.`)}</p><button class="text" ?disabled=${this.busy} @click=${() => void this.reset(person.id)}>${this.s("Remove code", "Code wissen")}</button></div>`) : nothing}`;
+  }
+  private pageCode(owners: Owners) {
+    const open = owners.page_open || owners.admin;
+    return html`<h4>${this.s("Code for the page", "Code voor de pagina")}</h4><p class="muted small">${owners.page_code ? this.s("Finance and the receipts open only with the code, on every device.", "Financiën en de bonnen gaan alleen open met de code, op elk apparaat.") : this.s("Optional: ask a PIN or password before Finance and the receipts open. It is the same for everybody.", "Naar keuze: vraag een pincode of wachtwoord voordat Financiën en de bonnen opengaan. Die is voor iedereen hetzelfde.")}</p>
+      ${this.setting === "page" ? this.codeForm("page") : open ? html`<div class="row"><button @click=${() => { this.setting = "page"; this.problem = ""; }}><ha-icon icon="mdi:lock-outline"></ha-icon>${owners.page_code ? this.s("Change", "Wijzigen") : this.s("Set a code", "Code instellen")}</button>${owners.page_code ? html`<button class="text" ?disabled=${this.busy} @click=${() => void this.setCode("page", null)}>${this.s("Remove", "Verwijderen")}</button>` : nothing}</div>` : html`<p class="muted small">${this.s("Only an administrator of Home Assistant can change it here.", "Alleen een beheerder van Home Assistant kan hem hier wijzigen.")}</p>`}`;
+  }
   private async run(type: string, values: Record<string, unknown> = {}) {
     this.busy = true; this.problem = "";
     try { const found = await this.call<ActualState>(type, values); if (!found.certificate) this.actual = found; return found; } catch (error) { this.problem = this.why(error); await this.load(); return undefined; } finally { this.busy = false; }
@@ -245,7 +331,9 @@ export class FamilyOrganizerActualSetup extends Part {
         ${!this.asking && (!actual.connected || again) ? html`<button class="primary" @click=${() => { this.asking = true; this.problem = ""; }}>${actual.connected ? this.s("Connect again", "Opnieuw koppelen") : this.s("Connect", "Koppelen")}</button>` : nothing}
         ${actual.connected && !this.leaving ? html`<button class="text" @click=${() => { this.leaving = true; }}>${this.s("Disconnect", "Ontkoppelen")}</button>` : nothing}</div>` : html`<p class="muted small">${this.s("A parent can connect this.", "Een ouder kan dit koppelen.")}</p>`}
       ${this.leaving ? html`<div class="ask"><p>${this.s("The page Finance becomes empty. In Actual nothing changes.", "De pagina Financiën wordt leeg. In Actual verandert er niets.")}</p><div class="row"><button ?disabled=${this.busy} @click=${async () => { await this.run("actual_disconnect"); this.leaving = false; }}>${this.s("Disconnect", "Ontkoppelen")}</button><button class="text" @click=${() => { this.leaving = false; }}>${this.s("Cancel", "Annuleren")}</button></div></div>` : nothing}
-      ${this.asking && actual.edit ? this.budgets.length ? this.choice() : this.form(actual) : nothing}</div>`;
+      ${this.asking && actual.edit ? this.budgets.length ? this.choice() : this.form(actual) : nothing}
+      ${this.owners && actual.edit && actual.connected && this.owners.accounts.length ? this.whose(this.owners) : nothing}
+      ${this.owners && actual.edit ? this.pageCode(this.owners) : nothing}</div>`;
   }
   private choice() {
     return html`<div class="ask"><h4>${this.s("Which budget is it?", "Welk budget is het?")}</h4><div class="row">${this.budgets.map(item => html`<button ?disabled=${this.busy || item.locked} @click=${async () => { if (await this.run("actual_choose", { budget_id: item.id })) { this.budgets = []; this.asking = false; } }}>${item.name}${item.locked ? ` (${this.s("encrypted", "versleuteld")})` : ""}</button>`)}</div></div>`;
@@ -262,7 +350,7 @@ export class FamilyOrganizerActualSetup extends Part {
   }
 
   static styles = [Part.shared, css`
-    .stack { display:grid; gap:12px; } .ok { display:flex; align-items:center; gap:8px; font-weight:600; } .ok ha-icon { color:var(--green); } .ask { display:grid; gap:12px; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--soft); } label { display:grid; gap:6px; font-weight:600; } .switch { grid-template-columns:auto 1fr; align-items:center; gap:12px; font-weight:500; cursor:pointer; } .switch input { width:22px; min-height:22px; height:22px; accent-color:var(--orange); } .switch small { display:block; } .trust { padding:12px 14px; border:1px solid var(--orange); border-radius:12px; background:var(--surface); } code { overflow-wrap:anywhere; }
+    .stack { display:grid; gap:12px; } h4 { padding-top:12px; border-top:1px solid var(--line); font-size:15px; } .ask h4 { padding:0; border:0; } .owners { display:grid; gap:8px; } .owners li { display:grid; grid-template-columns:minmax(0,1fr) minmax(130px,auto); align-items:center; gap:10px; min-height:44px; font-weight:600; } .owners li>.muted { font-weight:400; } .owners .empty { border-color:var(--orange); } .grow { flex:1 1 200px; } .ok { display:flex; align-items:center; gap:8px; font-weight:600; } .ok ha-icon { color:var(--green); } .ask { display:grid; gap:12px; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--soft); } label { display:grid; gap:6px; font-weight:600; } .switch { grid-template-columns:auto 1fr; align-items:center; gap:12px; font-weight:500; cursor:pointer; } .switch input { width:22px; min-height:22px; height:22px; accent-color:var(--orange); } .switch small { display:block; } .trust { padding:12px 14px; border:1px solid var(--orange); border-radius:12px; background:var(--surface); } code { overflow-wrap:anywhere; }
   `];
 }
 

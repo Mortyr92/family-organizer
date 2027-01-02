@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from custom_components.family_organizer.pin_guard import hash_pin, verify_pin
 from custom_components.family_organizer.permissions import (
     can_view,
     capabilities_for,
@@ -23,9 +24,6 @@ def _functions(*names):
         if isinstance(node, ast.FunctionDef) and node.name in names
     ]
     namespace = {
-        "hashlib": __import__("hashlib"),
-        "hmac": __import__("hmac"),
-        "secrets": __import__("secrets"),
         "person_for": person_for,
         "capabilities_for": capabilities_for,
         "can_view": can_view,
@@ -37,7 +35,6 @@ def _functions(*names):
 
 
 def test_pin_hash_roundtrip_and_mismatch():
-    hash_pin, verify_pin = _functions("_hash_pin", "_verify_pin")
     digest = hash_pin("1234")
     assert "$" in digest
     assert verify_pin(digest, "1234")

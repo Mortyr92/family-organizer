@@ -1,0 +1,17 @@
+Finance: whose account is whose, and a code in front of it.
+
+- In Settings, Actual Budget, you say for every account whether it is joint or of one person.
+- Joint accounts are together on the page, for everybody who may see Finance.
+- Accounts of one person are apart, under "Mine", and only for the Home Assistant user of that person. An administrator does not see them on the page either.
+- Everybody can put a PIN or password on their own accounts, under "Mine".
+- The page as a whole can have a PIN or password too, in Settings. It is also in front of the receipts. Your own code opens the page as well.
+- A code is asked again when you leave the page, when nobody touches it for five minutes, and with the button Lock. After five wrong codes you have to wait, longer every time.
+
+Good to know:
+- Until you choose, all accounts are joint, like before. After the first choice a new account is not shown until somebody says whose it is.
+- To have an account of their own, a family member needs to be linked to a Home Assistant user, and be allowed to see Finance.
+- Only the owner can give an own account away. When somebody forgot the code, an administrator of Home Assistant can remove it; the account then still is only for the owner.
+- Overview and budget of the joint page only count the joint accounts. Actual counts all accounts in its budget, so amounts there can differ. What somebody puts on the joint account counts as money that comes in.
+- This is about Family Organizer. Who has the password of Actual, or can read the files of Home Assistant, can still see every account.
+
+Restart Home Assistant after the update.

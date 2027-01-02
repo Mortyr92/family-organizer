@@ -92,8 +92,7 @@ class ActualSync:
             "loading": self._loading, "ready": self.ledger is not None, "last": self._read_at.isoformat() if self._read_at else None,
             "bank": {
                 "possible": any(item["bank"] for item in accounts), "busy": self._asking_bank, "auto": bool(self.data.get("bank_auto")),
-                "last": self.data.get("bank_last"), "problems": [item for item in self.data.get("bank_report", []) if item["problem"]],
-                "added": sum(item["added"] for item in self.data.get("bank_report", [])),
+                "last": self.data.get("bank_last"), "report": self.data.get("bank_report", []),
             },
         }
 
@@ -257,12 +256,8 @@ class ActualSync:
 
     # ---- Changing
 
-    async def async_category(self, ids: list[str], category_id: str | None, remember: bool) -> int:
-        """Put transactions in a category. With remember also the others of the same payee that have none yet."""
-        if remember and self.ledger:
-            ids = self.ledger.same_payee(ids)
+    async def async_category(self, ids: list[str], category_id: str | None, remember: bool) -> None:
         await self._async_work(lambda book: (book.set_category(ids, category_id, remember), None))
-        return len(ids)
 
     async def async_budget(self, month: str, category_id: str, amount: int) -> None:
         await self._async_work(lambda book: (book.set_budgets(month, {category_id: amount}), None))
