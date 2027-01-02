@@ -5,6 +5,7 @@ import { repeat } from "lit/directives/repeat.js";
 import { FAMILY, bankProblem, fill, financeProblem, splitNames, shiftMonth, spending, sums, toCents, typed, usual, type Access, type ActualState, type OwnView, type PersonYear, type BudgetGroup, type BudgetRow, type Finance, type Owners, type Transaction, type View } from "./finance";
 import { Part } from "./purchases-page";
 import { howMuch, type Receipt } from "./purchases";
+import "./analysis-page";
 
 type Tab = "overview" | "items" | "budget" | "people" | "receipts";
 type Filters = { month: string; search: string; account: string; category: string };
@@ -41,6 +42,8 @@ export class FamilyOrganizerFinance extends Coded {
   @property({ type: Boolean }) canAdd = false;
   /** The page with receipts opens here too, so it is behind the same lock. */
   @property() start: Tab = "overview";
+  /** The page that compares months and years is behind the same locks, and has the same names on top. */
+  @property({ type: Boolean }) analysis = false;
   @state() private tab: Tab = "overview";
   @state() private view: View = FAMILY;
   @state() private data?: Finance;
@@ -94,13 +97,13 @@ export class FamilyOrganizerFinance extends Coded {
   private cents = (value: number, whole = false) => new Intl.NumberFormat(this.language, { style: "currency", currency: "EUR", ...(whole ? { maximumFractionDigits: 0 } : {}) }).format(value / 100);
   private get today() { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`; }
   private long = (month: string) => this.day(`${month}-01`, { month: "long", year: "numeric" });
-  protected updated(changed: PropertyValues) { super.updated(changed); if (changed.has("tab") && changed.get("tab") !== undefined) (this.renderRoot.querySelector(".tabs .active") as HTMLElement | null)?.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+  protected updated(changed: PropertyValues) { super.updated(changed); if (changed.has("analysis") && changed.get("analysis") !== undefined) { this.choose("overview"); void this.load(); } if (changed.has("tab") && changed.get("tab") !== undefined) (this.renderRoot.querySelector(".tabs .active") as HTMLElement | null)?.scrollIntoView({ block: "nearest", inline: "nearest" }); }
 
   protected async load() {
     const sequence = ++this.sequence;
     try {
       const data = await this.call<Finance>("finance", { view: this.view, ...(this.month ? { month: this.month } : {}) });
-      const [found, loose, byPerson] = data.state.ready && !data.locked ? await Promise.all([
+      const [found, loose, byPerson] = data.state.ready && !data.locked && !this.analysis ? await Promise.all([
         this.call<{ items: Transaction[]; count: number; total: number }>("finance_items", { ...this.filters, view: this.view, search: this.filters.search.trim(), limit: this.shown }),
         this.call<{ items: Transaction[] }>("finance_items", { view: this.view, category: "none", limit: 5 }),
         this.tab === "people" ? this.call<PersonYear>("finance_people", this.year ? { year: this.year } : {}) : undefined,
@@ -141,7 +144,7 @@ export class FamilyOrganizerFinance extends Coded {
     return html`${access?.views.length || this.closable ? html`<div class="row top">${access!.views.length ? html`<div class="views" role="group" aria-label=${this.s("Whose accounts", "Van wie")}>${button(FAMILY, "mdi:account-group", this.s("Together", "Gezamenlijk"))}${access!.views.map(view => button(view.id, icon(view), view.name))}</div>` : nothing}${this.closable ? html`<button class="text lock-now" @click=${() => void this.lock()}><ha-icon icon="mdi:lock-outline"></ha-icon>${this.s("Lock", "Vergrendelen")}</button>` : nothing}</div>` : nothing}
       ${data?.locked === "finance_own_locked" && person ? this.door(person.digits, person.mine ? this.s("Your own accounts", "Je eigen rekeningen") : this.s(`Accounts of ${person.name}`, `Rekeningen van ${person.name}`), this.s("Give the code to open them.", "Geef de code om ze te openen."))
         : data?.locked && person ? html`<section class="card center"><ha-icon icon="mdi:account-lock-outline"></ha-icon><h3>${this.s(`Accounts of ${person.name}`, `Rekeningen van ${person.name}`)}</h3><p class="muted">${this.s(`Only ${person.name} can open these, with the own Home Assistant account.`, `Alleen ${person.name} kan deze openen, met het eigen Home Assistant-account.`)}</p></section>`
-        : html`<nav class="tabs" role="tablist" aria-label=${this.s("Finance", "Financiën")}>${tabs.filter(([id]) => family || (id !== "people" && id !== "receipts")).map(([id, symbol, name]) => html`<button role="tab" aria-selected=${this.tab === id} class=${this.tab === id ? "active" : ""} @click=${() => this.choose(id)}><ha-icon icon=${symbol}></ha-icon><span>${name}</span></button>`)}</nav>
+        : this.analysis ? this.money_() : html`<nav class="tabs" role="tablist" aria-label=${this.s("Finance", "Financiën")}>${tabs.filter(([id]) => family || (id !== "people" && id !== "receipts")).map(([id, symbol, name]) => html`<button role="tab" aria-selected=${this.tab === id} class=${this.tab === id ? "active" : ""} @click=${() => this.choose(id)}><ha-icon icon=${symbol}></ha-icon><span>${name}</span></button>`)}</nav>
       ${this.problem ? html`<p class="problem" role="alert">${this.problem}</p>` : nothing}${this.told ? html`<p class="told" role="status">${this.told}</p>` : nothing}
       ${this.tab === "receipts" ? !data ? html`<p class="muted" role="status">${this.s("Loading…", "Laden…")}</p>` : html`<family-organizer-purchases .hass=${this.hass} .language=${this.language} .lists=${this.lists} .canAdd=${this.canAdd} .people=${this.edits ? data.people || [] : []} @settings=${this.settings}></family-organizer-purchases>` : this.money_()}`}`;
   }
@@ -155,6 +158,7 @@ export class FamilyOrganizerFinance extends Coded {
     if (!state.connected) return html`<section class="card center"><ha-icon icon="mdi:wallet-outline"></ha-icon><h3>${this.s("Your money in one place", "Jullie geld op één plek")}</h3><p class="muted">${state.edit ? this.s("Connect Actual Budget in Settings. Then you see here what comes in, what goes out and what is left.", "Koppel Actual Budget bij Instellingen. Dan zie je hier wat er binnenkomt, wat eruit gaat en wat er over is.") : this.s("A parent can connect Actual Budget in Settings.", "Een ouder kan Actual Budget koppelen bij Instellingen.")}</p>${state.edit ? html`<button class="primary" @click=${this.settings}>${this.s("To Settings", "Naar Instellingen")}</button>` : nothing}</section>`;
     const warning = state.problem ? html`<div class="warning" role="alert"><ha-icon icon="mdi:alert-outline"></ha-icon><p>${state.problem === "actual_login" ? this.s("Actual asks to sign in again.", "Actual vraagt om opnieuw in te loggen.") : financeProblem(state.problem, this.s)}${state.ready ? ` ${this.s("What you see is from the last time that it worked.", "Je ziet de stand van de laatste keer dat het lukte.")}` : ""}</p>${state.edit ? html`<button @click=${this.settings}>${this.s("To Settings", "Naar Instellingen")}</button>` : nothing}</div>` : nothing;
     if (!data.month) return html`${warning}${state.problem ? nothing : html`<p class="status" role="status"><span class="spin"></span>${this.s("Reading the budget in Actual…", "Budget uit Actual lezen…")}</p>`}`;
+    if (this.analysis) return html`${warning}<family-organizer-analysis .hass=${this.hass} .language=${this.language} .view=${this.view} .others=${this.view === FAMILY && data.access.views.length > 0}></family-organizer-analysis>`;
     return html`${warning}${this.tab === "overview" ? this.overview(data) : this.tab === "items" ? this.transactions(data) : this.tab === "people" ? this.perPerson(data) : this.budget(data)}`;
   }
 

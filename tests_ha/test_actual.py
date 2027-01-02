@@ -10,6 +10,7 @@ from pytest_homeassistant_custom_component.common import MockUser
 
 from custom_components.family_organizer import actual_book, actual_sync
 from custom_components.family_organizer.actual_book import BookAddressError, BookCertificateError, BookExistsError, BookGoneError, BookLoginError
+from custom_components.family_organizer.cbs import TABLE
 
 from .conftest import Client
 
@@ -182,6 +183,7 @@ async def test_who_may_see_and_change_it(actual, hass, hass_ws_client, admin, ch
     commands = {
         "actual_state": {}, "finance": {}, "finance_items": {}, "actual_sync": {}, "actual_bank": {}, "actual_disconnect": {}, "actual_connect": {"address": ADDRESS, "password": "x"},
         "actual_choose": {"budget_id": "home"}, "finance_category": {"ids": ["1"], "category_id": None}, "finance_budget": {"month": "2026-10", "category_id": "food", "amount": 1}, "finance_budget_copy": {"month": "2026-10"},
+        "finance_analysis": {}, "finance_kind": {"category_id": "food", "price": None}, "finance_nibud": {"amounts": {}},
     }
     for client in (child, wall):
         for command, values in commands.items():
@@ -190,7 +192,7 @@ async def test_who_may_see_and_change_it(actual, hass, hass_ws_client, admin, ch
     stores["people"].data["items"][0]["permissions"] = {"view_finances": True}
     state = (await child.call("actual_state"))["result"]
     assert state["connected"] and not state["edit"] and "suggestion" not in state and (await child.call("finance_items"))["result"]["count"] == 3
-    for command in ("actual_bank", "actual_disconnect", "finance_category", "finance_budget", "finance_budget_copy", "actual_connect"):
+    for command in ("actual_bank", "actual_disconnect", "finance_category", "finance_budget", "finance_budget_copy", "finance_kind", "finance_nibud", "actual_connect"):
         assert (await child.call(command, **commands[command]))["error"]["code"] == "unauthorized", command
 
 
@@ -289,6 +291,8 @@ async def test_an_account_of_one_person_is_only_for_that_person(home):
         assert closed["locked"] == "finance_private" and "accounts" not in closed and "month" not in closed
         # Nothing of the other one in any answer, whatever is asked for. An administrator is no exception.
         answers = [joint, mine, closed] + [(await client.call("finance_items", view=view, **values))["result"] for view in ("family", me) for values in ({}, {"search": "secret"}, {"account": other}, {"category": "none"})]
+        answers += [(await client.call("finance_analysis", view=view))["result"] for view in ("family", me)]
+        assert (await client.call("finance_analysis", view=them))["error"]["code"] == "finance_private"
         text = json.dumps([answers, (await client.call("finance_people"))["result"]])
         assert f'"{other}' not in text and {"his": "11", "hers": "22"}[other] + "00" not in text
         for command, values in {"finance_items": {}, "finance_category": {"ids": [f"{other}1"], "category_id": "food"}, "finance_budget": {"month": "2026-10", "category_id": "food", "amount": 1}, "finance_budget_copy": {"month": "2026-10"}, "finance_categories_add": {"group_name": "x", "names": ["x"]}}.items():
@@ -314,7 +318,7 @@ async def test_whose_account_it_is(home, child):
     assert (await home.joost.call("finance_owner", account_id="nothing", owner="family"))["error"]["code"] == "not_found"
     for command, values in {
         "finance_access": {}, "finance_owner": {"account_id": "bank", "owner": "family"}, "finance_unlock": {"code": "1234"}, "finance_code": {"which": "own", "code": "1234"}, "finance_share": {"on": True},
-        "finance_people": {}, "finance_for": {"transaction_id": "1", "person": "kid"}, "finance_line_for": {"purchase_id": "x", "index": 0}, "finance_categories_add": {"group_name": "x", "names": ["x"]},
+        "finance_people": {}, "finance_analysis": {}, "finance_kind": {"category_id": "food", "price": None}, "finance_nibud": {"amounts": {}}, "finance_for": {"transaction_id": "1", "person": "kid"}, "finance_line_for": {"purchase_id": "x", "index": 0}, "finance_categories_add": {"group_name": "x", "names": ["x"]},
         "finance_categories_give": {"ids": ["food"], "owner": "family"},
     }.items():
         assert (await child.call(command, **values))["error"]["code"] == "unauthorized", command
@@ -394,7 +398,7 @@ async def test_a_code_for_the_page(hass, home, hass_storage):
     other = await home.another()
     for command, values in {
         "finance_items": {}, "purchases": {}, "purchase": {"purchase_id": "x"}, "finance_budget": {"month": "2026-10", "category_id": "food", "amount": 1}, "finance_budget_copy": {"month": "2026-10"},
-        "finance_people": {}, "finance_for": {"transaction_id": "1", "person": "kid"}, "finance_line_for": {"purchase_id": "x", "index": 0}, "finance_categories_add": {"group_name": "x", "names": ["x"]},
+        "finance_people": {}, "finance_analysis": {}, "finance_kind": {"category_id": "food", "price": None}, "finance_nibud": {"amounts": {}}, "finance_for": {"transaction_id": "1", "person": "kid"}, "finance_line_for": {"purchase_id": "x", "index": 0}, "finance_categories_add": {"group_name": "x", "names": ["x"]},
         "finance_unlock": {"code": "2468", "view": "anna"},
     }.items():
         assert (await other.call(command, **values))["error"]["code"] == "finance_locked", command
@@ -418,6 +422,68 @@ async def test_a_code_for_the_page(hass, home, hass_storage):
     assert "accounts" in (await other.call("finance"))["result"]
 
 
+def prices(mock, **more):
+    rows = [{"ID": n, "Bestedingscategorieen": code, "Perioden": f"{2025 + n // 12}MM{n % 12 + 1:02d}", "CPI_1": 100 + n} for code in ("T001112  ", "CPI010000") for n in range(21)]
+    mock.get(TABLE, **{"text": json.dumps({"value": rows}), **more})
+
+
+@pytest.fixture(autouse=True)
+def cbs(aioclient_mock):
+    prices(aioclient_mock)
+    return aioclient_mock
+
+
+async def test_months_and_years_next_to_each_other(hass, home, hass_storage, cbs):
+    await give(home.joost, his="joost")
+    await home.joost.call("finance_category", ids=["1"], category_id="food")
+    first = (await home.joost.call("finance_analysis"))["result"]
+    await hass.async_block_till_done(wait_background_tasks=True)
+    result = (await home.joost.call("finance_analysis"))["result"]
+    # The page does not wait for CBS, and CBS hears nothing about the household.
+    assert first["ready"] and not result["prices"]["busy"] and result["prices"]["index"]["T001112"]["2026-09"] == 120 and len(cbs.mock_calls) == 4
+    assert all(call[1].path.endswith("/86141NED/TypedDataSet") and set(call[1].query) == {"$select", "$filter"} and call[2] is None for call in cbs.mock_calls)
+    assert hass_storage["family_organizer.finance_prices"]["data"]["index"]["CPI010000"]["2025-01"] == 100
+    food = next(row for row in result["spending"] if row["id"] == "food")
+    assert (food["price"], food["post"], food["chosen"]) == ("CPI010000", "household", []) and result["nibud"] == {"amounts": {}, "saved": None} and result["edit"]
+    # The same amounts as on the page about money.
+    page = (await home.joost.call("finance"))["result"]
+    for month in page["months"]:
+        out = sum(row["months"].get(month["month"], 0) for row in result["spending"]) + sum(result[side]["out"].get(month["month"], 0) for side in ("loose", "moved"))
+        assert out == month["out"]
+    assert "nibud" not in (await home.joost.call("finance_analysis", view="joost"))["result"]
+    # A choice, what Nibud says, and back to the guess.
+    assert (await home.joost.call("finance_kind", category_id="food", price=None, post="leisure"))["success"]
+    assert (await home.joost.call("finance_nibud", amounts={"household": 77000, "energy": 0}))["success"]
+    result = (await home.joost.call("finance_analysis"))["result"]
+    food = next(row for row in result["spending"] if row["id"] == "food")
+    assert (food["price"], food["post"], food["chosen"]) == (None, "leisure", ["post", "price"]) and result["nibud"]["amounts"] == {"household": 77000, "energy": 0} and result["nibud"]["saved"]
+    await home.joost.call("finance_kind", category_id="food", price="auto", post="auto")
+    assert hass_storage["family_organizer.finance_analysis"]["data"]["kinds"] == {}
+    for command, values, code in (
+        ("finance_kind", {"category_id": "gone", "price": None}, "not_found"), ("finance_kind", {"category_id": "food", "price": "other"}, "invalid_format"),
+        ("finance_nibud", {"amounts": {"other kind": 1}}, "invalid_format"), ("finance_nibud", {"amounts": {"energy": -1}}, "invalid_format"),
+    ):
+        assert (await home.joost.call(command, **values))["error"]["code"] == code, values
+    assert len(cbs.mock_calls) == 4
+
+
+async def test_without_cbs_the_page_still_works(hass, home, cbs, freezer):
+    cbs.clear_requests()
+    prices(cbs, status=503)
+    for _ in range(2):
+        assert (await home.joost.call("finance_analysis"))["result"]["ready"]
+        await hass.async_block_till_done(wait_background_tasks=True)
+    state = (await home.joost.call("finance_analysis"))["result"]["prices"]
+    assert state == {"index": {}, "busy": False, "failed": True} and len(cbs.mock_calls) == 1
+    # It is tried again later, and something else than the table is not kept.
+    cbs.clear_requests()
+    prices(cbs, text='{"value": []}')
+    freezer.tick(3700)
+    await home.joost.call("finance_analysis")
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert (await home.joost.call("finance_analysis"))["result"]["prices"]["failed"] and hass.data["family_organizer"]["finance_prices"].index == {}
+
+
 async def test_an_administrator_needs_no_code_for_the_page(hass, home, hass_ws_client, stores):
     from custom_components.family_organizer.pin_guard import hash_pin
 
@@ -430,13 +496,14 @@ async def test_an_administrator_needs_no_code_for_the_page(hass, home, hass_ws_c
     for _ in range(2):
         result = (await device.call("finance"))["result"]
         assert "locked" not in result and result["access"]["page_open"] and result["access"]["page_code"] and result["access"]["admin"]
-        for command in ("finance_items", "finance_people", "purchases"):
+        for command in ("finance_items", "finance_people", "finance_analysis", "purchases"):
             assert (await device.call(command))["success"], command
         # The own code is still asked, and that of somebody else too.
         for view in ("joost", "anna"):
             closed = (await device.call("finance", view=view))["result"]
             assert closed["locked"] == "finance_own_locked" and "accounts" not in closed
-            assert (await device.call("finance_items", view=view))["error"]["code"] == "finance_own_locked"
+            for command in ("finance_items", "finance_analysis"):
+                assert (await device.call(command, view=view))["error"]["code"] == "finance_own_locked"
         assert (await device.call("finance_code", which="own", code=None))["error"]["code"] == "finance_own_locked"
         await device.call("finance_lock")
     assert (await device.call("finance_unlock", code="1111", view="joost"))["success"]

@@ -55,12 +55,13 @@ const pages = [
   { id: "chores", name: "Tasks & Routines", icon: "✓", subtitle: "Small contributions. A happier home." },
   { id: "treasury", name: "Treasure Room", icon: "🏆", subtitle: "Trade your hard-earned coins for prizes." },
   { id: "finance", name: "Finance", icon: "€", subtitle: "What comes in, what goes out and what is left." },
+  { id: "analysis", name: "Analysis", icon: "≋", subtitle: "Months and years next to each other." },
   { id: "contacts", name: "Contacts", icon: "♡", subtitle: "Addresses and birthdays in one place." },
   { id: "settings", name: "Settings", icon: "⚙", subtitle: "Make your organizer feel like home." },
 ];
 /** Pages that are opened from another page, and are not in the menu. */
 const innerPages = [{ id: "purchases", name: "Receipts", icon: "€", subtitle: "What was bought, and what it cost." }];
-const pageIcons: Record<string, string> = { today: "mdi:weather-sunny", calendar: "mdi:calendar-month", lists: "mdi:format-list-checks", recipes: "mdi:silverware-fork-knife", chores: "mdi:checkbox-marked-circle-plus-outline", treasury: "mdi:treasure-chest", finance: "mdi:wallet", contacts: "mdi:account-multiple", settings: "mdi:cog" };
+const pageIcons: Record<string, string> = { today: "mdi:weather-sunny", calendar: "mdi:calendar-month", lists: "mdi:format-list-checks", recipes: "mdi:silverware-fork-knife", chores: "mdi:checkbox-marked-circle-plus-outline", treasury: "mdi:treasure-chest", finance: "mdi:wallet", analysis: "mdi:finance", contacts: "mdi:account-multiple", settings: "mdi:cog" };
 const listLooks: Record<string, [string, string]> = { groceries: ["mdi:cart-outline", "var(--violet)"], shopping: ["mdi:shopping-outline", "var(--blue)"], todo: ["mdi:clipboard-check-outline", "var(--amber)"] };
 const i18n: Record<string, Record<string, string>> = {
   en: {
@@ -175,6 +176,7 @@ const pageText: Record<string, { en: [string, string]; nl: [string, string] }> =
   contacts: { en: ["Contacts", "Addresses and birthdays in one place."], nl: ["Contacten", "Adressen en verjaardagen op één plek."] },
   treasury: { en: ["Treasure Room", "Trade your hard-earned coins for prizes."], nl: ["Schatkamer", "Wissel je verdiende muntjes in voor prijzen."] },
   finance: { en: ["Finance", "What comes in, what goes out and what is left."], nl: ["Financiën", "Wat er binnenkomt, wat eruit gaat en wat er over is."] },
+  analysis: { en: ["Analysis", "Months and years next to each other."], nl: ["Analyse", "Maanden en jaren naast elkaar."] },
   purchases: { en: ["Receipts", "What was bought, and what it cost."], nl: ["Bonnen", "Wat er gekocht is, en wat het kostte."] },
   settings: { en: ["Settings", "Make your organizer feel like home."], nl: ["Instellingen", "Maak je organizer helemaal van jullie."] },
 };
@@ -575,7 +577,7 @@ export class FamilyOrganizerPanel extends LitElement {
   }
   /** What the household spends is not for a tablet on the wall, or for children. The server decides. */
   /** What is spent is not for everybody, so for them the page is not in the menu either. */
-  private get menuPages() { return pages.filter(page => page.id !== "finance" || this.seesFinances); }
+  private get menuPages() { return pages.filter(page => !["finance", "analysis"].includes(page.id) || this.seesFinances); }
   private get seesFinances() { return this.pinCapabilites?.view_finances ?? this.settingsData.current_user?.capabilities?.view_finances === true; }
   private canEvent(item?: Item) {
     return this.can("manage_calendar_all") || (this.can("manage_calendar_own") && (!item || (item.person_ids || []).includes(this.me?.id) || [this.me?.id, this._hass?.user?.id].includes(item.creator_id)));
@@ -1099,7 +1101,7 @@ export class FamilyOrganizerPanel extends LitElement {
     const bottomNavigation = this.look.menu === "bottom";
     const navSections = [
       { label: this.x("Plan"), description: this.s("Calendar, daily planning and meals.", "Agenda, dagplanning en maaltijden."), pages: ["today", "calendar", "recipes"] },
-      { label: this.x("Household"), description: this.s("Lists, chores and rewards.", "Lijstjes, klussen en beloningen."), pages: ["lists", "chores", "treasury", ...(this.seesFinances ? ["finance"] : [])] },
+      { label: this.x("Household"), description: this.s("Lists, chores and rewards.", "Lijstjes, klussen en beloningen."), pages: ["lists", "chores", "treasury", ...(this.seesFinances ? ["finance", "analysis"] : [])] },
       { label: this.x("Keep in touch"), description: this.s("Contacts and settings.", "Contacten en instellingen."), pages: ["contacts", "settings"] },
     ];
     return html`<div class="app" data-theme=${effective} data-skin=${skin || nothing} data-layout=${sweet ? "sweethome" : "classic"} data-bottom-nav=${bottomNavigation} data-menu=${this.look.menu}>
@@ -1194,7 +1196,8 @@ export class FamilyOrganizerPanel extends LitElement {
       case "recipes": return this.recipes();
       case "contacts": return this.contactsPage();
       case "treasury": return this.treasury();
-      case "finance": return this.seesFinances ? html`<section><family-organizer-finance .hass=${this._hass} .language=${this.locale} .lists=${this.offerLists()} .canAdd=${this.can("manage_groceries")} @settings=${() => this.navigate("settings")}></family-organizer-finance></section>` : this.empty("Not for this account", "A parent can change that in Settings, with the family member.");
+      // The same part for both, so a code that was given stays open from one page to the other.
+      case "finance": case "analysis": return this.seesFinances ? html`<section><family-organizer-finance .analysis=${this.page === "analysis"} .hass=${this._hass} .language=${this.locale} .lists=${this.offerLists()} .canAdd=${this.can("manage_groceries")} @settings=${() => this.navigate("settings")}></family-organizer-finance></section>` : this.empty("Not for this account", "A parent can change that in Settings, with the family member.");
       case "purchases": return html`<section><button class="back-lists" @click=${() => this.navigate("lists")}>← ${this.pageName("lists", "Lists")}</button><family-organizer-finance start="receipts" .hass=${this._hass} .language=${this.locale} .lists=${this.offerLists()} .canAdd=${this.can("manage_groceries")} @settings=${() => this.navigate("settings")}></family-organizer-finance></section>`;
       default: return this.settingsOpen ? this.settings() : this.settingsPinGate();
     }

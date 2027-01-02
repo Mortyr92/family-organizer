@@ -100,6 +100,29 @@ class Ledger:
             month = next_month(month)
         return result
 
+    def flows(self, today: str) -> dict:
+        """Per category what came in or went out in every month, so years can be compared. Together it is the same as `months`.
+
+        What has no category, and what went to and came from accounts that are not in this part, is apart: what came in and what went out.
+        """
+        categories: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+        loose, moved = ({"in": defaultdict(int), "out": defaultdict(int)} for _ in range(2))
+        first, accounts = None, {}
+        for item in self.transactions:
+            month = item["date"][:7]
+            if month > today[:7] or not self._on_budget(item["account"]):
+                continue
+            if not self.counts(item):
+                continue
+            accounts[item["account"]] = min(accounts.get(item["account"], item["date"]), item["date"])
+            first = min(first or item["date"], item["date"])
+            if item["category"]:
+                categories[item["category"]][month] += item["amount"]
+            else:
+                side = (moved if self._between(item) else loose)["in" if item["amount"] > 0 else "out"]
+                side[month] += abs(item["amount"])
+        return {"first": first, "accounts": accounts, "categories": categories, "loose": loose, "moved": moved}
+
     # ---- The budget
 
     def _sheet(self, month: str) -> dict:

@@ -50,6 +50,8 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
   The household and everybody with an account have a button, categories and a budget of their own; who can open the accounts of a person is up to that
   person, with a PIN or password if wanted. Give joint payments and lines of a receipt a name, and see per year what was paid for everybody.
   Only for parents, unless you allow it per person. Uses [actualpy](https://github.com/bvanelli/actualpy), which is installed when you connect Actual
+- Analysis (with Finance): months and years next to each other, a diagram of where the money flows, how much of a difference comes from higher prices
+  (consumer price index of Statistics Netherlands, CBS, CC BY 4.0), and your spending next to a household like yours with the amounts of Nibud that you fill in.
 - Running out (optional): learns how often you buy something and asks a week ahead whether it is almost gone
 - Photo frame with the time and next events for a tablet that nobody uses, on or off for each user or device
 - Travel notifications that tell when to leave, with preparation time and the driving
