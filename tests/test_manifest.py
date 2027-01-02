@@ -29,6 +29,8 @@ def test_manifest_hacs_and_hassfest_metadata() -> None:
         "https://github.com/Mortyr92/family-organizer/issues"
     )
     assert manifest["requirements"] == ["caldav>=3.3.0a1", "icalendar>=6.3.1"]
+    # Actual is only installed for a household that connects it, so the agenda never waits for that.
+    assert "actualpy" not in json.dumps(manifest)
 
 
 def test_config_entry_only_schema_is_declared() -> None:

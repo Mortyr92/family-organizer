@@ -1,0 +1,18 @@
+The money of the household, from Actual Budget, on a page of its own: Finance.
+
+- Connect it in Settings, Actual Budget, with the address and the password of your Actual. The password is used once and not kept; what is kept is a key that Actual gives.
+- Overview: what comes in and goes out per month, what is on your accounts, where the money went, and what still has to be sorted.
+- Transactions: search in everything, and choose a category on the spot. Say "always" and Actual remembers it as a rule, and puts the others of the same payee there too.
+- Budget: what is planned, spent and left per category. Change an amount, or take over the plan of last month.
+- Receipts: the page with your receipts of Albert Heijn is here as well. A payment at Albert Heijn in the transactions shows its receipt.
+- Ask the bank: a button that lets Actual get new transactions from your bank. In Settings you can let that go by itself, three times a day.
+
+Good to know:
+- Everything stays in Actual. What you change here is changed there, and the other way around.
+- Linking a bank, and giving it permission again every 90 days, is done in Actual itself.
+- Actual has to be reachable at an address of its own. The page in the sidebar of Home Assistant is not enough. In the Actual Budget app for Home Assistant that is the port under Network.
+- It is only for parents. In Settings, with a family member, you can change that with "view finances". A Home Assistant user that is not linked to a family member, such as a tablet on the wall, does not see it. Only who may manage the settings can change something.
+- A budget that is encrypted in Actual with a password of its own cannot be opened.
+- The first time something is installed for it. Without Actual nothing is installed.
+
+Restart Home Assistant after the update.

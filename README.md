@@ -45,6 +45,9 @@ Shopping, To Do, Meals, Chores, Journal, Birthdays, and Settings.
 - Events from a photo of a letter or flyer, read by a local (Ollama) or cloud AI
 - Albert Heijn (optional, not official): reads your own receipts, online orders, shopping list and bonus, with what you spend per month and per
   kind and a search in all receipts. It never orders or changes anything there. Only for parents, unless you allow it per person
+- Finance (optional): your own [Actual Budget](https://actualbudget.org) on a page with accounts, income and spending per month, transactions to sort,
+  the budget per category and the receipts that belong to a payment. Changes go to Actual right away; new transactions come from your bank by way of Actual.
+  Only for parents, unless you allow it per person. Uses [actualpy](https://github.com/bvanelli/actualpy), which is installed when you connect Actual
 - Running out (optional): learns how often you buy something and asks a week ahead whether it is almost gone
 - Photo frame with the time and next events for a tablet that nobody uses, on or off for each user or device
 - Travel notifications that tell when to leave, with preparation time and the driving

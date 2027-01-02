@@ -6,14 +6,16 @@ type Hass = { callWS<T>(message: Record<string, unknown>): Promise<T>; connectio
 type ListItem = { id: string; name: string; quantity: number; size: string; price: number | null; bonus: string; checked: boolean };
 type Bonus = { name: string; discount: string; price: number | null; was: number | null; end: string | null; active: boolean | null };
 
-/** What both parts share: the words, the state of the connection, and how things look. */
-class Part extends LitElement {
+/** What the parts about money share: the words, the state of the connection, and how things look. */
+export class Part extends LitElement {
   @property({ attribute: false }) hass?: Hass;
   @property() language = "en";
   @state() protected ah?: AhState;
   @state() protected problem = "";
   @state() protected busy = false;
   private stop?: () => void; private started = false;
+  /** Read again when one of these changed. */
+  protected about = ["purchases"];
 
   protected s = (en: string, nl: string) => this.language.startsWith("nl") ? nl : en;
   protected money = (value: number) => new Intl.NumberFormat(this.language, { style: "currency", currency: "EUR" }).format(value);
@@ -24,7 +26,7 @@ class Part extends LitElement {
   protected willUpdate(_changed: PropertyValues) { if (this.hass && !this.started && this.isConnected) { this.started = true; void this.begin(); } }
   private async begin() {
     void this.load();
-    try { const stop = await this.hass!.connection.subscribeMessage(event => { if (!event?.resource || event.resource === "purchases") void this.load(); }, { type: "family_organizer/subscribe" }); if (this.isConnected) this.stop = stop; else stop(); } catch { /* It is read again when the page opens. */ }
+    try { const stop = await this.hass!.connection.subscribeMessage(event => { if (!event?.resource || this.about.includes(event.resource)) void this.load(); }, { type: "family_organizer/subscribe" }); if (this.isConnected) this.stop = stop; else stop(); } catch { /* It is read again when the page opens. */ }
   }
   disconnectedCallback() { this.stop?.(); this.stop = undefined; this.started = false; super.disconnectedCallback(); }
   protected async load(): Promise<void> { /* Every part has its own. */ }

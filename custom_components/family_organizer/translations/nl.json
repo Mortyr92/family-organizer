@@ -196,6 +196,10 @@
     "albert_heijn_login": {
       "title": "Log opnieuw in bij Albert Heijn",
       "description": "Albert Heijn heeft de login beëindigd, dus nieuwe bonnen worden niet meer gelezen. Open Family Organizer, ga naar Instellingen, Albert Heijn, en log opnieuw in. De bonnen die al gelezen zijn blijven staan."
+    },
+    "actual_login": {
+      "title": "Log opnieuw in bij Actual",
+      "description": "Actual accepteert de login niet meer, dus de pagina Financiën is niet meer bijgewerkt. Open Family Organizer, ga naar Instellingen, Actual Budget, en log opnieuw in."
     }
   }
 }

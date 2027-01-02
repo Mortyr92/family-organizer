@@ -13,6 +13,7 @@ defineDoorbell("family-organizer-doorbell");
 const BABYCAM = "family-organizer-babycam"; defineBabycam(BABYCAM);
 import { convertIngredient, parseImportedIngredients } from "./recipe-units";
 import "./purchases-page";
+import "./finance-page";
 import { registerCards } from "./cards";
 import { connectSweetHome, locateSweetHome, openPath, storedSweetHome, storeSweetHome } from "./sweet-home";
 import { canKiosk, Kiosk, readKiosk, saveKiosk, type KioskHass } from "./kiosk";
@@ -53,12 +54,13 @@ const pages = [
   { id: "recipes", name: "Meals", icon: "♧", subtitle: "Good food worth making again." },
   { id: "chores", name: "Tasks & Routines", icon: "✓", subtitle: "Small contributions. A happier home." },
   { id: "treasury", name: "Treasure Room", icon: "🏆", subtitle: "Trade your hard-earned coins for prizes." },
+  { id: "finance", name: "Finance", icon: "€", subtitle: "What comes in, what goes out and what is left." },
   { id: "contacts", name: "Contacts", icon: "♡", subtitle: "Addresses and birthdays in one place." },
   { id: "settings", name: "Settings", icon: "⚙", subtitle: "Make your organizer feel like home." },
 ];
 /** Pages that are opened from another page, and are not in the menu. */
 const innerPages = [{ id: "purchases", name: "Receipts", icon: "€", subtitle: "What was bought, and what it cost." }];
-const pageIcons: Record<string, string> = { today: "mdi:weather-sunny", calendar: "mdi:calendar-month", lists: "mdi:format-list-checks", recipes: "mdi:silverware-fork-knife", chores: "mdi:checkbox-marked-circle-plus-outline", treasury: "mdi:treasure-chest", contacts: "mdi:account-multiple", settings: "mdi:cog" };
+const pageIcons: Record<string, string> = { today: "mdi:weather-sunny", calendar: "mdi:calendar-month", lists: "mdi:format-list-checks", recipes: "mdi:silverware-fork-knife", chores: "mdi:checkbox-marked-circle-plus-outline", treasury: "mdi:treasure-chest", finance: "mdi:wallet", contacts: "mdi:account-multiple", settings: "mdi:cog" };
 const listLooks: Record<string, [string, string]> = { groceries: ["mdi:cart-outline", "var(--violet)"], shopping: ["mdi:shopping-outline", "var(--blue)"], todo: ["mdi:clipboard-check-outline", "var(--amber)"] };
 const i18n: Record<string, Record<string, string>> = {
   en: {
@@ -128,6 +130,7 @@ const nlStrings: Record<string, string> = {
   // Groceries
   "SHOPPING LIST": "BOODSCHAPPENLIJST", "Groceries": "Boodschappen", "to buy": "te kopen", "in the basket": "in de mand", "Add item": "Item toevoegen", "Grocery lists": "Boodschappenlijsten", "Group by store": "Groeperen op winkel", "Clear bought": "Gekochte wissen", "Bought items cleared": "Gekochte items gewist", "No store": "Geen winkel", "Moved back to your list": "Terug op je lijst gezet", "Added to the basket": "In de mand gelegd", "A fresh start": "Een frisse start", "No items assigned to this person.": "Geen items toegewezen aan deze persoon.", "Add an item or send ingredients from a recipe.": "Voeg een item toe of stuur ingrediënten vanuit een recept.", "Add your first item": "Voeg je eerste item toe", "A LITTLE ORGANIZATION": "EEN BEETJE ORDE", "One list for every stop": "Eén lijst voor elke winkel", "Keep the supermarket, farmers’ market and pantry runs separate. Matching items merge automatically.": "Houd supermarkt, markt en voorraadkast gescheiden. Gelijke items worden automatisch samengevoegd.", "New list": "Nieuwe lijst", "Edit list": "Lijst bewerken", "Delete list": "Lijst verwijderen", "Deleting a list also removes its grocery items. Keep at least one list.": "Als je een lijst verwijdert, verdwijnen ook de items. Houd minimaal één lijst.", "What’s cooking?": "Wat eten we?", "Plan the week and shop recipe ingredients straight into this list.": "Plan de week en zet receptingrediënten direct op deze lijst.", "Meal planner & recipes →": "Maaltijdplanner & recepten →", "Mark": "Markeer", "bought": "gekocht", "Created by": "Gemaakt door", "a family member": "een familielid",
   // Meal planner
+  "Not for this account": "Niet voor dit account", "A parent can change that in Settings, with the family member.": "Een ouder kan dat aanpassen in Instellingen, bij het gezinslid.",
   "LESS “WHAT’S FOR DINNER?”": "MINDER “WAT ETEN WE VANAVOND?”", "Your weekly meal plan": "Jullie weekmenu", "Previous meal week": "Vorige maaltijdweek", "Next meal week": "Volgende maaltijdweek", "This week": "Deze week", "Recipe →": "Recept →", "Plan meal": "Maaltijd plannen", "on": "op", "from": "van", "breakfast": "ontbijt", "lunch": "lunch", "dinner": "diner",
   // Chores
   "TEAMWORK MAKES HOME WORK": "SAMENWERKEN LAAT HET THUIS WERKEN", "The chore board": "Het klussenbord", "New chore": "Nieuwe klus", "Chores for": "Klussen voor", "scheduled": "gepland", "completed": "afgerond", "Nice work!": "Goed gedaan!", "Overdue": "Te laat", "Due": "Uiterlijk", "today": "vandaag", "rotating": "roulerend", "Complete": "Afronden", "Completions are recorded for today": "Afrondingen worden voor vandaag geregistreerd", "Chore completed. Thank you!": "Klus afgerond. Dankjewel!", "All clear for this day": "Alles gedaan voor deze dag", "Schedule a chore to share the load.": "Plan een klus om het werk te verdelen.", "Create a chore": "Klus maken", "You’re browsing another day. Chore completions are recorded for today only.": "Je bekijkt een andere dag. Klusafrondingen worden alleen voor vandaag geregistreerd.", "All scheduled chores": "Alle geplande klussen", "A FRIENDLY LITTLE COMPETITION": "EEN VRIENDELIJKE KLEINE COMPETITIE", "Family leaderboard": "Familieklassement", "Score period": "Scoreperiode", "This month": "Deze maand", "points": "punten", "Meet your team": "Maak kennis met je team", "Add family members in Settings.": "Voeg familieleden toe in Instellingen.", "Last week’s star": "Ster van vorige week", "Last month’s star": "Ster van vorige maand", "A fresh start for everyone": "Een frisse start voor iedereen", "EVERY CONTRIBUTION COUNTS": "ELKE BIJDRAGE TELT", "Recent activity": "Recente activiteit", "Adjust points": "Punten aanpassen", "Manual adjustment": "Handmatige aanpassing", "Completed chore": "Afgeronde klus", "Your story starts here": "Jullie verhaal begint hier", "Completed chores and point adjustments will appear here.": "Afgeronde klussen en puntenaanpassingen verschijnen hier.", "daily": "dagelijks", "weekly": "wekelijks", "monthly": "maandelijks", "one_time": "eenmalig", "interval": "interval",
@@ -171,6 +174,7 @@ const pageText: Record<string, { en: [string, string]; nl: [string, string] }> =
   lists: { en: ["Lists", "To-do, shopping and grocery lists, all in one place."], nl: ["Lijstjes", "Taken, boodschappen en winkellijstjes, allemaal op \u00e9\u00e9n plek."] },
   contacts: { en: ["Contacts", "Addresses and birthdays in one place."], nl: ["Contacten", "Adressen en verjaardagen op één plek."] },
   treasury: { en: ["Treasure Room", "Trade your hard-earned coins for prizes."], nl: ["Schatkamer", "Wissel je verdiende muntjes in voor prijzen."] },
+  finance: { en: ["Finance", "What comes in, what goes out and what is left."], nl: ["Financiën", "Wat er binnenkomt, wat eruit gaat en wat er over is."] },
   purchases: { en: ["Receipts", "What was bought, and what it cost."], nl: ["Bonnen", "Wat er gekocht is, en wat het kostte."] },
   settings: { en: ["Settings", "Make your organizer feel like home."], nl: ["Instellingen", "Maak je organizer helemaal van jullie."] },
 };
@@ -570,6 +574,8 @@ export class FamilyOrganizerPanel extends LitElement {
     return person ? person.permissions?.[capability] ?? presetCapability(person.role, capability) : false;
   }
   /** What the household spends is not for a tablet on the wall, or for children. The server decides. */
+  /** What is spent is not for everybody, so for them the page is not in the menu either. */
+  private get menuPages() { return pages.filter(page => page.id !== "finance" || this.seesFinances); }
   private get seesFinances() { return this.pinCapabilites?.view_finances ?? this.settingsData.current_user?.capabilities?.view_finances === true; }
   private canEvent(item?: Item) {
     return this.can("manage_calendar_all") || (this.can("manage_calendar_own") && (!item || (item.person_ids || []).includes(this.me?.id) || [this.me?.id, this._hass?.user?.id].includes(item.creator_id)));
@@ -1093,9 +1099,9 @@ export class FamilyOrganizerPanel extends LitElement {
     const bottomNavigation = this.look.menu === "bottom";
     const navSections = [
       { label: this.x("Plan"), description: this.s("Calendar, daily planning and meals.", "Agenda, dagplanning en maaltijden."), pages: ["today", "calendar", "recipes"] },
-      { label: this.x("Household"), description: this.s("Lists, chores and rewards.", "Lijstjes, klussen en beloningen."), pages: ["lists", "chores", "treasury"] },
+      { label: this.x("Household"), description: this.s("Lists, chores and rewards.", "Lijstjes, klussen en beloningen."), pages: ["lists", "chores", "treasury", ...(this.seesFinances ? ["finance"] : [])] },
       { label: this.x("Keep in touch"), description: this.s("Contacts and settings.", "Contacten en instellingen."), pages: ["contacts", "settings"] },
-    ] as const;
+    ];
     return html`<div class="app" data-theme=${effective} data-skin=${skin || nothing} data-layout=${sweet ? "sweethome" : "classic"} data-bottom-nav=${bottomNavigation} data-menu=${this.look.menu}>
       <a class="skip-link" href="#main" @click=${(e: Event) => { e.preventDefault(); (this.renderRoot.querySelector("main") as HTMLElement).focus(); }}>${this.t("skip_content")}</a>
       ${sweet ? this.sweetHeader() : html`<aside class="sidebar"><a class="brand" href="#fo/today" @click=${() => this.navigate("today")}><span class="brand-symbol">⌂</span><span>Family<br><strong>Planner</strong></span></a><p class="eyebrow">${this.x("Daily planning made calm")}</p>
@@ -1110,7 +1116,7 @@ export class FamilyOrganizerPanel extends LitElement {
           ${this.loading ? html`<div class="empty loading" role="status"><span class="spinner"></span><h2>${this.t("getting_together")}</h2><p>${this.t("loading_copy")}</p></div>` : !this.data.people ? html`<div class="empty"><h2>${this.t("could_not_load")}</h2><p>${this.t("check_connection_permissions")}</p><button class="primary" @click=${() => void this.load()}>${this.t("try_again")}</button></div>` : this.renderPage()}
         </main>
       </div>
-      ${sweet ? nothing : bottomNavigation ? this.floatingNavigationBar() : html`<nav class="mobile-nav" aria-label=${this.x("Mobile navigation")}>${pages.map(page => html`<button class=${this.page === page.id ? "active" : ""} aria-current=${this.page === page.id ? "page" : nothing} @click=${() => this.navigate(page.id)}><span aria-hidden="true">${page.icon}</span>${this.pageName(page.id, page.name)}</button>`)}${this.houseButton()}${this.haMenuButton(true)}</nav>`}
+      ${sweet ? nothing : bottomNavigation ? this.floatingNavigationBar() : html`<nav class="mobile-nav" aria-label=${this.x("Mobile navigation")}>${this.menuPages.map(page => html`<button class=${this.page === page.id ? "active" : ""} aria-current=${this.page === page.id ? "page" : nothing} @click=${() => this.navigate(page.id)}><span aria-hidden="true">${page.icon}</span>${this.pageName(page.id, page.name)}</button>`)}${this.houseButton()}${this.haMenuButton(true)}</nav>`}
       ${this.editor ? this.dialog() : nothing}
       ${this.frame ? this.photoFrame() : nothing}
       <family-organizer-doorbell .hass=${this._hass} .language=${this.locale} ?twelve=${this.settingsData.time_format === "12"}></family-organizer-doorbell>
@@ -1141,7 +1147,7 @@ export class FamilyOrganizerPanel extends LitElement {
     return html`<h4 class="layout-title">${title}</h4><div class="theme-options layout-options" role="group" aria-label=${title}>${choices.map(item => html`<button class=${this.look[key] === item.id ? "active" : ""} aria-pressed=${this.look[key] === item.id} @click=${() => saveLook({ [key]: item.id })}><span aria-hidden="true">${item.icon}</span>${this.s(item.en, item.nl)}</button>`)}</div>`;
   }
   private floatingNavigationBar() {
-    return html`<nav class="floating-nav" aria-label=${this.x("Navigation")}><button class="floating-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><span aria-hidden="true">+</span><span>${this.t("quick_add")}</span></button>${pages.map(page => html`<button class=${this.page === page.id ? "active" : ""} aria-current=${this.page === page.id ? "page" : nothing} @click=${() => this.navigate(page.id)}><span aria-hidden="true">${page.icon}</span><span>${this.pageName(page.id, page.name)}</span></button>`)}${this.houseButton()}${this.haMenuButton()}</nav>`;
+    return html`<nav class="floating-nav" aria-label=${this.x("Navigation")}><button class="floating-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><span aria-hidden="true">+</span><span>${this.t("quick_add")}</span></button>${this.menuPages.map(page => html`<button class=${this.page === page.id ? "active" : ""} aria-current=${this.page === page.id ? "page" : nothing} @click=${() => this.navigate(page.id)}><span aria-hidden="true">${page.icon}</span><span>${this.pageName(page.id, page.name)}</span></button>`)}${this.houseButton()}${this.haMenuButton()}</nav>`;
   }
   /** Back to the house: only there when Family Home (or Sweet Home) is installed. */
   /** The address of the house: Family Home, or else a dashboard with Sweet Home. */
@@ -1170,7 +1176,7 @@ export class FamilyOrganizerPanel extends LitElement {
     const dinner = meal && (meal.title || (this.data.recipes?.items || []).find((recipe: Item) => recipe.id === meal.recipe_id)?.title);
     void greeting; void next; void dinner;
     return html`<header class="sweet-header">${this.bar()}
-      <nav class="sweet-tabs" aria-label=${this.x("Navigation")}>${pages.map(page => html`<button class=${this.page === page.id ? "active" : ""} aria-current=${this.page === page.id ? "page" : nothing} aria-label=${this.pageName(page.id, page.name)} title=${this.pageName(page.id, page.name)} @click=${() => this.navigate(page.id)}><ha-icon icon=${pageIcons[page.id]} aria-hidden="true"></ha-icon><span>${this.pageName(page.id, page.name)}</span></button>`)}<span class="sweet-tab-end">${path ? html`<button class="sweet-chip" style="--c:var(--green)" @click=${() => openPath(path)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : nothing}
+      <nav class="sweet-tabs" aria-label=${this.x("Navigation")}>${this.menuPages.map(page => html`<button class=${this.page === page.id ? "active" : ""} aria-current=${this.page === page.id ? "page" : nothing} aria-label=${this.pageName(page.id, page.name)} title=${this.pageName(page.id, page.name)} @click=${() => this.navigate(page.id)}><ha-icon icon=${pageIcons[page.id]} aria-hidden="true"></ha-icon><span>${this.pageName(page.id, page.name)}</span></button>`)}<span class="sweet-tab-end">${path ? html`<button class="sweet-chip" style="--c:var(--green)" @click=${() => openPath(path)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : nothing}
           <button class="sweet-chip sweet-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon><span>${this.t("quick_add")}</span></button>
           ${this.haMenuButton()}</span></nav>
     </header>`;
@@ -1188,6 +1194,7 @@ export class FamilyOrganizerPanel extends LitElement {
       case "recipes": return this.recipes();
       case "contacts": return this.contactsPage();
       case "treasury": return this.treasury();
+      case "finance": return this.seesFinances ? html`<section><family-organizer-finance .hass=${this._hass} .language=${this.locale} .lists=${this.offerLists()} .canAdd=${this.can("manage_groceries")} @settings=${() => this.navigate("settings")}></family-organizer-finance></section>` : this.empty("Not for this account", "A parent can change that in Settings, with the family member.");
       case "purchases": return html`<section><button class="back-lists" @click=${() => this.navigate("lists")}>← ${this.pageName("lists", "Lists")}</button><family-organizer-purchases .hass=${this._hass} .language=${this.locale} .lists=${this.offerLists()} .canAdd=${this.can("manage_groceries")} @settings=${() => this.navigate("settings")}></family-organizer-purchases></section>`;
       default: return this.settingsOpen ? this.settings() : this.settingsPinGate();
     }
@@ -1987,7 +1994,8 @@ export class FamilyOrganizerPanel extends LitElement {
       <article class="surface"><span class="eyebrow">${this.s("ON TIME", "OP TIJD")}</span><h3>${this.titleIcon("mdi:bell-outline", "var(--amber)")}${this.s("Notifications", "Meldingen")}</h3><dl>${this.people.map((person: Item) => html`<div><dt>${person.name}</dt><dd>${person.notify_service ? this.deviceName(person.notify_service) : this.s("No device", "Geen apparaat")}</dd></div>`)}<div><dt>${this.s("Family", "Gezin")}</dt><dd>${(settings.family_notify_services || []).map((service: string) => this.deviceName(service)).join(", ") || this.s("No device", "Geen apparaat")}</dd></div></dl>${this.addButton(this.s("Choose devices", "Apparaten kiezen"), "notifications", this.can("manage_settings"), { ...settings })}</article>
       <article class="surface"><span class="eyebrow">${this.s("SHOPPING", "BOODSCHAPPEN")}</span><h3>${this.titleIcon("mdi:tag-outline", "var(--green)")}${this.s("Offers", "Aanbiedingen")}</h3><p class="muted">${this.s("See what is on offer at Dutch supermarkets below the items on your lists.", "Zie onder de items op je lijstjes wat er in de aanbieding is.")}</p><dl><div><dt>${this.s("Shops", "Winkels")}</dt><dd>${(settings.offer_stores || []).join(", ") || this.s("All shops", "Alle winkels")}</dd></div><div><dt>${this.s("Lists", "Lijstjes")}</dt><dd>${this.offerLists().filter(list => list.offers).map(list => list.name).join(", ") || this.s("Off", "Uit")}</dd></div></dl>${this.addButton(this.s("Choose shops and lists", "Winkels en lijstjes kiezen"), "offers", this.can("manage_settings"))}</article>
       ${this.restockSetting(settings)}
-      ${this.seesFinances ? html`<article class="surface"><span class="eyebrow">${this.s("SHOPPING", "BOODSCHAPPEN")}</span><h3>${this.titleIcon("mdi:receipt-text-outline", "var(--blue)")}Albert Heijn</h3><family-organizer-ah-setup .hass=${this._hass} .language=${this.locale} @purchases=${() => this.navigate("purchases")}></family-organizer-ah-setup></article>` : nothing}
+      ${this.seesFinances ? html`<article class="surface"><span class="eyebrow">${this.s("SHOPPING", "BOODSCHAPPEN")}</span><h3>${this.titleIcon("mdi:receipt-text-outline", "var(--blue)")}Albert Heijn</h3><family-organizer-ah-setup .hass=${this._hass} .language=${this.locale} @purchases=${() => this.navigate("purchases")}></family-organizer-ah-setup></article>
+      <article class="surface"><span class="eyebrow">${this.s("MONEY", "GELD")}</span><h3>${this.titleIcon("mdi:wallet-outline", "var(--green)")}Actual Budget</h3><family-organizer-actual-setup .hass=${this._hass} .language=${this.locale} @finance=${() => this.navigate("finance")}></family-organizer-actual-setup></article>` : nothing}
       <article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "MAAK HET EIGEN" : "MAKE YOURSELF AT HOME"}</span><h3>${this.titleIcon("mdi:palette-outline", "var(--pink)")}${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}</h3><p class="muted">${this.s("Choose a look for this device.", "Kies een uiterlijk voor dit apparaat.")}${this.homePanel ? ` ${this.s("Family Home follows it.", "Family Home volgt dit.")}` : ""}</p>
         ${this.look.palette === "homeassistant" ? html`<p class="muted">${this.s("Light or dark follows your theme in Home Assistant.", "Licht of donker volgt je thema in Home Assistant.")}</p>` : this.lookChoice(this.s("Light or dark", "Licht of donker"), "theme", themeModes)}
         <h4 class="layout-title">${this.s("Color theme", "Kleurthema")}</h4><div class="theme-options layout-options palette-options" role="group" aria-label=${this.s("Color theme", "Kleurthema")}>${palettes.map(item => html`<button class=${this.look.palette === item.id ? "active" : ""} aria-pressed=${this.look.palette === item.id} @click=${() => saveLook({ palette: item.id })}><span class="palette-colors" aria-hidden="true">${item.colors.map(color => html`<i style=${`background:${color}`}></i>`)}</span>${this.s(item.en, item.nl)}</button>`)}</div>
