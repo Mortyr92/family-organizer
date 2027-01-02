@@ -27,6 +27,7 @@ from .restock import Restock
 from .storage import StoreManager
 from .caldav_sync import CalendarSyncCoordinator
 from .finance_access import FinanceAccess
+from .finance_people import FinancePeople
 from .ha_calendars import HaCalendars
 from .http import CalendarExportView, RecipeImageView
 from .recipe_images import RecipeImageError, delete_image, image_directory, is_remote
@@ -76,6 +77,8 @@ async def async_setup_entry(hass, entry):
         await actual.async_load()
         finance_access = domain_data["finance_access"] = FinanceAccess(hass)
         await finance_access.async_load()
+        finance_people = domain_data["finance_people"] = FinancePeople(hass)
+        await finance_people.async_load()
         domain_data["listeners"] = [actions, TagListener(hass, stores), offers, restock, albert_heijn, actual]
         hass.async_create_background_task(
             _async_localize_recipe_images(hass, stores), f"{DOMAIN}_recipe_images"

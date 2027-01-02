@@ -10,6 +10,7 @@ import aiohttp
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import callback
+from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 from yarl import URL
@@ -1363,7 +1364,9 @@ def ws_purchase(hass, connection, msg):
     if (found := hass.data[DOMAIN]["purchases"].detail(msg["purchase_id"])) is None:
         connection.send_error(msg["id"], "not_found", "Purchase not found")
         return
-    connection.send_result(msg["id"], found)
+    names, people = hass.data[DOMAIN]["finance_people"], {person["id"] for person in _everybody(hass)}
+    lines = [{**line, "for": names.of_line(found["id"], index, line, people)} for index, line in enumerate(found["lines"])]
+    connection.send_result(msg["id"], {**found, "lines": lines})
 
 
 # ---- The money of the household, from Actual
@@ -1387,50 +1390,83 @@ def _finance_people(hass) -> list[dict]:
     ]
 
 
-def _parts(hass, connection) -> dict:
-    """Which accounts this user may see: those of the household, the own ones, and how many still belong to nobody."""
-    access, ledger, people = hass.data[DOMAIN]["finance_access"], hass.data[DOMAIN]["actual"].ledger, _people(_manager(hass)).get("items", [])
+def _everybody(hass) -> list[dict]:
+    return _people(_manager(hass)).get("items", [])
+
+
+def _may_manage(hass, connection) -> bool:
+    manager = _manager(hass)
+    return capabilities_for(_user(connection), _settings(manager), _people(manager))["manage_settings"]
+
+
+def _money_parts(hass, connection) -> dict:
+    """Which accounts belong together: those of the household, those of every person, and the ones that belong to nobody yet."""
+    access, ledger, people = hass.data[DOMAIN]["finance_access"], hass.data[DOMAIN]["actual"].ledger, _everybody(hass)
     accounts, person = ledger.data["accounts"] if ledger else [], _own_person(hass, connection)
+    views = {owner: access.accounts(accounts, owner, people) for owner in (FAMILY, *(value["id"] for value in people))}
     return {
-        "family": access.accounts(accounts, FAMILY, people), "own": access.accounts(accounts, person["id"], people) if person else frozenset(),
-        "nobody": access.accounts(accounts, None, people), "person": person,
+        "views": {owner: ids for owner, ids in views.items() if ids or owner == FAMILY}, "nobody": access.accounts(accounts, None, people),
+        "me": person["id"] if person else None,
     }
 
 
 def _access_state(hass, connection, parts=None) -> dict:
-    """Which locks there are, and which are open. Never a code."""
-    access, parts = hass.data[DOMAIN]["finance_access"], parts or _parts(hass, connection)
-    person, key = parts["person"], id(connection)
-    manager = _manager(hass)
-    edit = capabilities_for(_user(connection), _settings(manager), _people(manager))["manage_settings"]
+    """Which locks there are and which are open, and whose accounts there are. Never a code."""
+    access, parts = hass.data[DOMAIN]["finance_access"], parts or _money_parts(hass, connection)
+    key, edit = id(connection), _may_manage(hass, connection)
     return {
-        "page_code": access.has_code("page"), "page_open": access.is_open(key, "page"), "page_digits": access.digits("page"),
-        "own": bool(parts["own"]), "name": person.get("name", "") if person else None, "person_id": person["id"] if person else None,
-        "own_code": bool(person) and access.has_code(person["id"]), "own_open": bool(person) and access.is_open(key, person["id"]),
-        "own_digits": bool(person) and access.digits(person["id"]), "nobody": len(parts["nobody"]) if edit else 0, "admin": bool(connection.user.is_admin),
+        "page_code": access.has_code("page"), "page_open": access.is_open(key, "page"), "page_digits": access.digits("page"), "me": parts["me"],
+        "nobody": len(parts["nobody"]) if edit else 0, "admin": bool(connection.user.is_admin),
+        "views": [
+            {
+                "id": person["id"], "name": person.get("name", ""), "mine": person["id"] == parts["me"], "mode": access.mode(person["id"]),
+                "refusal": access.refusal(key, person["id"], parts["me"]), "digits": access.digits(person["id"]),
+            }
+            for person in _everybody(hass) if person["id"] in parts["views"]
+        ],
     }
 
 
-def _ledger(hass, connection, view="family"):
-    """The part of the ledger that this user may see now. Everything about money goes through here."""
-    access, parts = hass.data[DOMAIN]["finance_access"], _parts(hass, connection)
+def _ledger(hass, connection, view=FAMILY):
+    """The part of the ledger that this page may show now. Everything about money goes through here."""
+    access, parts, people = hass.data[DOMAIN]["finance_access"], _money_parts(hass, connection), _everybody(hass)
     if not access.is_open(id(connection), "page"):
         raise AccessError("finance_locked")
-    if view == "own":
-        if not parts["own"]:
-            raise AccessError("not_found")
-        if not access.is_open(id(connection), parts["person"]["id"]):
-            raise AccessError("finance_own_locked")
+    if view not in parts["views"]:
+        raise AccessError("not_found")
+    if view != FAMILY and (refusal := access.refusal(id(connection), view, parts["me"])):
+        raise AccessError(refusal)
     ledger = hass.data[DOMAIN]["actual"].ledger
-    return ledger and ledger.part(parts[view], planned=view == "family")
+    return ledger and ledger.part(parts["views"][view], access.categories(ledger.data["categories"], view, people), view == FAMILY)
+
+
+def _money_choice(hass, ledger) -> frozenset[str]:
+    """The categories to choose from: the own ones, and as long as somebody has none those of the household."""
+    return ledger.mine or hass.data[DOMAIN]["finance_access"].categories(ledger.data["categories"], FAMILY, _everybody(hass))
+
+
+def _may_edit_money(hass, connection, view) -> bool:
+    """On joint accounts who may manage the settings; on those of a person that person, and who opened them with the code."""
+    if view == FAMILY:
+        return _may_manage(hass, connection)
+    person = _own_person(hass, connection)
+    return bool(person and person["id"] == view) or hass.data[DOMAIN]["finance_access"].mode(view) == "code"
+
+
+def _edit_ledger(hass, connection, view=FAMILY):
+    """The same, for somebody who wants to change something."""
+    if (ledger := _ledger(hass, connection, view)) is None:
+        raise BookGoneError("The budget is not read yet")
+    if not _may_edit_money(hass, connection, view):
+        raise Unauthorized()
+    return ledger
 
 
 def _actual_state(hass, connection):
-    manager, parts = _manager(hass), _parts(hass, connection)
-    state = hass.data[DOMAIN]["actual"].state()
-    edit = capabilities_for(_user(connection), _settings(manager), _people(manager))["manage_settings"]
+    access, parts = hass.data[DOMAIN]["finance_access"], _money_parts(hass, connection)
+    state, edit = hass.data[DOMAIN]["actual"].state(), _may_manage(hass, connection)
     # The bank of somebody else is not for this page either.
-    seen = parts["family"] | parts["own"]
+    seen = {key for view, ids in parts["views"].items() if view == FAMILY or not access.refusal(id(connection), view, parts["me"]) for key in ids}
     report = [item for item in state["bank"]["report"] if item["id"] in seen]
     bank = {key: value for key, value in state["bank"].items() if key != "report"}
     bank.update(problems=[item for item in report if item["problem"]], added=sum(item["added"] for item in report))
@@ -1452,6 +1488,8 @@ async def _actual_try(connection, msg, work):
         connection.send_result(msg["id"], await work)
     except (AccessError, BookError) as err:
         connection.send_error(msg["id"], err.code, str(err))
+    except Unauthorized:
+        connection.send_error(msg["id"], "unauthorized", "Unauthorized")
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/actual_state"})
@@ -1530,79 +1568,84 @@ async def ws_actual_bank(hass, connection, msg):
 _MONTH = vol.Match(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
-_VIEW = vol.In(["family", "own"])
+# The household, or the id of a family member.
+_VIEW = vol.All(str, vol.Length(min=1, max=64))
 
 
-def _receipts(hass, ledger):
-    purchases = hass.data[DOMAIN]["purchases"]
+def _receipts(hass) -> dict[str, str]:
+    """Which receipt belongs to which payment, looking at every account. So a receipt is never given to the wrong one."""
+    purchases, ledger = hass.data[DOMAIN]["purchases"], hass.data[DOMAIN]["actual"].ledger
     return match_receipts(ledger.transactions, [item for item in purchases.items.values() if item.get("source") == "albert_heijn"])
 
 
 @websocket_api.websocket_command({
-    vol.Required("type"): f"{DOMAIN}/finance", vol.Optional("month"): _MONTH, vol.Optional("view", default="family"): _VIEW,
+    vol.Required("type"): f"{DOMAIN}/finance", vol.Optional("month"): _MONTH, vol.Optional("view", default=FAMILY): _VIEW,
 })
 @callback
 def ws_finance(hass, connection, msg):
     """How it goes with the money: the accounts, the months, and one month with its categories."""
     _check_finances(hass, connection)
     hass.data[DOMAIN]["actual"].async_look()
-    parts = _parts(hass, connection)
-    result = {"state": _actual_state(hass, connection), "access": _access_state(hass, connection, parts), "view": msg["view"]}
+    result = {"state": _actual_state(hass, connection), "access": _access_state(hass, connection), "view": msg["view"]}
     try:
         ledger = _ledger(hass, connection, msg["view"])
     except AccessError as err:
         # Behind a lock there is only the lock.
         connection.send_result(msg["id"], {**result, "locked": err.code})
         return
+    result.update(
+        edit=_may_edit_money(hass, connection, msg["view"]),
+        people=[{"id": person["id"], "name": person.get("name", "")} for person in _everybody(hass)] if msg["view"] == FAMILY else [],
+    )
     if ledger is not None:
         today = local_now().date().isoformat()
         result.update(
-            accounts=ledger.account_list(), months=ledger.months(today), month=ledger.month(msg.get("month") or today[:7]), categories=ledger.category_names(),
+            accounts=ledger.account_list(), months=ledger.months(today), month=ledger.month(msg.get("month") or today[:7]),
+            categories=ledger.category_names(_money_choice(hass, ledger)), planned=bool(ledger.mine),
             unsorted=sum(ledger.unsorted(item) for item in ledger.transactions),
         )
     connection.send_result(msg["id"], result)
 
 
 @websocket_api.websocket_command({
-    vol.Required("type"): f"{DOMAIN}/finance_items", vol.Optional("month", default=""): vol.Any("", _MONTH), vol.Optional("view", default="family"): _VIEW,
+    vol.Required("type"): f"{DOMAIN}/finance_items", vol.Optional("month", default=""): vol.Any("", _MONTH), vol.Optional("view", default=FAMILY): _VIEW,
     vol.Optional("search", default=""): vol.All(str, vol.Length(max=80)), vol.Optional("account", default=""): str, vol.Optional("category", default=""): str,
     vol.Optional("offset", default=0): vol.All(int, vol.Range(min=0)), vol.Optional("limit", default=100): vol.All(int, vol.Range(min=1, max=500)),
 })
 @websocket_api.async_response
 async def ws_finance_items(hass, connection, msg):
-    """Transactions, newest first. A payment at Albert Heijn knows which receipt belongs to it."""
+    """Transactions, newest first. A payment at Albert Heijn knows which receipt belongs to it, and a joint one for whom it was."""
     _check_finances(hass, connection)
 
     async def work():
         if (ledger := _ledger(hass, connection, msg["view"])) is None:
             return {"items": [], "count": 0, "total": 0}
         found = ledger.select(msg["month"], msg["search"].strip(), msg["account"], msg["category"])
-        receipts = _receipts(hass, ledger)
-        return {
-            "items": [ledger.row(item, receipts) for item in found[msg["offset"]:msg["offset"] + msg["limit"]]], "count": len(found),
-            "total": sum(item["amount"] for item in found if ledger.counts(item)),
-        }
+        receipts, names, ids = _receipts(hass), hass.data[DOMAIN]["finance_people"], {person["id"] for person in _everybody(hass)}
+        rows = []
+        for item in found[msg["offset"]:msg["offset"] + msg["limit"]]:
+            row = ledger.row(item, receipts)
+            if msg["view"] == FAMILY and ledger.spent(item):
+                row["for"] = names.of_transaction(item, ids)
+            rows.append(row)
+        return {"items": rows, "count": len(found), "total": sum(item["amount"] for item in found if ledger.counts(item))}
 
     await _actual_try(connection, msg, work())
 
 
 @websocket_api.websocket_command({
     vol.Required("type"): f"{DOMAIN}/finance_category", vol.Required("ids"): vol.All([str], vol.Length(min=1, max=200)),
-    vol.Required("category_id"): vol.Any(None, str), vol.Optional("remember", default=False): bool, vol.Optional("view", default="family"): _VIEW,
+    vol.Required("category_id"): vol.Any(None, str), vol.Optional("remember", default=False): bool, vol.Optional("view", default=FAMILY): _VIEW,
 })
 @websocket_api.async_response
 async def ws_finance_category(hass, connection, msg):
     """Put transactions in a category, in Actual. With remember also the others of the same payee that have none yet."""
-    # What is on an own account is sorted by the owner, also without the right to manage the settings.
-    if msg["view"] == "own":
-        _check_finances(hass, connection)
-    else:
-        _check_money_editor(hass, connection)
+    _check_finances(hass, connection)
 
     async def work():
-        ledger = _ledger(hass, connection, msg["view"])
-        if ledger is None or any(key not in ledger.by_id for key in msg["ids"]):
-            raise BookGoneError("The transaction is not there any more")
+        ledger = _edit_ledger(hass, connection, msg["view"])
+        if any(key not in ledger.by_id for key in msg["ids"]) or msg["category_id"] not in {None, *_money_choice(hass, ledger)}:
+            raise BookGoneError("The transaction or the category is not there any more")
         ids = ledger.same_payee(msg["ids"]) if msg["remember"] else msg["ids"]
         await hass.data[DOMAIN]["actual"].async_category(ids, msg["category_id"], msg["remember"])
         return {"changed": len(ids)}
@@ -1612,29 +1655,170 @@ async def ws_finance_category(hass, connection, msg):
 
 @websocket_api.websocket_command({
     vol.Required("type"): f"{DOMAIN}/finance_budget", vol.Required("month"): _MONTH, vol.Required("category_id"): str,
-    vol.Required("amount"): vol.All(int, vol.Range(min=-10**10, max=10**10)),
+    vol.Required("amount"): vol.All(int, vol.Range(min=-10**10, max=10**10)), vol.Optional("view", default=FAMILY): _VIEW,
 })
 @websocket_api.async_response
 async def ws_finance_budget(hass, connection, msg):
     """Change what is planned for a category in a month, in Actual. The amount is in cents."""
-    _check_money_editor(hass, connection)
+    _check_finances(hass, connection)
 
     async def work():
-        _ledger(hass, connection)
-        await hass.data[DOMAIN]["actual"].async_budget(msg["month"], msg["category_id"], msg["amount"])
+        if msg["category_id"] not in _edit_ledger(hass, connection, msg["view"]).mine:
+            raise BookGoneError("The category is not there any more")
+        await hass.data[DOMAIN]["actual"].async_budgets(msg["month"], {msg["category_id"]: msg["amount"]})
 
     await _actual_try(connection, msg, work())
 
 
-@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/finance_budget_copy", vol.Required("month"): _MONTH})
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/finance_budget_copy", vol.Required("month"): _MONTH, vol.Optional("view", default=FAMILY): _VIEW,
+})
 @websocket_api.async_response
 async def ws_finance_budget_copy(hass, connection, msg):
     """Plan the same as the month before, where nothing is planned yet."""
+    _check_finances(hass, connection)
+
+    async def work():
+        if amounts := _edit_ledger(hass, connection, msg["view"]).plan_to_copy(msg["month"]):
+            await hass.data[DOMAIN]["actual"].async_budgets(msg["month"], amounts)
+        return {"changed": len(amounts)}
+
+    await _actual_try(connection, msg, work())
+
+
+# ---- Categories of the household and of everybody
+
+_NAME = vol.All(str, vol.Strip, vol.Length(min=1, max=60))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/finance_categories_add", vol.Exclusive("group_id", "group"): str, vol.Exclusive("group_name", "group"): _NAME,
+    vol.Required("names"): vol.All([_NAME], vol.Length(min=1, max=30)), vol.Optional("view", default=FAMILY): _VIEW,
+})
+@websocket_api.async_response
+async def ws_finance_categories_add(hass, connection, msg):
+    """New categories in Actual, that belong to this page: the household or a person."""
+    _check_finances(hass, connection)
+    access, actual = hass.data[DOMAIN]["finance_access"], hass.data[DOMAIN]["actual"]
+
+    async def work():
+        ledger, group = _edit_ledger(hass, connection, msg["view"]), msg.get("group_id")
+        groups = {item["id"]: item for item in ledger.data["groups"]}
+        # A group is for this page when one of its categories is. The group for income is for everybody.
+        if group is None and "group_name" not in msg or group is not None and not (
+            group in groups and (groups[group]["income"] or any(ledger.categories[key]["group"] == group for key in ledger.mine))
+        ):
+            raise BookGoneError("The group is not there any more")
+        ids = await actual.async_add_categories(group, msg.get("group_name", ""), msg["names"])
+        await access.async_give_categories(ids, msg["view"])
+        _finance_changed(hass)
+        return {"added": len(ids)}
+
+    await _actual_try(connection, msg, work())
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/finance_categories_give", vol.Required("ids"): vol.All([str], vol.Length(min=1, max=200)),
+    vol.Required("owner"): _VIEW, vol.Optional("view", default=FAMILY): _VIEW,
+})
+@websocket_api.async_response
+async def ws_finance_categories_give(hass, connection, msg):
+    """Say that categories of this page belong to the household or to a person."""
+    _check_finances(hass, connection)
+
+    async def work():
+        ledger = _edit_ledger(hass, connection, msg["view"])
+        if not ledger.mine.issuperset(msg["ids"]):
+            raise BookGoneError("The category is not there any more")
+        if msg["owner"] not in _money_parts(hass, connection)["views"]:
+            raise AccessError("not_found")
+        await hass.data[DOMAIN]["finance_access"].async_give_categories(msg["ids"], msg["owner"])
+        _finance_changed(hass)
+
+    await _actual_try(connection, msg, work())
+
+
+# ---- For whom the household paid
+
+def _purchase_detail(hass):
+    purchases, known = hass.data[DOMAIN]["purchases"], {}
+
+    def detail(purchase_id):
+        if purchase_id not in known:
+            known[purchase_id] = purchases.detail(purchase_id)
+        return known[purchase_id]
+
+    return detail
+
+
+def _check_person(hass, person_id) -> None:
+    if person_id is not None and person_id not in {person["id"] for person in _everybody(hass)}:
+        raise AccessError("not_found")
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/finance_for", vol.Required("transaction_id"): str, vol.Optional("person", default=None): vol.Any(None, str),
+    vol.Optional("parts", default=[]): vol.All([{vol.Required("person"): str, vol.Required("amount"): vol.All(int, vol.Range(min=1, max=10**10))}], vol.Length(max=20)),
+    vol.Optional("remember", default=False): bool,
+})
+@websocket_api.async_response
+async def ws_finance_for(hass, connection, msg):
+    """Say for whom a joint payment was: one person, or amounts for a few of them. With remember always for this payee."""
+    _check_finances(hass, connection)
+
+    async def work():
+        ledger = _edit_ledger(hass, connection)
+        item = ledger.by_id.get(msg["transaction_id"])
+        if item is None or not ledger.spent(item):
+            raise BookGoneError("The transaction is not there any more")
+        for person in (msg["person"], *(part["person"] for part in msg["parts"])):
+            _check_person(hass, person)
+        if sum(part["amount"] for part in msg["parts"]) > max(-item["amount"], 0):
+            raise AccessError("finance_parts")
+        await hass.data[DOMAIN]["finance_people"].async_transaction(item, msg["person"], msg["parts"], msg["remember"])
+        _finance_changed(hass)
+
+    await _actual_try(connection, msg, work())
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/finance_line_for", vol.Required("purchase_id"): str, vol.Required("index"): vol.All(int, vol.Range(min=0)),
+    vol.Optional("person", default=None): vol.Any(None, str), vol.Optional("remember", default=False): bool,
+})
+@websocket_api.async_response
+async def ws_finance_line_for(hass, connection, msg):
+    """Say for whom one line of a receipt was. With remember always for this product."""
     _check_money_editor(hass, connection)
 
     async def work():
-        _ledger(hass, connection)
-        return {"changed": await hass.data[DOMAIN]["actual"].async_copy_budget(msg["month"])}
+        if not hass.data[DOMAIN]["finance_access"].is_open(id(connection), "page"):
+            raise AccessError("finance_locked")
+        _check_person(hass, msg["person"])
+        receipt = hass.data[DOMAIN]["purchases"].detail(msg["purchase_id"])
+        if receipt is None or msg["index"] >= len(receipt["lines"]):
+            raise AccessError("not_found")
+        await hass.data[DOMAIN]["finance_people"].async_line(receipt["id"], msg["index"], receipt["lines"][msg["index"]], msg["person"], msg["remember"])
+        _finance_changed(hass)
+
+    await _actual_try(connection, msg, work())
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/finance_people", vol.Optional("year"): vol.Match(r"^\d{4}$")})
+@websocket_api.async_response
+async def ws_finance_people(hass, connection, msg):
+    """What the household paid for everybody in a year."""
+    _check_finances(hass, connection)
+
+    async def work():
+        names, purchases, people = hass.data[DOMAIN]["finance_people"], hass.data[DOMAIN]["purchases"], _everybody(hass)
+        year, ledger = msg.get("year") or str(local_now().year), _ledger(hass, connection)
+        if ledger is None:
+            return {"year": year, "years": [year], "rest": 0, "people": [], "waiting": 0}
+        receipts, detail = {key: value for key, value in _receipts(hass).items() if key in ledger.by_id}, _purchase_detail(hass)
+        return {
+            **names.year(ledger, year, receipts, detail, people),
+            "waiting": names.waiting(year, set(receipts.values()), list(purchases.items.values()), detail, people),
+        }
 
     await _actual_try(connection, msg, work())
 
@@ -1650,15 +1834,13 @@ def _finance_changed(hass) -> None:
 def ws_finance_access(hass, connection, msg):
     """For the settings: every account with its owner, and who can be one. Only names, no amounts."""
     _check_finances(hass, connection)
-    access, parts, manager = hass.data[DOMAIN]["finance_access"], _parts(hass, connection), _manager(hass)
-    everybody = _people(manager).get("items", [])
-    edit = capabilities_for(_user(connection), _settings(manager), _people(manager))["manage_settings"]
-    ledger = hass.data[DOMAIN]["actual"].ledger
+    access, parts, edit = hass.data[DOMAIN]["finance_access"], _money_parts(hass, connection), _may_manage(hass, connection)
+    ledger, own = hass.data[DOMAIN]["actual"].ledger, parts["views"].get(parts["me"], ())
     connection.send_result(msg["id"], {
         **_access_state(hass, connection, parts), "edit": edit,
         "accounts": [
-            {"id": item["id"], "name": item["name"], "closed": item["closed"], "owner": access.owner(item["id"], everybody)}
-            for item in (ledger.data["accounts"] if ledger else []) if edit or item["id"] in parts["own"]
+            {"id": item["id"], "name": item["name"], "closed": item["closed"], "owner": access.owner(item["id"], _everybody(hass))}
+            for item in (ledger.data["accounts"] if ledger else []) if edit or item["id"] in own
         ],
         "people": [{"id": person["id"], "name": person.get("name", ""), "code": access.has_code(person["id"])} for person in _finance_people(hass)],
     })
@@ -1671,17 +1853,17 @@ def ws_finance_access(hass, connection, msg):
 async def ws_finance_owner(hass, connection, msg):
     """Say whose account it is."""
     _check_finances(hass, connection)
-    access, actual, parts = hass.data[DOMAIN]["finance_access"], hass.data[DOMAIN]["actual"], _parts(hass, connection)
-    if msg["account_id"] not in parts["own"]:
+    access, actual, parts = hass.data[DOMAIN]["finance_access"], hass.data[DOMAIN]["actual"], _money_parts(hass, connection)
+    if msg["account_id"] not in parts["views"].get(parts["me"], ()):
         _check_money_editor(hass, connection)
 
     async def work():
         if msg["owner"] != FAMILY and msg["owner"] not in {person["id"] for person in _finance_people(hass)}:
             raise AccessError("not_found")
-        mine = parts["person"] and parts["person"]["id"]
+        mine = parts["me"]
         await access.async_give(
-            msg["account_id"], msg["owner"], actual.ledger.data["accounts"] if actual.ledger else [], _people(_manager(hass)).get("items", []),
-            mine, bool(mine) and access.is_open(id(connection), mine),
+            msg["account_id"], msg["owner"], actual.ledger.data["accounts"] if actual.ledger else [], _everybody(hass), mine,
+            bool(mine) and access.is_open(id(connection), mine),
         )
         _finance_changed(hass)
 
@@ -1689,27 +1871,39 @@ async def ws_finance_owner(hass, connection, msg):
 
 
 @websocket_api.websocket_command({
-    vol.Required("type"): f"{DOMAIN}/finance_unlock", vol.Required("code"): vol.All(str, vol.Length(min=1, max=64)), vol.Optional("view", default="family"): _VIEW,
+    vol.Required("type"): f"{DOMAIN}/finance_unlock", vol.Required("code"): vol.All(str, vol.Length(min=1, max=64)), vol.Optional("view", default=FAMILY): _VIEW,
 })
 @websocket_api.async_response
 async def ws_finance_unlock(hass, connection, msg):
-    """Open the page or the own accounts, for this page on this device only. The own code also opens the page."""
+    """Open the page or the accounts of somebody, for this page on this device only. The own code also opens the page."""
     _check_finances(hass, connection)
-    access, person, key = hass.data[DOMAIN]["finance_access"], _own_person(hass, connection), id(connection)
+    access, parts, key = hass.data[DOMAIN]["finance_access"], _money_parts(hass, connection), id(connection)
 
     async def work():
-        own = [person["id"]] if person else []
-        right = await access.async_unlock(key, connection.user.id, msg["code"], own if msg["view"] == "own" else ["page", *own])
+        own = [parts["me"]] if parts["me"] else []
+        if msg["view"] == FAMILY:
+            names = ["page", *own]
+        elif not access.is_open(key, "page"):
+            raise AccessError("finance_locked")
+        else:
+            names = [msg["view"]] if msg["view"] in parts["views"] else []
+        right = await access.async_unlock(key, connection.user.id, msg["code"], names)
         if own and own[0] in right:
             access.open_page(key)
         return _access_state(hass, connection)
+
+    _lock_when_gone(hass, connection, msg)
+    await _actual_try(connection, msg, work())
+
+
+def _lock_when_gone(hass, connection, msg) -> None:
+    access, key = hass.data[DOMAIN]["finance_access"], id(connection)
 
     @callback
     def forget():
         access.lock(key)
 
     connection.subscriptions[msg["id"]] = forget
-    await _actual_try(connection, msg, work())
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/finance_lock"})
@@ -1741,11 +1935,25 @@ async def ws_finance_code(hass, connection, msg):
         _finance_changed(hass)
         return _access_state(hass, connection)
 
-    @callback
-    def forget():
-        access.lock(key)
+    _lock_when_gone(hass, connection, msg)
+    await _actual_try(connection, msg, work())
 
-    connection.subscriptions[msg["id"]] = forget
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/finance_share", vol.Required("on"): bool})
+@websocket_api.async_response
+async def ws_finance_share(hass, connection, msg):
+    """The own accounts without a code: for everybody who may see the page, or only for the own user."""
+    _check_finances(hass, connection)
+    access, person = hass.data[DOMAIN]["finance_access"], _own_person(hass, connection)
+
+    async def work():
+        if person is None:
+            raise AccessError("not_found")
+        if access.has_code(person["id"]):
+            raise AccessError("finance_own_locked")
+        await access.async_share(person["id"], msg["on"])
+        _finance_changed(hass)
+
     await _actual_try(connection, msg, work())
 
 
@@ -1753,7 +1961,7 @@ async def ws_finance_code(hass, connection, msg):
 @websocket_api.require_admin
 @websocket_api.async_response
 async def ws_finance_code_reset(hass, connection, msg):
-    """Remove the forgotten code of somebody. The accounts stay only for the Home Assistant user of that person."""
+    """Remove the forgotten code of somebody. The accounts then are only for the Home Assistant user of that person."""
     _check_finances(hass, connection)
     await hass.data[DOMAIN]["finance_access"].async_forget(msg["person_id"])
     _finance_changed(hass)
@@ -1886,5 +2094,6 @@ def async_register(hass):
         ws_actual_state, ws_actual_connect, ws_actual_choose, ws_actual_disconnect, ws_actual_sync, ws_actual_bank,
         ws_finance, ws_finance_items, ws_finance_category, ws_finance_budget, ws_finance_budget_copy,
         ws_finance_access, ws_finance_owner, ws_finance_unlock, ws_finance_lock, ws_finance_code, ws_finance_code_reset,
+        ws_finance_share, ws_finance_categories_add, ws_finance_categories_give, ws_finance_for, ws_finance_line_for, ws_finance_people,
     ):
         websocket_api.async_register_command(hass, command)

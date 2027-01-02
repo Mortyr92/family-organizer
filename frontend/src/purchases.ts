@@ -1,5 +1,5 @@
 // What was bought, in words and numbers. Only plain functions here.
-export type Line = { name: string; receipt_name?: string; quantity: number; amount?: number; price?: number; deposit?: number; weight?: string; size?: string; kind: string };
+export type Line = { name: string; receipt_name?: string; quantity: number; amount?: number; price?: number; deposit?: number; weight?: string; size?: string; kind: string; for?: { person: string | null; auto: boolean } };
 export type Purchase = { id: string; source: string; kind: "store" | "online"; date: string; time?: string; shop: string; place?: string; total: number | null; count: number; saved: number; found?: Line[]; estimated?: boolean };
 export type Receipt = Purchase & { lines: Line[]; discounts: { name: string; amount: number }[]; payments: { method: string; amount: number }[] };
 export type Month = { month: string; count: number; total: number; saved: number; kinds: Record<string, number> };

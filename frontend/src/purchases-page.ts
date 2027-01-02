@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
+import { live } from "lit/directives/live.js";
 import { howMuch, kindName, kindNames, lastMonths, problemText, type AhState, type Line, type Month, type Purchase, type Receipt } from "./purchases";
 
 type Hass = { callWS<T>(message: Record<string, unknown>): Promise<T>; connection: { subscribeMessage(cb: (event: any) => void, message: Record<string, unknown>): Promise<() => void> } };
@@ -30,6 +31,21 @@ export class Part extends LitElement {
   }
   disconnectedCallback() { this.stop?.(); this.stop = undefined; this.started = false; super.disconnectedCallback(); }
   protected async load(): Promise<void> { /* Every part has its own. */ }
+  // ---- For whom a line of a receipt was
+  /** The line that just got a name, to offer to remember it. */
+  @state() protected lineAsk?: { purchase: string; index: number; name: string; person: string };
+  /** Show the receipt again after a change. */
+  protected async lineChanged(_purchase: string): Promise<void> { /* Every part has its own. */ }
+  protected async nameLine(purchase: string, index: number, line: Line, person: string, remember = false) {
+    this.busy = true; this.problem = "";
+    try { await this.call("finance_line_for", { purchase_id: purchase, index, person: person || null, remember }); this.lineAsk = person && !remember ? { purchase, index, name: line.name, person } : undefined; await this.lineChanged(purchase); } catch (error) { this.problem = this.why(error); } finally { this.busy = false; }
+  }
+  protected lineFor(purchase: string, index: number, line: Line, people: { id: string; name: string }[]) {
+    if (!people.length || !((line.amount || 0) > 0)) return nothing;
+    const ask = this.lineAsk?.purchase === purchase && this.lineAsk.index === index ? this.lineAsk : undefined, who = people.find(person => person.id === ask?.person)?.name;
+    return html`<select class=${`for ${line.for?.person ? "named" : ""}`} ?disabled=${this.busy} aria-label=${this.s(`For whom was ${line.name}`, `Voor wie was ${line.name}`)} @change=${(e: Event) => void this.nameLine(purchase, index, line, (e.target as HTMLSelectElement).value)}><option value="" .selected=${live(!line.for?.person)}>${this.s("For whom?", "Voor wie?")}</option>${people.map(person => html`<option value=${person.id} .selected=${live(person.id === line.for?.person)}>${person.name}</option>`)}</select>
+      ${ask ? html`<span class="always" role="status">${this.s(`Always for ${who}?`, `Voortaan altijd voor ${who}?`)} <button ?disabled=${this.busy} @click=${() => void this.nameLine(purchase, index, line, ask.person, true)}>${this.s("Yes", "Ja")}</button><button class="text" @click=${() => { this.lineAsk = undefined; }}>${this.s("No", "Nee")}</button></span>` : nothing}`;
+  }
   protected status() {
     const ah = this.ah; if (!ah?.connected) return nothing;
     if (ah.syncing) return html`<p class="status" role="status"><span class="spin"></span>${ah.total ? this.s(`Reading receipts: ${ah.done} of ${ah.total}`, `Bonnen lezen: ${ah.done} van ${ah.total}`) : this.s("Looking for receipts…", "Bonnen zoeken…")}</p>`;
@@ -43,6 +59,7 @@ export class Part extends LitElement {
     input,select { width:100%; min-height:44px; padding:9px 13px; border:1px solid var(--line); border-radius:14px; background:var(--surface); } ha-icon { --mdc-icon-size:20px; flex:none; }
     .status { display:flex; align-items:center; gap:9px; font-weight:600; } .spin { width:16px; height:16px; flex:none; border:2px solid var(--line); border-top-color:var(--orange); border-radius:50%; animation:spin 1s linear infinite; } @keyframes spin { to { transform:rotate(1turn); } } @media (prefers-reduced-motion: reduce) { .spin { animation:none; } }
     .row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+    select.for { width:auto; max-width:150px; min-height:36px; padding:5px 10px; font-size:13px; color:var(--muted); } select.for.named { color:var(--text); font-weight:600; border-color:var(--green); } .lines li { flex-wrap:wrap; align-items:center; } .lines li>span:first-child { flex:1 1 80px; } .lines li>select.for~b { min-width:62px; text-align:right; } .always { order:1; flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:4px 0 6px; font-weight:600; } .always button { min-height:36px; padding:5px 14px; }
   `;
 }
 
@@ -50,6 +67,9 @@ export class Part extends LitElement {
 export class FamilyOrganizerPurchases extends Part {
   @property({ attribute: false }) lists: { id: string; name: string }[] = [];
   @property({ type: Boolean }) canAdd = false;
+  /** With these a line can get a name: for whom it was bought. */
+  @property({ attribute: false }) people: { id: string; name: string }[] = [];
+  protected async lineChanged(id: string) { const found = await this.call<Receipt>("purchase", { purchase_id: id }); if (id in this.open) this.open = { ...this.open, [id]: found }; }
   @state() private tab: "receipts" | "list" | "bonus" = "receipts";
   @state() private months: Month[] = [];
   @state() private month = "";
@@ -122,14 +142,14 @@ export class FamilyOrganizerPurchases extends Part {
     const opened = item.id in this.open, receipt = this.open[item.id];
     return html`<li><button class="purchase" aria-expanded=${opened} @click=${() => void this.toggle(item.id)}><ha-icon icon=${item.kind === "online" ? "mdi:truck-outline" : "mdi:store-outline"}></ha-icon><span><b>${this.day(item.date, this.search.trim() ? { day: "numeric", month: "long", year: "numeric" } : undefined)}${item.kind === "store" && item.time ? ` · ${item.time}` : ""}</b><small class="muted">${[item.kind === "online" ? this.s("Online order", "Online bestelling") : item.place || item.shop, item.count ? item.count === 1 ? this.s("1 product", "1 product") : this.s(`${item.count} products`, `${item.count} producten`) : ""].filter(Boolean).join(" · ")}</small></span><b>${item.total === null ? "?" : this.money(item.total)}</b><ha-icon icon=${opened ? "mdi:chevron-up" : "mdi:chevron-down"}></ha-icon></button>
       ${item.found && !opened ? html`<ul class="lines">${item.found.map(line => this.line(line))}</ul>` : nothing}
-      ${opened ? receipt ? html`<div class="receipt"><ul class="lines">${receipt.lines.map(line => this.line(line))}${receipt.discounts.map(value => html`<li class="minus"><span>${value.name}</span><b>−${this.money(value.amount)}</b></li>`)}</ul>
+      ${opened ? receipt ? html`<div class="receipt"><ul class="lines">${receipt.lines.map((line, index) => this.line(line, item.id, index))}${receipt.discounts.map(value => html`<li class="minus"><span>${value.name}</span><b>−${this.money(value.amount)}</b></li>`)}</ul>
         ${!receipt.lines.length ? html`<p class="muted small">${this.s("Albert Heijn does not tell what was on it.", "Albert Heijn vertelt niet wat erop stond.")}</p>` : nothing}
         ${receipt.estimated ? html`<p class="muted small">${this.s("Of an online order only the total is exact; these are the prices in the shop, without bonus.", "Van een online bestelling klopt alleen het totaal precies; dit zijn de winkelprijzen, zonder bonus.")}</p>` : nothing}
         ${receipt.payments.length > 1 ? html`<p class="muted small">${receipt.payments.map(value => `${value.method.toLowerCase()} ${this.money(value.amount)}`).join(" · ")}</p>` : nothing}</div>` : html`<p class="status"><span class="spin"></span>${this.s("Loading…", "Laden…")}</p>` : nothing}</li>`;
   }
-  private line(line: Line) {
+  private line(line: Line, purchase = "", index = 0) {
     const much = howMuch(line, this.money, this.number);
-    return html`<li><span title=${line.receipt_name || ""}>${line.name}${line.size || much ? html`<small class="muted">${[much, line.size].filter(Boolean).join(" · ")}</small>` : nothing}${line.deposit ? html`<small class="muted">${this.s("deposit", "statiegeld")} ${this.money(line.deposit)}</small>` : nothing}</span><b>${line.amount === undefined ? "" : this.money(line.amount)}</b></li>`;
+    return html`<li><span title=${line.receipt_name || ""}>${line.name}${line.size || much ? html`<small class="muted">${[much, line.size].filter(Boolean).join(" · ")}</small>` : nothing}${line.deposit ? html`<small class="muted">${this.s("deposit", "statiegeld")} ${this.money(line.deposit)}</small>` : nothing}</span>${purchase ? this.lineFor(purchase, index, line, this.people) : nothing}<b>${line.amount === undefined ? "" : this.money(line.amount)}</b></li>`;
   }
 
   private off() { return html`<p class="muted">${this.s("For this you have to be signed in at Albert Heijn, in Settings.", "Hiervoor moet je ingelogd zijn bij Albert Heijn, in Instellingen.")}</p>`; }
@@ -138,7 +158,7 @@ export class FamilyOrganizerPurchases extends Part {
     const pick = (id: string, on: boolean) => { const next = new Set(this.picked); if (on) next.add(id); else next.delete(id); this.picked = next; };
     return html`<section class="card narrow"><h3>${this.s("Your list in the app of Albert Heijn", "Je lijst in de app van Albert Heijn")}</h3><p class="muted small">${this.s("Put them on a list of the family. The list at Albert Heijn stays as it is.", "Zet ze op een lijstje van het gezin. De lijst bij Albert Heijn blijft zoals hij is.")}</p>
       ${this.shopping.length ? html`<ul class="pick">${this.shopping.map(item => html`<li><label><input type="checkbox" .checked=${this.picked.has(item.id)} @change=${(e: Event) => pick(item.id, (e.target as HTMLInputElement).checked)}><span>${item.quantity > 1 ? `${item.quantity}× ` : ""}${item.name}<small class="muted">${[item.size, item.bonus, item.checked ? this.s("checked off", "afgevinkt") : ""].filter(Boolean).join(" · ")}</small></span>${item.price === null ? nothing : html`<b>${this.money(item.price)}</b>`}</label></li>`)}</ul>
-        ${this.canAdd && this.lists.length ? html`<div class="row"><select aria-label=${this.s("List", "Lijstje")} @change=${(e: Event) => { this.target = (e.target as HTMLSelectElement).value; }}>${this.lists.map(list => html`<option value=${list.id} ?selected=${list.id === this.target}>${list.name}</option>`)}</select><button class="primary" ?disabled=${this.busy || !this.picked.size} @click=${() => void this.copy()}>${this.s(`Put ${this.picked.size} on this list`, `Zet ${this.picked.size} op dit lijstje`)}</button></div>` : nothing}` : html`<p class="muted">${this.s("The list is empty.", "De lijst is leeg.")}</p>`}</section>`;
+        ${this.canAdd && this.lists.length ? html`<div class="row"><select aria-label=${this.s("List", "Lijstje")} @change=${(e: Event) => { this.target = (e.target as HTMLSelectElement).value; }}>${this.lists.map(list => html`<option value=${list.id} .selected=${live(list.id === this.target)}>${list.name}</option>`)}</select><button class="primary" ?disabled=${this.busy || !this.picked.size} @click=${() => void this.copy()}>${this.s(`Put ${this.picked.size} on this list`, `Zet ${this.picked.size} op dit lijstje`)}</button></div>` : nothing}` : html`<p class="muted">${this.s("The list is empty.", "De lijst is leeg.")}</p>`}</section>`;
   }
   private offers() {
     if (!this.ah!.connected) return this.off(); if (!this.bonus) return this.busy ? html`<p class="status"><span class="spin"></span>${this.s("Loading…", "Laden…")}</p>` : nothing;

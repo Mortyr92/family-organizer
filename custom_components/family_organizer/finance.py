@@ -21,11 +21,11 @@ def next_month(month: str, step: int = 1) -> str:
 class Ledger:
     """One reading of the budget. It never changes; after a change there is a new one.
 
-    With a scope only those accounts are there, and nothing in the answers says anything about the others. What is planned
-    belongs to the household, so the accounts of one person go without it.
+    With a scope only those accounts are there, and nothing in the answers says anything about the others. In the same way
+    only the plan of the own categories is there. The household and everybody with accounts have categories of their own.
     """
 
-    def __init__(self, data: dict[str, Any], scope: frozenset[str] | None = None, planned: bool = True) -> None:
+    def __init__(self, data: dict[str, Any], scope: frozenset[str] | None = None, mine: frozenset[str] | None = None, held: bool = True) -> None:
         self.data = data
         self._everywhere = {item["id"]: item for item in data["accounts"]}
         self.accounts = {key: item for key, item in self._everywhere.items() if scope is None or key in scope}
@@ -33,11 +33,11 @@ class Ledger:
         self.transactions: list[dict] = [item for item in data["transactions"] if item["account"] in self.accounts]
         # Whether Actual counts more accounts in the budget than these.
         self.partial = any(not item["off_budget"] and key not in self.accounts for key, item in self._everywhere.items())
-        self._planned = planned
+        self.mine = frozenset(self.categories) if mine is None else mine
         self._parts: dict[tuple, Ledger] = {}
         self.by_id = {item["id"]: item for item in self.transactions}
-        self._budgets = {(item["month"], item["category"]): item for item in data["budgets"]} if planned else {}
-        self._held = data["held"] if planned else {}
+        self._budgets = {(item["month"], item["category"]): item for item in data["budgets"] if item["category"] in self.mine}
+        self._held = data["held"] if held else {}
         # What was spent or came in, per month and category. Only accounts that are part of the budget count.
         self._sums: dict[tuple[str, str], int] = defaultdict(int)
         # What came from and went to accounts of the budget that are not in this part.
@@ -53,11 +53,12 @@ class Ledger:
         account = self.accounts.get(account_id)
         return bool(account) and not account["off_budget"]
 
-    def part(self, scope: frozenset[str], planned: bool = True) -> Ledger:
-        """Only these accounts."""
-        if (scope, planned) not in self._parts:
-            self._parts[scope, planned] = Ledger(self.data, scope, planned)
-        return self._parts[scope, planned]
+    def part(self, scope: frozenset[str], mine: frozenset[str] | None = None, held: bool = True) -> Ledger:
+        """Only these accounts and these categories. What is held for next month belongs to the household."""
+        key = (scope, mine, held)
+        if key not in self._parts:
+            self._parts[key] = Ledger(self.data, *key)
+        return self._parts[key]
 
     def _between(self, item: dict) -> bool:
         """From one account of the budget to another. Actual gives such a transfer no category."""
@@ -67,6 +68,12 @@ class Ledger:
     def counts(self, item: dict) -> bool:
         """Money that really came in or went out: not from one own account to the other, and not what was there at the start."""
         return self._on_budget(item["account"]) and not item["start"] and not (item["transfer"] and self._on_budget(item["transfer"]))
+
+    def spent(self, item: dict) -> bool:
+        """Something that was bought, or a bit of it that came back. Not income, and not from one account to the other."""
+        if not self.counts(item) or self._between(item):
+            return False
+        return not self.categories[item["category"]]["income"] if item["category"] else item["amount"] < 0
 
     def unsorted(self, item: dict) -> bool:
         return item["category"] is None and self.counts(item) and not self._between(item)
@@ -147,8 +154,12 @@ class Ledger:
                     continue
                 total = self._sums.get((month, category["id"]), 0)
                 plan = self._budgets.get((month, category["id"]))
+                own = category["id"] in self.mine
+                # Something that was put in a category of somebody else is still counted, but there is nothing to plan for it here.
+                if not own and not total:
+                    continue
                 row = {
-                    "id": category["id"], "name": category["name"], "budget": plan["amount"] if plan else 0,
+                    "id": category["id"], "name": category["name"], "own": own, "budget": plan["amount"] if plan else 0,
                     "total": total if category["income"] else -total, "left": sheet["left"][category["id"]],
                 }
                 if (category["hidden"] or group["hidden"]) and not any((row["budget"], row["total"], row["left"])):
@@ -160,7 +171,7 @@ class Ledger:
         loose = [item for item in items if self.unsorted(item)]
         return {
             "month": month, "tracking": tracking, "partial": self.partial, "groups": groups,
-            "moved": {"in": self._moved.get(month, (0, 0))[0], "out": -self._moved.get(month, (0, 0))[1]}, "to_budget": None if tracking or not self._planned else sheet["to_budget"],
+            "moved": {"in": self._moved.get(month, (0, 0))[0], "out": -self._moved.get(month, (0, 0))[1]}, "to_budget": None if tracking or not self.mine else sheet["to_budget"],
             "unsorted": {"count": len(loose), "in": sum(item["amount"] for item in loose if item["amount"] > 0), "out": -sum(item["amount"] for item in loose if item["amount"] < 0)},
         }
 
@@ -168,21 +179,23 @@ class Ledger:
         """What was planned the month before, for the categories that have no plan in this month."""
         result = {}
         for category in self.data["categories"]:
-            if category["hidden"] or (category["income"] and not self.data["tracking"]):
+            if category["id"] not in self.mine or category["hidden"] or (category["income"] and not self.data["tracking"]):
                 continue
             before, now = (self._budgets.get((value, category["id"])) for value in (next_month(month, -1), month))
             if before and before["amount"] and not (now and now["amount"]):
                 result[category["id"]] = before["amount"]
         return result
 
-    def category_names(self) -> list[dict]:
+    def category_names(self, among: frozenset[str] | None = None) -> list[dict]:
         """For a list to choose from: the groups in order, with what is not hidden."""
-        return [
+        among = self.mine if among is None else among
+        groups = [
             {"id": group["id"], "name": group["name"], "income": group["income"], "categories": [
-                {"id": item["id"], "name": item["name"]} for item in self.data["categories"] if item["group"] == group["id"] and not item["hidden"]
+                {"id": item["id"], "name": item["name"]} for item in self.data["categories"] if item["group"] == group["id"] and item["id"] in among and not item["hidden"]
             ]}
             for group in self.data["groups"] if not group["hidden"]
         ]
+        return [group for group in groups if group["categories"]]
 
     # ---- Transactions
 
@@ -214,7 +227,8 @@ class Ledger:
             **{key: item[key] for key in ("id", "date", "amount", "account", "category", "payee", "notes", "split", "cleared")},
             # Only what counts can be put in a category.
             "sortable": self.counts(item) and not self._between(item), "transfer": bool(item["transfer"]), "start": item["start"],
-            "receipt": (receipts or {}).get(item["id"]), "learns": bool(item["payee_id"]) and not item["split"] and not item["transfer"],
+            # Also when it is not in the list to choose from.
+            "category_name": self.categories[item["category"]]["name"] if item["category"] else None, "receipt": (receipts or {}).get(item["id"]), "learns": bool(item["payee_id"]) and not item["split"] and not item["transfer"],
         }
 
 

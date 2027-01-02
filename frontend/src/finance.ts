@@ -2,7 +2,7 @@
 type Say = (en: string, nl: string) => string;
 export type Account = { id: string; name: string; off_budget: boolean; bank: string | null; synced: string | null; balance: number };
 export type FlowMonth = { month: string; in: number; out: number };
-export type BudgetRow = { id: string; name: string; budget: number; total: number; left: number };
+export type BudgetRow = { id: string; name: string; own?: boolean; budget: number; total: number; left: number };
 export type BudgetGroup = { id: string; name: string; income: boolean; categories: BudgetRow[] };
 export type MonthSheet = { month: string; tracking: boolean; partial: boolean; moved: { in: number; out: number }; groups: BudgetGroup[]; to_budget: number | null; unsorted: { count: number; in: number; out: number } };
 export type Choice = { id: string; name: string; income: boolean; categories: { id: string; name: string }[] };
@@ -12,12 +12,21 @@ export type ActualState = {
   bank: { possible: boolean; busy: boolean; auto: boolean; last: string | null; problems: BankProblem[]; added: number };
   budgets?: { id: string; name: string; locked: boolean }[]; certificate?: string;
 };
-export type View = "family" | "own";
+/** The household, or the id of a family member. */
+export type View = string;
+export const FAMILY = "family";
+/** The accounts of one person: who can open them, and why this page cannot. */
+export type OwnView = { id: string; name: string; mine: boolean; mode: "me" | "code" | "open"; refusal: string | null; digits: boolean };
 /** Which locks there are and which are open. */
-export type Access = { page_code: boolean; page_open: boolean; page_digits: boolean; own: boolean; name: string | null; person_id: string | null; own_code: boolean; own_open: boolean; own_digits: boolean; nobody: number; admin: boolean };
+export type Access = { page_code: boolean; page_open: boolean; page_digits: boolean; me: string | null; views: OwnView[]; nobody: number; admin: boolean };
+export type Person = { id: string; name: string };
+export type For = { person: string | null; parts: { person: string; amount: number }[]; auto: boolean };
+export type PersonYear = { year: string; years: string[]; rest: number; waiting: number; people: (Person & { total: number; categories: { id: string | null; name: string | null; total: number; items: { id: string; date: string; text: string; amount: number }[] }[] })[] };
+/** Names between commas, without empty ones and without the same one twice. */
+export const splitNames = (text: string) => [...new Map(text.split(/[,\n]/).map(name => name.trim()).filter(Boolean).map(name => [name.toLowerCase(), name])).values()];
 export type Owners = Access & { edit: boolean; accounts: { id: string; name: string; closed: boolean; owner: string | null }[]; people: { id: string; name: string; code: boolean }[] };
-export type Finance = { state: ActualState; access: Access; view: View; locked?: "finance_locked" | "finance_own_locked"; accounts?: Account[]; months?: FlowMonth[]; month?: MonthSheet; categories?: Choice[]; unsorted?: number };
-export type Transaction = { id: string; date: string; amount: number; account: string; category: string | null; payee: string; notes: string; split: boolean; cleared: boolean; sortable: boolean; transfer: boolean; start: boolean; receipt: string | null; learns: boolean };
+export type Finance = { state: ActualState; access: Access; view: View; locked?: "finance_locked" | "finance_own_locked" | "finance_private"; edit?: boolean; planned?: boolean; people?: Person[]; accounts?: Account[]; months?: FlowMonth[]; month?: MonthSheet; categories?: Choice[]; unsorted?: number };
+export type Transaction = { id: string; date: string; amount: number; account: string; category: string | null; category_name?: string | null; for?: For; payee: string; notes: string; split: boolean; cleared: boolean; sortable: boolean; transfer: boolean; start: boolean; receipt: string | null; learns: boolean };
 
 /** '2026-12' and one further is '2027-01'. */
 export function shiftMonth(month: string, step: number) {
@@ -65,6 +74,9 @@ export const financeProblem = (code: string, s: Say, detail = "") => ({
   finance_wait: s(`Too many wrong codes. Wait ${detail || "a few"} minutes.`, `Te vaak een verkeerde code. Wacht ${detail || "een paar"} ${detail === "1" ? "minuut" : "minuten"}.`),
   finance_locked: s("The page is locked. Give the code again.", "De pagina is vergrendeld. Geef de code opnieuw."),
   finance_own_locked: s("Open your own accounts first with your code.", "Open eerst je eigen rekeningen met je code."),
+  finance_private: s("Only the owner can open these accounts.", "Alleen de eigenaar kan deze rekeningen openen."),
+  finance_parts: s("Together that is more than what was paid.", "Samen is dat meer dan er betaald is."),
+  actual_exists: s("There is one with this name already in Actual.", "Er is in Actual al een met deze naam."),
   finance_not_yours: s("This account belongs to somebody else. Only that person can give it away.", "Deze rekening is van iemand anders. Alleen diegene kan hem weggeven."),
   unauthorized: s("You are not allowed to do this. A parent can change that in Settings, with the family member.", "Dit mag je niet. Een ouder kan dat aanpassen in Instellingen, bij het gezinslid."),
 })[code] || s("That did not work with Actual. Try again later.", "Dat lukte niet met Actual. Probeer het later opnieuw.");

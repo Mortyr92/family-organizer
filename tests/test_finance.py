@@ -5,6 +5,7 @@ import pytest
 
 from custom_components.family_organizer.actual_book import BookAddressError, read_database, tidy_address
 from custom_components.family_organizer.finance import Ledger, match_receipts, next_month
+from custom_components.family_organizer.finance_people import FinancePeople
 
 
 def item(key, date, amount, category=None, account="bank", **extra):
@@ -74,18 +75,52 @@ def test_a_part_says_nothing_about_the_rest():
         item("1", "2026-12-20", 300000, "pay", account="save"), item("2", "2026-12-21", -100000, account="save", transfer="bank"), item("3", "2026-12-21", 100000, transfer="save"),
         item("4", "2026-12-22", -5000, "food"), item("5", "2026-12-23", -700, "food", account="save"), item("6", "2026-12-24", -100, account="save"),
     ], [("2026-12", "food", 40000, False)], held={"2026-12": 1000})
-    whole = Ledger(data)
-    joint, own = whole.part(frozenset({"bank"})), whole.part(frozenset({"save"}), planned=False)
-    assert whole.part(frozenset({"bank"})) is joint and joint.partial and not whole.partial
+    data["categories"].append({"id": "hobby", "name": "Hobby", "group": "g", "income": False, "hidden": False})
+    data["budgets"].append({"month": "2026-12", "category": "hobby", "amount": 9000, "carry": False})
+    whole, shared = Ledger(data), frozenset({"food", "fuel", "old", "pay"})
+    joint, own = whole.part(frozenset({"bank"}), shared), whole.part(frozenset({"save"}), frozenset({"hobby"}), held=False)
+    assert whole.part(frozenset({"bank"}), shared) is joint and joint.partial and not whole.partial
     # What somebody puts on the joint account is money that comes in there, and has no category to choose.
     assert joint.months("2026-12-31") == [{"month": "2026-12", "in": 100000, "out": 5000}] and own.months("2026-12-31") == [{"month": "2026-12", "in": 300000, "out": 100800}]
     assert joint.month("2026-12")["moved"] == {"in": 100000, "out": 0} and own.month("2026-12")["moved"] == {"in": 0, "out": 100000}
     assert joint.select(category="none") == [] and [value["id"] for value in own.select(category="none")] == ["6"]
-    assert not joint.row(joint.by_id["3"])["sortable"]
-    assert rows(joint, "2026-12")["food"] == (40000, 5000, 35000) and joint.month("2026-12")["to_budget"] == 100000 - 40000 - 1000
-    assert rows(own, "2026-12")["food"] == (0, 700, -700) and own.month("2026-12")["to_budget"] is None
+    assert not joint.row(joint.by_id["3"])["sortable"] and not joint.spent(joint.by_id["3"])
+    # Everybody has an own plan. What was put in a category of the household still counts, without the plan of the household.
+    assert rows(joint, "2026-12") == {"food": (40000, 5000, 35000), "fuel": (0, 0, 0), "pay": (0, 0, 0)} and joint.month("2026-12")["to_budget"] == 100000 - 40000 - 1000
+    assert rows(own, "2026-12")["food"] == (0, 700, -700) and rows(own, "2026-12")["hobby"] == (9000, 0, 9000) and own.month("2026-12")["to_budget"] == 300000 - 100000 - 9000
+    assert [(row["id"], row["own"]) for row in own.month("2026-12")["groups"][0]["categories"]] == [("food", False), ("hobby", True)]
+    assert [group["categories"] for group in own.category_names()] == [[{"id": "hobby", "name": "Hobby"}]] and "hobby" not in str(joint.category_names())
+    assert own.plan_to_copy("2027-01") == {"hobby": 9000} and joint.plan_to_copy("2027-01") == {"food": 40000}
+    assert whole.part(frozenset({"save"}), frozenset(), False).month("2026-12")["to_budget"] is None
     assert [value["id"] for value in joint.account_list()] == ["bank"] and "1" not in joint.by_id and joint.select(search="shop 7,00") == []
     assert whole.months("2026-12-31") == [{"month": "2026-12", "in": 300000, "out": 5800}]
+
+
+def test_for_whom_the_household_paid():
+    people = [{"id": "lot", "name": "Lot"}, {"id": "anna", "name": "Anna"}, {"id": "joost", "name": "Joost"}]
+    ledger = Ledger(book([
+        item("ins", "2026-12-01", -30000, "fuel", payee="Insurance", payee_id="ins"), item("before", "2026-11-01", -30000, "fuel", payee="Insurance", payee_id="ins"),
+        item("ah", "2026-12-02", -2700, "food", payee="Albert Heijn"), item("shoes", "2026-12-03", -6000, None), item("back", "2026-12-04", 1000, "food", payee_id="x"),
+        item("pay", "2026-12-05", 99900, "pay"), item("move", "2026-12-05", -99900, transfer="save"), item("last", "2025-12-31", -700, "food", payee_id="ins"),
+    ]))
+    names = FinancePeople(None)
+    receipt = {"id": "ah:1", "total": 27.0, "lines": [{"name": "Nappies", "pos_id": 7, "amount": 20.0}, {"name": "Beer", "amount": 10.0}, {"name": "Bottles", "amount": -3.0}]}
+    names.data.update(
+        products={"#7": "lot", "beer": "gone"}, payees={"ins": "anna"},
+        transactions={"ins": {"parts": [{"person": "anna", "amount": 12000}, {"person": "joost", "amount": 13000}]}, "shoes": {"person": "lot"}, "back": {"person": "lot"}},
+    )
+    found = names.year(ledger, "2026", {"ah": "ah:1"}, {"ah:1": receipt}.get, people)
+    totals = {person["name"]: person["total"] for person in found["people"]}
+    # Three euro less was paid than what is on the lines, so the nappies were a tenth cheaper. Income and own accounts do not count.
+    assert totals == {"Lot": 1800 + 6000 - 1000, "Anna": 12000 + 30000, "Joost": 13000} and found["rest"] == 5000 + 900 and found["years"] == ["2026", "2025"]
+    assert sum(totals.values()) + found["rest"] == 30000 + 30000 + 2700 + 6000 - 1000
+    assert [(group["name"], group["total"]) for group in found["people"][0]["categories"]] == [(None, 6000), ("Food", 800)]
+    assert [entry["text"] for entry in found["people"][0]["categories"][1]["items"]] == ["Nappies", "Shop"]
+    # A name with the payment gets what has no name of its own on the receipt.
+    names.data["transactions"]["ah"] = {"person": "joost"}
+    assert {person["name"]: person["total"] for person in names.year(ledger, "2026", {"ah": "ah:1"}, {"ah:1": receipt}.get, people)["people"]}["Joost"] == 13900
+    assert names.waiting("2026", set(), [{"id": "ah:1", "date": "2026-12-02"}], {"ah:1": receipt}.get, people) == 1
+    assert names.waiting("2026", {"ah:1"}, [{"id": "ah:1", "date": "2026-12-02"}], {"ah:1": receipt}.get, people) == 0
 
 
 def test_take_over_the_plan_of_last_month():

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bankProblem, fill, financeProblem, shiftMonth, spending, sums, toCents, typed, usual } from "../src/finance.ts";
+import { bankProblem, fill, financeProblem, shiftMonth, spending, splitNames, sums, toCents, typed, usual } from "../src/finance.ts";
 import { organizerRoute } from "../src/helpers.ts";
 
 const nl = (en, dutch) => dutch;
@@ -31,3 +31,4 @@ test("words for what goes wrong", () => {
   for (const problem of ["login", "limit", "first", "unknown", "failed"]) assert.match(bankProblem({ name: "Revolut", problem }, nl), /^Revolut: /);
   assert.equal(organizerRoute("#fo/finance").page, "finance");
 });
+test("names between commas", () => { assert.deepEqual(splitNames(" Kleding, Hobby,, hobby ,Uitjes\n"), ["Kleding", "hobby", "Uitjes"]); assert.deepEqual(splitNames(" , "), []); });

@@ -1,8 +1,9 @@
 """Whose account is whose, and the codes in front of the page about money.
 
-An account of the household is for everybody who may see what is spent. An account of one person is only for the Home
-Assistant user of that person, also not for an administrator. This keeps the page apart; who can open Actual itself, or the
-files of Home Assistant, can still see everything.
+An account of the household is for everybody who may see what is spent. Of an account of one person everybody sees the name of
+that person, and that person decides who can open it: only the own Home Assistant user, who knows the code, or everybody. An
+administrator is no exception. This keeps the page apart; who can open Actual itself, or the files of Home Assistant, can still
+see everything.
 """
 from __future__ import annotations
 
@@ -29,13 +30,18 @@ class FinanceAccess:
         self.hass, self._clock = hass, clock
         # A file of its own, so it stays when Actual is connected again, and never goes to a page.
         self._store = Store(hass, 1, f"{DOMAIN}.finance_access", private=True)
-        self.data: dict = {"owners": {}, "page": None, "people": {}}
+        self.data: dict = self._empty()
         self._guard = PinGuard(clock)
         # Which connections gave which code: {connection: {"page" or a person: until when}}.
         self._open: dict[int, dict[str, float]] = {}
 
+    @staticmethod
+    def _empty() -> dict:
+        """Accounts and categories with their owner, the code of the page, those of people, and who shares without one."""
+        return {"owners": {}, "categories": {}, "page": None, "people": {}, "shared": []}
+
     async def async_load(self) -> None:
-        self.data = {"owners": {}, "page": None, "people": {}, **(await self._store.async_load() or {})}
+        self.data = {**self._empty(), **(await self._store.async_load() or {})}
 
     async def _save(self) -> None:
         await self._store.async_save(self.data)
@@ -66,6 +72,39 @@ class FinanceAccess:
             # From now on a new account is not shown to everybody before somebody said whose it is.
             self.data["owners"] = {item["id"]: FAMILY for item in accounts}
         self.data["owners"][account_id] = owner
+        await self._save()
+
+    def category_owner(self, category_id: str, people: list[dict]) -> str:
+        """Categories are of the household until somebody says something else."""
+        found = self.data["categories"].get(category_id, FAMILY)
+        return found if any(person["id"] == found for person in people) else FAMILY
+
+    def categories(self, categories: list[dict], owner: str, people: list[dict]) -> frozenset[str]:
+        return frozenset(item["id"] for item in categories if self.category_owner(item["id"], people) == owner)
+
+    async def async_give_categories(self, ids: list[str], owner: str) -> None:
+        for category_id in ids:
+            if owner == FAMILY:
+                self.data["categories"].pop(category_id, None)
+            else:
+                self.data["categories"][category_id] = owner
+        await self._save()
+
+    # ---- Who can open the accounts of a person
+
+    def mode(self, person_id: str) -> str:
+        """'code', 'open' for everybody, or 'me': only the own user, as long as that person chose nothing."""
+        return "code" if self.has_code(person_id) else "open" if person_id in self.data["shared"] else "me"
+
+    def refusal(self, connection_id: int, person_id: str, mine: str | None) -> str | None:
+        """Why this page cannot show the accounts of somebody, or nothing when it can."""
+        mode = self.mode(person_id)
+        if mode == "code":
+            return None if self.is_open(connection_id, person_id) else "finance_own_locked"
+        return None if mode == "open" or person_id == mine else "finance_private"
+
+    async def async_share(self, person_id: str, on: bool) -> None:
+        self.data["shared"] = [value for value in self.data["shared"] if value != person_id] + ([person_id] if on else [])
         await self._save()
 
     # ---- Codes
@@ -114,10 +153,12 @@ class FinanceAccess:
         value = {"hash": await self.hass.async_add_executor_job(hash_pin, code), "digits": code.isdecimal()} if code else None
         if name == "page":
             self.data["page"] = value
-        elif value:
-            self.data["people"][name] = value
         else:
+            # Without a code it is only for the own user again, until that person says it is for everybody.
+            self.data["shared"] = [person for person in self.data["shared"] if person != name]
             self.data["people"].pop(name, None)
+            if value:
+                self.data["people"][name] = value
         for opened in self._open.values():
             opened.pop(name, None)
         self._unlock(connection_id, name)
@@ -126,4 +167,5 @@ class FinanceAccess:
     async def async_forget(self, person_id: str) -> None:
         """Without a code, for somebody who does not know it any more."""
         self.data["people"].pop(person_id, None)
+        self.data["shared"] = [value for value in self.data["shared"] if value != person_id]
         await self._save()
