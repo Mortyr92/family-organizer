@@ -17,7 +17,7 @@ from homeassistant.requirements import RequirementsNotFound, async_process_requi
 from homeassistant.util import dt as dt_util
 
 from .actual_book import (
-    LIBRARY, Book, BookAddressError, BookBudgetError, BookCertificateError, BookError, BookGoneError, BookLockedError, BookLoginError,
+    LIBRARY, Book, BookBudgetError, BookCertificateError, BookError, BookExistsError, BookGoneError, BookLockedError, BookLoginError,
     fetch_certificate, sign_in, tidy_address,
 )
 from .const import DOMAIN, EVENT_UPDATED
@@ -92,8 +92,7 @@ class ActualSync:
             "loading": self._loading, "ready": self.ledger is not None, "last": self._read_at.isoformat() if self._read_at else None,
             "bank": {
                 "possible": any(item["bank"] for item in accounts), "busy": self._asking_bank, "auto": bool(self.data.get("bank_auto")),
-                "last": self.data.get("bank_last"), "problems": [item for item in self.data.get("bank_report", []) if item["problem"]],
-                "added": sum(item["added"] for item in self.data.get("bank_report", [])),
+                "last": self.data.get("bank_last"), "report": self.data.get("bank_report", []),
             },
         }
 
@@ -245,8 +244,8 @@ class ActualSync:
             return result
 
     def _settle(self, err: BookError | None) -> None:
-        """Keep what is wrong. A transaction that is gone is not a problem of the connection."""
-        if err is None or isinstance(err, BookGoneError):
+        """Keep what is wrong. A transaction that is gone, or a name that is taken, is not a problem of the connection."""
+        if err is None or isinstance(err, (BookGoneError, BookExistsError)):
             self.data["problem"] = None
             return
         if self.data.get("problem") != err.code:
@@ -257,22 +256,14 @@ class ActualSync:
 
     # ---- Changing
 
-    async def async_category(self, ids: list[str], category_id: str | None, remember: bool) -> int:
-        """Put transactions in a category. With remember also the others of the same payee that have none yet."""
-        if remember and self.ledger:
-            ids = self.ledger.same_payee(ids)
+    async def async_category(self, ids: list[str], category_id: str | None, remember: bool) -> None:
         await self._async_work(lambda book: (book.set_category(ids, category_id, remember), None))
-        return len(ids)
 
-    async def async_budget(self, month: str, category_id: str, amount: int) -> None:
-        await self._async_work(lambda book: (book.set_budgets(month, {category_id: amount}), None))
+    async def async_budgets(self, month: str, amounts: dict[str, int]) -> None:
+        await self._async_work(lambda book: (book.set_budgets(month, amounts), None))
 
-    async def async_copy_budget(self, month: str) -> int:
-        """Plan the same as the month before, for every category that has nothing planned yet."""
-        amounts = self.ledger.plan_to_copy(month) if self.ledger else {}
-        if amounts:
-            await self._async_work(lambda book: (book.set_budgets(month, amounts), None))
-        return len(amounts)
+    async def async_add_categories(self, group_id: str | None, group_name: str, names: list[str]) -> list[str]:
+        return await self._async_work(lambda book: book.add_categories(group_id, group_name, names))
 
     async def async_bank_auto(self, on: bool) -> None:
         self.data["bank_auto"] = on

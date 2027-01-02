@@ -50,6 +50,12 @@ class BookGoneError(BookError):
     code = "actual_gone"
 
 
+class BookExistsError(BookError):
+    """Actual does not want two of the same name."""
+
+    code = "actual_exists"
+
+
 class BookLockedError(BookError):
     """The budget is encrypted with a password of its own."""
 
@@ -211,6 +217,11 @@ class Book:
         """What is planned in a month, per category."""
         self._run(lambda actual: _set_budgets(actual, month, amounts), False)
         return read_database(self.folder / "db.sqlite")
+
+    def add_categories(self, group_id: str | None, group_name: str, names: list[str]) -> tuple[dict, list[str]]:
+        """New categories, in a group that is there or in a new one. Also gives their ids."""
+        ids = self._run(lambda actual: _add_categories(actual, group_id, group_name, names), False)
+        return read_database(self.folder / "db.sqlite"), ids
 
     def fetch_bank(self, today: date) -> tuple[dict, list[dict]]:
         """Let Actual ask the bank what is new, and put it in the budget in the way Actual does it."""
@@ -384,6 +395,34 @@ def _set_budgets(actual, month: str, amounts: dict[str, int]) -> None:
         else:
             found.amount = amount
     actual.commit()
+
+
+def _add_categories(actual, group_id: str | None, group_name: str, names: list[str]) -> list[str]:
+    from actual.database import Categories, CategoryGroups, CategoryMapping
+
+    session, step = actual.session, 16384
+    groups = _rows(session, CategoryGroups)
+    if group_id is None:
+        if any((group.name or "").lower() == group_name.lower() for group in groups):
+            raise BookExistsError("There is a group with this name already")
+        group = CategoryGroups(id=str(uuid4()), name=group_name, is_income=0, hidden=False, tombstone=0, sort_order=max((value.sort_order or 0 for value in groups), default=0) + step)
+        session.add(group)
+    elif (group := next((value for value in groups if value.id == group_id), None)) is None:
+        raise BookGoneError("The group is not there any more")
+    categories = _rows(session, Categories)
+    taken = {(value.name or "").lower() for value in categories if value.cat_group == group.id}
+    last, ids = max((value.sort_order or 0 for value in categories), default=0), []
+    for name in names:
+        if name.lower() in taken:
+            raise BookExistsError("There is a category with this name already")
+        taken.add(name.lower())
+        last += step
+        category = Categories(id=str(uuid4()), name=name, cat_group=group.id, is_income=int(bool(group.is_income)), hidden=False, tombstone=0, sort_order=last)
+        session.add(category)
+        session.add(CategoryMapping(id=category.id, transfer_id=category.id))
+        ids.append(category.id)
+    actual.commit()
+    return ids
 
 
 # ---- New transactions from the bank

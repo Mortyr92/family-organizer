@@ -1,0 +1,32 @@
+Finance: everybody has a place of their own, and you see for whom the household paid.
+
+Whose account it is
+- In Settings, Actual Budget, you say for every account whether it is joint or of one person.
+- On the page there is a button Together, and one with the name of everybody who has an account.
+- Together only shows the joint accounts. What happens on an account of one person is not in it.
+- The owner decides who can open the own accounts, below the overview: only the owner, who knows the code (the owner too), or everybody who may see Finance. Until the owner chooses it is only the owner. An administrator is no exception.
+- The page as a whole can have a PIN or password too, in Settings. It is also in front of the receipts. Your own code opens the page as well.
+- A code is asked again when you leave the page, when nobody touches it for five minutes, and with the button Lock. After five wrong codes you have to wait, longer every time.
+
+Own categories
+- The household and everybody with an account have categories and a budget of their own. Make them with the button Manage on the tab Budget; they are made in Actual too.
+- A group that is already in Actual can be given to a person there.
+
+For whom was it
+- Give a joint payment a name, or divide it over a few people. The same goes for a line on a receipt of Albert Heijn.
+- Say "always", and the next ones of the same payee or product get the name by themselves, and the earlier ones too.
+- The tab Per person shows per year what was paid for everybody, per category.
+
+Fixed
+- After you chose a category, the next payment in the list could show that category too, while it was not sorted yet. Nothing wrong was saved.
+
+Good to know:
+- Until you choose, all accounts are joint, like before. After the first choice a new account is not shown until somebody says whose it is.
+- To have an account of their own, a family member needs to be linked to a Home Assistant user, and be allowed to see Finance. A name for a payment can be of everybody in the family.
+- Only the owner can give an own account away. When somebody forgot the code, an administrator of Home Assistant can remove it; the accounts then are only for the owner again.
+- Money that somebody puts on the joint account shows there as money that comes in.
+- A receipt counts per person as soon as there is a payment from a joint account that belongs to it.
+- For whom something was is kept in Family Organizer, not in Actual.
+- All this is about Family Organizer. Who has the password of Actual, or can read the files of Home Assistant, can still see every account.
+
+Restart Home Assistant after the update.

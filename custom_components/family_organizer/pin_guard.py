@@ -1,7 +1,10 @@
 """Slow down guessing of family PINs."""
 from __future__ import annotations
 
+import hashlib
+import hmac
 import math
+import secrets
 import time
 
 FREE_ATTEMPTS = 5
@@ -36,3 +39,20 @@ class PinGuard:
 
     def succeeded(self, key: tuple) -> None:
         self._attempts.pop(key, None)
+
+
+def hash_pin(pin: str) -> str:
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", pin.encode("utf-8"), salt, 120_000)
+    return f"{salt.hex()}${digest.hex()}"
+
+
+def verify_pin(pin_hash: str, pin: str) -> bool:
+    try:
+        salt_hex, digest_hex = pin_hash.split("$", 1)
+        salt = bytes.fromhex(salt_hex)
+        expected = bytes.fromhex(digest_hex)
+    except ValueError:
+        return False
+    actual = hashlib.pbkdf2_hmac("sha256", pin.encode("utf-8"), salt, 120_000)
+    return hmac.compare_digest(actual, expected)

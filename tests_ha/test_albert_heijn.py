@@ -61,7 +61,7 @@ async def test_the_whole_way(hass, admin, shop, sync):
     receipt = (await admin.call("purchase", purchase_id="ah:1"))["result"]
     assert receipt["lines"][0] == {
         "name": "AH Vaatwaszout", "receipt_name": "AH VTWSZOUT", "quantity": 1.0, "amount": 1.49, "price": 1.49, "pos_id": 11, "size": "2 kg",
-        "category": "Huishouden/Vaatwas", "product_id": 111, "kind": "household"}
+        "category": "Huishouden/Vaatwas", "product_id": 111, "kind": "household", "for": {"person": None, "auto": False}}
     assert receipt["discounts"] == [{"name": "BONUS", "amount": 0.5}] and receipt["payments"] == [{"method": "PINNEN", "amount": 3.49}]
     found = (await admin.call("purchases", search="melk"))["result"]["items"]
     assert [(item["date"], [line["amount"] for line in item["found"]]) for item in found] == [("2026-11-01", [1.25]), ("2026-10-03", [2.5])]

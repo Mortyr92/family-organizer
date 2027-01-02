@@ -1195,7 +1195,7 @@ export class FamilyOrganizerPanel extends LitElement {
       case "contacts": return this.contactsPage();
       case "treasury": return this.treasury();
       case "finance": return this.seesFinances ? html`<section><family-organizer-finance .hass=${this._hass} .language=${this.locale} .lists=${this.offerLists()} .canAdd=${this.can("manage_groceries")} @settings=${() => this.navigate("settings")}></family-organizer-finance></section>` : this.empty("Not for this account", "A parent can change that in Settings, with the family member.");
-      case "purchases": return html`<section><button class="back-lists" @click=${() => this.navigate("lists")}>← ${this.pageName("lists", "Lists")}</button><family-organizer-purchases .hass=${this._hass} .language=${this.locale} .lists=${this.offerLists()} .canAdd=${this.can("manage_groceries")} @settings=${() => this.navigate("settings")}></family-organizer-purchases></section>`;
+      case "purchases": return html`<section><button class="back-lists" @click=${() => this.navigate("lists")}>← ${this.pageName("lists", "Lists")}</button><family-organizer-finance start="receipts" .hass=${this._hass} .language=${this.locale} .lists=${this.offerLists()} .canAdd=${this.can("manage_groceries")} @settings=${() => this.navigate("settings")}></family-organizer-finance></section>`;
       default: return this.settingsOpen ? this.settings() : this.settingsPinGate();
     }
   }
