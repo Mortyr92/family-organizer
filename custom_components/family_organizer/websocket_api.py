@@ -1224,9 +1224,17 @@ def _check_finances(hass, connection, capability="view_finances"):
     return user
 
 
+def _page_open(hass, connection) -> bool:
+    """Who is signed in as an administrator of Home Assistant needs no code for the page. Those of people still count.
+
+    This looks at the Home Assistant account itself: a PIN of a parent on a shared screen does not make it one of an administrator.
+    """
+    return bool(connection.user.is_admin) or hass.data[DOMAIN]["finance_access"].is_open(id(connection), "page")
+
+
 def _finance_open(hass, connection, msg) -> bool:
     """A code in front of the page about money is also in front of the receipts."""
-    if hass.data[DOMAIN]["finance_access"].is_open(id(connection), "page"):
+    if _page_open(hass, connection):
         return True
     connection.send_error(msg["id"], "finance_locked", "Locked")
     return False
@@ -1415,7 +1423,7 @@ def _access_state(hass, connection, parts=None) -> dict:
     access, parts = hass.data[DOMAIN]["finance_access"], parts or _money_parts(hass, connection)
     key, edit = id(connection), _may_manage(hass, connection)
     return {
-        "page_code": access.has_code("page"), "page_open": access.is_open(key, "page"), "page_digits": access.digits("page"), "me": parts["me"],
+        "page_code": access.has_code("page"), "page_open": _page_open(hass, connection), "page_digits": access.digits("page"), "me": parts["me"],
         "nobody": len(parts["nobody"]) if edit else 0, "admin": bool(connection.user.is_admin),
         "views": [
             {
@@ -1430,7 +1438,7 @@ def _access_state(hass, connection, parts=None) -> dict:
 def _ledger(hass, connection, view=FAMILY):
     """The part of the ledger that this page may show now. Everything about money goes through here."""
     access, parts, people = hass.data[DOMAIN]["finance_access"], _money_parts(hass, connection), _everybody(hass)
-    if not access.is_open(id(connection), "page"):
+    if not _page_open(hass, connection):
         raise AccessError("finance_locked")
     if view not in parts["views"]:
         raise AccessError("not_found")
@@ -1791,7 +1799,7 @@ async def ws_finance_line_for(hass, connection, msg):
     _check_money_editor(hass, connection)
 
     async def work():
-        if not hass.data[DOMAIN]["finance_access"].is_open(id(connection), "page"):
+        if not _page_open(hass, connection):
             raise AccessError("finance_locked")
         _check_person(hass, msg["person"])
         receipt = hass.data[DOMAIN]["purchases"].detail(msg["purchase_id"])
@@ -1883,7 +1891,7 @@ async def ws_finance_unlock(hass, connection, msg):
         own = [parts["me"]] if parts["me"] else []
         if msg["view"] == FAMILY:
             names = ["page", *own]
-        elif not access.is_open(key, "page"):
+        elif not _page_open(hass, connection):
             raise AccessError("finance_locked")
         else:
             names = [msg["view"]] if msg["view"] in parts["views"] else []
@@ -1929,7 +1937,7 @@ async def ws_finance_code(hass, connection, msg):
         if msg["which"] == "own" and person is None:
             raise AccessError("not_found")
         name = "page" if msg["which"] == "page" else person["id"]
-        if not access.is_open(key, name) and not (name == "page" and connection.user.is_admin):
+        if not (_page_open(hass, connection) if name == "page" else access.is_open(key, name)):
             raise AccessError("finance_locked" if name == "page" else "finance_own_locked")
         await access.async_set_code(key, name, msg["code"])
         _finance_changed(hass)

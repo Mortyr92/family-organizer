@@ -1,0 +1,9 @@
+Finance: no code for the page when you are an administrator.
+
+- Who is signed in to Home Assistant as an administrator opens Finance and the receipts without the code of the page.
+- Everybody else still gives that code, also a parent or family administrator who is no administrator of Home Assistant.
+- The codes of people stay: an administrator gives the own code too, and cannot open the accounts of somebody else without theirs.
+
+Good to know: it is about the account a device is signed in with. A screen on the wall that is signed in as an administrator does not ask the code of the page either. Give such a screen a user of its own that is no administrator.
+
+Restart Home Assistant after the update.

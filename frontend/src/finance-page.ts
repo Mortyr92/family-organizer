@@ -68,9 +68,9 @@ export class FamilyOrganizerFinance extends Coded {
   private touch = () => { this.touched = Date.now(); };
   /** Also when a phone slept: then the time went on and the clock here did not. */
   private look = () => { if (this.coded && !this.data?.locked && Date.now() - this.touched > IDLE) void this.lock(); };
-  private get coded() { const access = this.data?.access; return !!access && (access.page_code || access.views.some(view => view.mode === "code")); }
+  private get coded() { const access = this.data?.access; return !!access && ((access.page_code && !access.admin) || access.views.some(view => view.mode === "code")); }
   /** Whether something is open now that a code can close. */
-  private get closable() { const access = this.data?.access; return !!access && ((access.page_code && access.page_open) || access.views.some(view => view.mode === "code" && !view.refusal)); }
+  private get closable() { const access = this.data?.access; return !!access && ((access.page_code && access.page_open && !access.admin) || access.views.some(view => view.mode === "code" && !view.refusal)); }
   private get person(): OwnView | undefined { return this.data?.access.views.find(view => view.id === this.view); }
   connectedCallback() {
     super.connectedCallback(); this.tab = this.start; this.touched = Date.now(); this.idle = window.setInterval(this.look, 15_000);
@@ -388,8 +388,8 @@ export class FamilyOrganizerActualSetup extends Coded {
       ${owners.admin ? owners.people.filter(person => person.code && person.id !== own).map(person => html`<div class="row"><p class="muted small grow">${this.s(`${person.name} has a code. Forgotten? Then remove it; the accounts stay only for ${person.name}.`, `${person.name} heeft een code. Vergeten? Dan kun je hem wissen; de rekeningen blijven alleen voor ${person.name}.`)}</p><button class="text" ?disabled=${this.busy} @click=${() => void this.reset(person.id)}>${this.s("Remove code", "Code wissen")}</button></div>`) : nothing}`;
   }
   private pageCode(owners: Owners) {
-    const open = owners.page_open || owners.admin;
-    return html`<h4>${this.s("Code for the page", "Code voor de pagina")}</h4><p class="muted small">${owners.page_code ? this.s("Finance and the receipts open only with the code, on every device.", "Financiën en de bonnen gaan alleen open met de code, op elk apparaat.") : this.s("Optional: ask a PIN or password before Finance and the receipts open. It is the same for everybody.", "Naar keuze: vraag een pincode of wachtwoord voordat Financiën en de bonnen opengaan. Die is voor iedereen hetzelfde.")}</p>
+    const open = owners.page_open;
+    return html`<h4>${this.s("Code for the page", "Code voor de pagina")}</h4><p class="muted small">${owners.page_code ? this.s("Finance and the receipts open only with the code. Who is signed in as an administrator of Home Assistant does not need it.", "Financiën en de bonnen gaan alleen open met de code. Wie als beheerder van Home Assistant is ingelogd, heeft hem niet nodig.") : this.s("Optional: ask a PIN or password before Finance and the receipts open. It is the same for everybody, and administrators of Home Assistant do not need it.", "Naar keuze: vraag een pincode of wachtwoord voordat Financiën en de bonnen opengaan. Die is voor iedereen hetzelfde, en beheerders van Home Assistant hebben hem niet nodig.")}</p>
       ${this.setting === "page" ? this.codeForm("page") : open ? html`<div class="row"><button @click=${() => { this.setting = "page"; this.problem = ""; }}><ha-icon icon="mdi:lock-outline"></ha-icon>${owners.page_code ? this.s("Change", "Wijzigen") : this.s("Set a code", "Code instellen")}</button>${owners.page_code ? html`<button class="text" ?disabled=${this.busy} @click=${() => void this.setCode("page", null)}>${this.s("Remove", "Verwijderen")}</button>` : nothing}</div>` : html`<p class="muted small">${this.s("Only an administrator of Home Assistant can change it here.", "Alleen een beheerder van Home Assistant kan hem hier wijzigen.")}</p>`}`;
   }
   private async run(type: string, values: Record<string, unknown> = {}) {
