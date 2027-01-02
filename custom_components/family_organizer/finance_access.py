@@ -2,7 +2,7 @@
 
 An account of the household is for everybody who may see what is spent. Of an account of one person everybody sees the name of
 that person, and that person decides who can open it: only the own Home Assistant user, who knows the code, or everybody. An
-administrator is no exception. This keeps the page apart; who can open Actual itself, or the files of Home Assistant, can still
+administrator is no exception there, but does not need the code of the page. This keeps the page apart; who can open Actual itself, or the files of Home Assistant, can still
 see everything.
 """
 from __future__ import annotations

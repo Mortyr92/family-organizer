@@ -3100,11 +3100,11 @@ var X = class extends _r {
 	}
 	get coded() {
 		let e = this.data?.access;
-		return !!e && (e.page_code || e.views.some((e) => e.mode === "code"));
+		return !!e && (e.page_code && !e.admin || e.views.some((e) => e.mode === "code"));
 	}
 	get closable() {
 		let e = this.data?.access;
-		return !!e && (e.page_code && e.page_open || e.views.some((e) => e.mode === "code" && !e.refusal));
+		return !!e && (e.page_code && e.page_open && !e.admin || e.views.some((e) => e.mode === "code" && !e.refusal));
 	}
 	get person() {
 		return this.data?.access.views.find((e) => e.id === this.view);
@@ -3691,8 +3691,8 @@ var Z = class extends _r {
       ${e.admin ? e.people.filter((e) => e.code && e.id !== t).map((e) => C`<div class="row"><p class="muted small grow">${this.s(`${e.name} has a code. Forgotten? Then remove it; the accounts stay only for ${e.name}.`, `${e.name} heeft een code. Vergeten? Dan kun je hem wissen; de rekeningen blijven alleen voor ${e.name}.`)}</p><button class="text" ?disabled=${this.busy} @click=${() => void this.reset(e.id)}>${this.s("Remove code", "Code wissen")}</button></div>`) : T}`;
 	}
 	pageCode(e) {
-		let t = e.page_open || e.admin;
-		return C`<h4>${this.s("Code for the page", "Code voor de pagina")}</h4><p class="muted small">${e.page_code ? this.s("Finance and the receipts open only with the code, on every device.", "Financiën en de bonnen gaan alleen open met de code, op elk apparaat.") : this.s("Optional: ask a PIN or password before Finance and the receipts open. It is the same for everybody.", "Naar keuze: vraag een pincode of wachtwoord voordat Financiën en de bonnen opengaan. Die is voor iedereen hetzelfde.")}</p>
+		let t = e.page_open;
+		return C`<h4>${this.s("Code for the page", "Code voor de pagina")}</h4><p class="muted small">${e.page_code ? this.s("Finance and the receipts open only with the code. Who is signed in as an administrator of Home Assistant does not need it.", "Financiën en de bonnen gaan alleen open met de code. Wie als beheerder van Home Assistant is ingelogd, heeft hem niet nodig.") : this.s("Optional: ask a PIN or password before Finance and the receipts open. It is the same for everybody, and administrators of Home Assistant do not need it.", "Naar keuze: vraag een pincode of wachtwoord voordat Financiën en de bonnen opengaan. Die is voor iedereen hetzelfde, en beheerders van Home Assistant hebben hem niet nodig.")}</p>
       ${this.setting === "page" ? this.codeForm("page") : t ? C`<div class="row"><button @click=${() => {
 			this.setting = "page", this.problem = "";
 		}}><ha-icon icon="mdi:lock-outline"></ha-icon>${e.page_code ? this.s("Change", "Wijzigen") : this.s("Set a code", "Code instellen")}</button>${e.page_code ? C`<button class="text" ?disabled=${this.busy} @click=${() => void this.setCode("page", null)}>${this.s("Remove", "Verwijderen")}</button>` : T}</div>` : C`<p class="muted small">${this.s("Only an administrator of Home Assistant can change it here.", "Alleen een beheerder van Home Assistant kan hem hier wijzigen.")}</p>`}`;

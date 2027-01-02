@@ -418,6 +418,38 @@ async def test_a_code_for_the_page(hass, home, hass_storage):
     assert "accounts" in (await other.call("finance"))["result"]
 
 
+async def test_an_administrator_needs_no_code_for_the_page(hass, home, hass_ws_client, stores):
+    from custom_components.family_organizer.pin_guard import hash_pin
+
+    await give(home.joost, his="joost", hers="anna")
+    await home.joost.call("finance_code", which="own", code="1111")
+    await home.anna.call("finance_code", which="own", code="2468")
+    await home.joost.call("finance_code", which="page", code="open sesame")
+    # Another device with the same account, where no code was given.
+    device = Client(await hass_ws_client(hass))
+    for _ in range(2):
+        result = (await device.call("finance"))["result"]
+        assert "locked" not in result and result["access"]["page_open"] and result["access"]["page_code"] and result["access"]["admin"]
+        for command in ("finance_items", "finance_people", "purchases"):
+            assert (await device.call(command))["success"], command
+        # The own code is still asked, and that of somebody else too.
+        for view in ("joost", "anna"):
+            closed = (await device.call("finance", view=view))["result"]
+            assert closed["locked"] == "finance_own_locked" and "accounts" not in closed
+            assert (await device.call("finance_items", view=view))["error"]["code"] == "finance_own_locked"
+        assert (await device.call("finance_code", which="own", code=None))["error"]["code"] == "finance_own_locked"
+        await device.call("finance_lock")
+    assert (await device.call("finance_unlock", code="1111", view="joost"))["success"]
+    assert [item["id"] for item in (await device.call("finance", view="joost"))["result"]["accounts"]] == ["his"]
+    # Everybody else still gives the code, also a family administrator who is none in Home Assistant, and with a PIN on the wall.
+    anna = next(value for value in stores["people"].data["items"] if value["id"] == "anna")
+    anna.update(role="parent_admin", pin_hash=hash_pin("1357"))
+    other = await home.another()
+    assert (await other.call("finance"))["result"]["locked"] == "finance_locked"
+    assert (await other.call("verify_pin", person_id="anna", pin="1357"))["success"]
+    assert (await other.call("finance"))["result"]["locked"] == "finance_locked" and (await other.call("purchases"))["error"]["code"] == "finance_locked"
+
+
 async def test_a_parent_pin_on_the_wall_does_not_open_an_own_account(hass, home, hass_ws_client, stores):
     from custom_components.family_organizer.pin_guard import hash_pin
 
