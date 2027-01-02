@@ -13,6 +13,7 @@ from homeassistant.core import ServiceCall, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers import config_validation as cv
 
+from .actual_sync import ActualSync
 from .ah_sync import AhSync
 from .chore_actions import ChoreError, complete_chore
 from .chore_triggers import TagListener, add_chore, find_chore, find_people
@@ -70,7 +71,9 @@ async def async_setup_entry(hass, entry):
         await purchases.async_load()
         albert_heijn = domain_data["albert_heijn"] = AhSync(hass, purchases)
         await albert_heijn.async_load()
-        domain_data["listeners"] = [actions, TagListener(hass, stores), offers, restock, albert_heijn]
+        actual = domain_data["actual"] = ActualSync(hass)
+        await actual.async_load()
+        domain_data["listeners"] = [actions, TagListener(hass, stores), offers, restock, albert_heijn, actual]
         hass.async_create_background_task(
             _async_localize_recipe_images(hass, stores), f"{DOMAIN}_recipe_images"
         )

@@ -14,11 +14,15 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.network import NoURLAvailableError, get_url
+from yarl import URL
 
+from .actual_book import BookCertificateError, BookError
 from .albert_heijn import LOGIN_URL, AhBlockedError, AhError, AhLoginError
 from .chore_actions import ChoreError, complete_chore
 from .chore_triggers import known_tags
 from .const import DOMAIN, EVENT_UPDATED, SETTING_KEYS, STORES
+from .finance import match_receipts
 from .ha_calendars import CALENDAR_NOTIFICATIONS, CalendarError, details_from
 from .logic import merge_grocery_item, recipe_items
 from .recurrence import exclude_occurrence
@@ -1369,6 +1373,195 @@ def ws_purchase(hass, connection, msg):
     connection.send_result(msg["id"], found)
 
 
+# ---- The money of the household, from Actual
+
+def _check_money_editor(hass, connection):
+    """Seeing what is spent is one thing. Changing it is for who may manage the settings as well."""
+    return _check_finances(hass, connection, "manage_settings")
+
+
+def _actual_state(hass, connection):
+    manager = _manager(hass)
+    state = hass.data[DOMAIN]["actual"].state()
+    edit = capabilities_for(_user(connection), _settings(manager), _people(manager))["manage_settings"]
+    return {**state, "edit": edit, **({"suggestion": _actual_suggestion(hass)} if edit else {})}
+
+
+def _actual_suggestion(hass) -> str:
+    """Most households run Actual as an app on the same computer as Home Assistant."""
+    try:
+        host = URL(get_url(hass, allow_external=False, allow_cloud=False)).host
+    except NoURLAvailableError:
+        host = None
+    return f"https://{host or 'homeassistant.local'}:5006"
+
+
+async def _actual_try(connection, msg, work):
+    """Answer with the result, or with a reason that the page can explain."""
+    try:
+        connection.send_result(msg["id"], await work)
+    except BookError as err:
+        connection.send_error(msg["id"], err.code, str(err))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/actual_state"})
+@callback
+def ws_actual_state(hass, connection, msg):
+    _check_finances(hass, connection)
+    connection.send_result(msg["id"], _actual_state(hass, connection))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/actual_connect", vol.Required("address"): vol.All(str, vol.Length(min=1, max=300)),
+    vol.Required("password"): vol.All(str, vol.Length(min=1, max=500)), vol.Optional("trust"): vol.Match(r"^[0-9a-f]{64}$"),
+})
+@websocket_api.async_response
+async def ws_actual_connect(hass, connection, msg):
+    """Sign in at Actual. The password goes to Actual and is not kept."""
+    _check_money_editor(hass, connection)
+    actual = hass.data[DOMAIN]["actual"]
+
+    async def work():
+        try:
+            budgets = await actual.async_connect(msg["address"], msg["password"], msg.get("trust"))
+        except BookCertificateError:
+            return {"certificate": await actual.async_certificate(msg["address"])}
+        return {**_actual_state(hass, connection), "budgets": budgets}
+
+    await _actual_try(connection, msg, work())
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/actual_choose", vol.Required("budget_id"): str})
+@websocket_api.async_response
+async def ws_actual_choose(hass, connection, msg):
+    _check_money_editor(hass, connection)
+
+    async def work():
+        await hass.data[DOMAIN]["actual"].async_choose(msg["budget_id"])
+        return _actual_state(hass, connection)
+
+    await _actual_try(connection, msg, work())
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/actual_disconnect"})
+@websocket_api.async_response
+async def ws_actual_disconnect(hass, connection, msg):
+    _check_money_editor(hass, connection)
+    await hass.data[DOMAIN]["actual"].async_disconnect()
+    connection.send_result(msg["id"], _actual_state(hass, connection))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/actual_sync"})
+@websocket_api.async_response
+async def ws_actual_sync(hass, connection, msg):
+    """Read everything again now."""
+    _check_finances(hass, connection)
+
+    async def work():
+        await hass.data[DOMAIN]["actual"].async_read(fresh=True)
+        return _actual_state(hass, connection)
+
+    await _actual_try(connection, msg, work())
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/actual_bank", vol.Optional("auto"): bool})
+@websocket_api.async_response
+async def ws_actual_bank(hass, connection, msg):
+    """Ask the bank what is new, or choose that this goes by itself."""
+    _check_money_editor(hass, connection)
+    actual, started = hass.data[DOMAIN]["actual"], None
+    if "auto" in msg:
+        await actual.async_bank_auto(msg["auto"])
+    else:
+        started = actual.async_ask_bank()
+    connection.send_result(msg["id"], {**_actual_state(hass, connection), "started": started})
+
+
+_MONTH = vol.Match(r"^\d{4}-(0[1-9]|1[0-2])$")
+
+
+def _receipts(hass, ledger):
+    purchases = hass.data[DOMAIN]["purchases"]
+    return match_receipts(ledger.transactions, [item for item in purchases.items.values() if item.get("source") == "albert_heijn"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/finance", vol.Optional("month"): _MONTH})
+@callback
+def ws_finance(hass, connection, msg):
+    """How it goes with the money: the accounts, the months, and one month with its categories."""
+    _check_finances(hass, connection)
+    actual = hass.data[DOMAIN]["actual"]
+    actual.async_look()
+    result = {"state": _actual_state(hass, connection)}
+    if (ledger := actual.ledger) is not None:
+        today = local_now().date().isoformat()
+        months = ledger.months(today)
+        month = msg.get("month") or today[:7]
+        result.update(
+            accounts=ledger.account_list(), months=months, month=ledger.month(month), categories=ledger.category_names(),
+            unsorted=sum(ledger.unsorted(item) for item in ledger.transactions),
+        )
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/finance_items", vol.Optional("month", default=""): vol.Any("", _MONTH),
+    vol.Optional("search", default=""): vol.All(str, vol.Length(max=80)), vol.Optional("account", default=""): str, vol.Optional("category", default=""): str,
+    vol.Optional("offset", default=0): vol.All(int, vol.Range(min=0)), vol.Optional("limit", default=100): vol.All(int, vol.Range(min=1, max=500)),
+})
+@callback
+def ws_finance_items(hass, connection, msg):
+    """Transactions, newest first. A payment at Albert Heijn knows which receipt belongs to it."""
+    _check_finances(hass, connection)
+    if (ledger := hass.data[DOMAIN]["actual"].ledger) is None:
+        connection.send_result(msg["id"], {"items": [], "count": 0, "total": 0})
+        return
+    found = ledger.select(msg["month"], msg["search"].strip(), msg["account"], msg["category"])
+    receipts = _receipts(hass, ledger)
+    connection.send_result(msg["id"], {
+        "items": [ledger.row(item, receipts) for item in found[msg["offset"]:msg["offset"] + msg["limit"]]], "count": len(found),
+        "total": sum(item["amount"] for item in found if ledger.counts(item)),
+    })
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/finance_category", vol.Required("ids"): vol.All([str], vol.Length(min=1, max=200)),
+    vol.Required("category_id"): vol.Any(None, str), vol.Optional("remember", default=False): bool,
+})
+@websocket_api.async_response
+async def ws_finance_category(hass, connection, msg):
+    """Put transactions in a category, in Actual."""
+    _check_money_editor(hass, connection)
+
+    async def work():
+        return {"changed": await hass.data[DOMAIN]["actual"].async_category(msg["ids"], msg["category_id"], msg["remember"])}
+
+    await _actual_try(connection, msg, work())
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/finance_budget", vol.Required("month"): _MONTH, vol.Required("category_id"): str,
+    vol.Required("amount"): vol.All(int, vol.Range(min=-10**10, max=10**10)),
+})
+@websocket_api.async_response
+async def ws_finance_budget(hass, connection, msg):
+    """Change what is planned for a category in a month, in Actual. The amount is in cents."""
+    _check_money_editor(hass, connection)
+    await _actual_try(connection, msg, hass.data[DOMAIN]["actual"].async_budget(msg["month"], msg["category_id"], msg["amount"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/finance_budget_copy", vol.Required("month"): _MONTH})
+@websocket_api.async_response
+async def ws_finance_budget_copy(hass, connection, msg):
+    """Plan the same as the month before, where nothing is planned yet."""
+    _check_money_editor(hass, connection)
+
+    async def work():
+        return {"changed": await hass.data[DOMAIN]["actual"].async_copy_budget(msg["month"])}
+
+    await _actual_try(connection, msg, work())
+
+
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/tags"})
 @callback
 def ws_tags(hass, connection, msg):
@@ -1492,5 +1685,7 @@ def async_register(hass):
         ws_notify_devices, ws_test_notification, ws_change_occurrence, ws_ha_calendars, ws_ha_event, ws_tags, ws_travel_time, ws_ai_entities, ws_scan_photo,
         ws_meals_to_groceries, ws_staples_to_groceries, ws_offers, ws_offer_stores, ws_offer_choice, ws_restock, ws_restock_choice,
         ws_ah_state, ws_ah_connect, ws_ah_disconnect, ws_ah_sync, ws_ah_list, ws_ah_bonus, ws_ah_list_copy, ws_purchases, ws_purchase,
+        ws_actual_state, ws_actual_connect, ws_actual_choose, ws_actual_disconnect, ws_actual_sync, ws_actual_bank,
+        ws_finance, ws_finance_items, ws_finance_category, ws_finance_budget, ws_finance_budget_copy,
     ):
         websocket_api.async_register_command(hass, command)

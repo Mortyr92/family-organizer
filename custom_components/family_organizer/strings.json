@@ -196,6 +196,10 @@
     "albert_heijn_login": {
       "title": "Sign in at Albert Heijn again",
       "description": "Albert Heijn ended the login, so new receipts are not read any more. Open Family Organizer, go to Settings, Albert Heijn, and sign in again. The receipts that were read before are still there."
+    },
+    "actual_login": {
+      "title": "Sign in at Actual again",
+      "description": "Actual does not accept the login any more, so the page about money is not up to date. Open Family Organizer, go to Settings, Actual Budget, and sign in again."
     }
   }
 }

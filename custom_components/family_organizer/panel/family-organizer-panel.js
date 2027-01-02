@@ -753,7 +753,7 @@ function rt(e, t) {
 	};
 }
 function it(e) {
-	let t = e.match(/^#fo\/(today|calendar|lists|chores|recipes|treasury|contacts|purchases|settings|groceries|todos|birthdays)(?:\/(.+))?$/);
+	let t = e.match(/^#fo\/(today|calendar|lists|chores|recipes|treasury|contacts|finance|purchases|settings|groceries|todos|birthdays)(?:\/(.+))?$/);
 	if (!t) return;
 	let n = ["groceries", "todos"].includes(t[1]) ? "lists" : t[1] === "birthdays" ? "contacts" : t[1];
 	try {
@@ -1126,8 +1126,8 @@ function At(e, t, n) {
 	let r = e?.entities?.[n]?.device_id;
 	return [n, ...(r ? Object.entries(e.entities).filter(([e, n]) => n?.device_id === r && t[e]).map(([e]) => e) : []).filter((e) => e !== n)];
 }
-var jt = (e, t) => `${e?.entities?.[t]?.translation_key || ""} ${t.split(".")[1] || ""}`.toLowerCase(), Mt = (e) => e && !Et.includes(e.state) && e.state !== "" && Number.isFinite(Number(e.state)) ? Number(e.state) : void 0;
-function Nt(e) {
+var jt = (e, t) => `${e?.entities?.[t]?.translation_key || ""} ${t.split(".")[1] || ""}`.toLowerCase(), B = (e) => e && !Et.includes(e.state) && e.state !== "" && Number.isFinite(Number(e.state)) ? Number(e.state) : void 0;
+function Mt(e) {
 	if (!e || Et.includes(e.state)) return;
 	if (e.attributes.device_class === "timestamp") {
 		let t = Date.parse(e.state);
@@ -1135,12 +1135,12 @@ function Nt(e) {
 	}
 	let t = /^(\d+):([0-5]?\d)(?::([0-5]?\d))?$/.exec(e.state.trim());
 	if (t) return Number(t[1]) * 60 + Number(t[2]) + (t[3] ? Number(t[3]) / 60 : 0);
-	let n = Mt(e);
+	let n = B(e);
 	if (n === void 0) return;
 	let r = String(e.attributes.unit_of_measurement || "min").toLowerCase();
 	return n * (/^(s|sec|seconds?)$/.test(r) ? 1 / 60 : /^(h|hr|hours?)$/.test(r) ? 60 : 1);
 }
-var Pt = [
+var Nt = [
 	"detecting",
 	"unknown",
 	"none",
@@ -1148,21 +1148,21 @@ var Pt = [
 	"off",
 	"idle"
 ];
-function Ft(e, t, n) {
+function Pt(e, t, n) {
 	if (!n || !e[n]) return {
 		stage: "off",
 		ids: n ? [n] : []
 	};
-	let r = At(t, e, n), i = (e) => jt(t, e), a = (e, t = ["sensor"]) => r.find((n) => t.includes(n.split(".")[0]) && e.test(i(n))), o = (t) => !!t && Mt(e[t]) === void 0 && !Et.includes(e[t].state), s = [a(/(^|_|\s)(state|status|operation_state|operating_state|machine_state|run_state|appliance_state|toestand)(\s|$)/), n].find((e) => e && o(e) && [
+	let r = At(t, e, n), i = (e) => jt(t, e), a = (e, t = ["sensor"]) => r.find((n) => t.includes(n.split(".")[0]) && e.test(i(n))), o = (t) => !!t && B(e[t]) === void 0 && !Et.includes(e[t].state), s = [a(/(^|_|\s)(state|status|operation_state|operating_state|machine_state|run_state|appliance_state|toestand)(\s|$)/), n].find((e) => e && o(e) && [
 		"sensor",
 		"binary_sensor",
 		"switch",
 		"input_boolean"
 	].includes(e.split(".")[0])), c = a(/running|in_use|active|draait|bezig/, ["binary_sensor"]), l = r.find((t) => t.startsWith("sensor.") && (e[t].attributes.device_class === "power" || ["W", "kW"].includes(e[t].attributes.unit_of_measurement))), u = "off", d = s ? e[s].state : void 0, f = s?.split(".")[0];
-	s && f === "sensor" ? u = kt(d) || (d === "unknown" || d === "detecting" ? e[c || ""]?.state === "on" ? "run" : "off" : "idle") : s && f === "binary_sensor" && (u = d === "on" ? "run" : "off"), (!s || f === "switch" || f === "binary_sensor" && !c && u === "off") && l ? u = (Mt(e[l]) ?? 0) * (e[l].attributes.unit_of_measurement === "kW" ? 1e3 : 1) > 5 ? "run" : e[n]?.state === "on" ? "idle" : "off" : s && f === "switch" && (u = d === "on" ? "idle" : "off"), u === "off" && c && e[c]?.state === "on" && (u = "run");
-	let p = Nt(e[a(/time_remaining|remaining|time_left|remain|resterend|tijd_over|finish|end_time|klaar/) || ""]), m = Mt(e[a(/progress|voortgang/) || ""]), h = (t) => {
+	s && f === "sensor" ? u = kt(d) || (d === "unknown" || d === "detecting" ? e[c || ""]?.state === "on" ? "run" : "off" : "idle") : s && f === "binary_sensor" && (u = d === "on" ? "run" : "off"), (!s || f === "switch" || f === "binary_sensor" && !c && u === "off") && l ? u = (B(e[l]) ?? 0) * (e[l].attributes.unit_of_measurement === "kW" ? 1e3 : 1) > 5 ? "run" : e[n]?.state === "on" ? "idle" : "off" : s && f === "switch" && (u = d === "on" ? "idle" : "off"), u === "off" && c && e[c]?.state === "on" && (u = "run");
+	let p = Mt(e[a(/time_remaining|remaining|time_left|remain|resterend|tijd_over|finish|end_time|klaar/) || ""]), m = B(e[a(/progress|voortgang/) || ""]), h = (t) => {
 		let n = t ? e[t].state : "";
-		return t && !Pt.includes(Ot(n)) && Mt(e[t]) === void 0 ? n : void 0;
+		return t && !Nt.includes(Ot(n)) && B(e[t]) === void 0 ? n : void 0;
 	};
 	return {
 		stage: u,
@@ -1174,7 +1174,7 @@ function Ft(e, t, n) {
 		phase: h(a(/phase|fase/))
 	};
 }
-var It = {
+var Ft = {
 	carbon_dioxide: "co2",
 	pm25: "pm25",
 	pm10: "pm10",
@@ -1183,22 +1183,22 @@ var It = {
 	humidity: "humidity",
 	aqi: "aqi"
 };
-function Lt(e) {
+function It(e) {
 	if (!e || !e.entity_id.startsWith("sensor.")) return;
-	let t = It[e.attributes.device_class];
+	let t = Ft[e.attributes.device_class];
 	if (t) return t;
 	let n = e.entity_id.split(".")[1];
 	return /(^|_)co2($|_)|carbon_dioxide|koolstofdioxide/.test(n) ? "co2" : /pm2_?5|pm25|fijnstof/.test(n) ? "pm25" : /pm10/.test(n) ? "pm10" : /(^|_)t?voc($|_)/.test(n) ? "voc" : /(^|_)aqi($|_)|air_quality_index/.test(n) ? "aqi" : void 0;
 }
-function Rt(e, t) {
+function Lt(e, t) {
 	return e === "co2" ? [1e3, 1400] : e === "pm25" ? [15, 35] : e === "pm10" ? [45, 100] : e === "aqi" ? [100, 150] : e === "humidity" ? [70, 80] : t === "ppb" ? [500, 1e3] : /mg/.test(t) ? [.5, 1.5] : /µg|ug/.test(t) ? [500, 1500] : [150, 250];
 }
-function zt(e, t) {
-	let n = e[t], r = Lt(n);
+function Rt(e, t) {
+	let n = e[t], r = It(n);
 	if (!n || !r || Et.includes(n.state)) return;
 	let i = Number(n.state);
 	if (!Number.isFinite(i)) return;
-	let a = String(n.attributes.unit_of_measurement || ""), [o, s] = Rt(r, a);
+	let a = String(n.attributes.unit_of_measurement || ""), [o, s] = Lt(r, a);
 	return r === "humidity" && i < 30 ? {
 		entity: t,
 		kind: r,
@@ -1214,8 +1214,8 @@ function zt(e, t) {
 		level: i >= s ? 2 : +(i >= o)
 	};
 }
-function Bt(e, t = []) {
-	let n = t.map((t) => zt(e, t)).filter((e) => !!e), r = [
+function zt(e, t = []) {
+	let n = t.map((t) => Rt(e, t)).filter((e) => !!e), r = [
 		"co2",
 		"pm25",
 		"pm10",
@@ -1229,7 +1229,7 @@ function Bt(e, t = []) {
 		worst: i?.level ? i : void 0
 	};
 }
-function Vt(e, t) {
+function Bt(e, t) {
 	let n = `${Math.round(e.value * 10) / 10}${e.unit ? e.kind === "humidity" ? "%" : ` ${e.unit}` : ""}`;
 	switch (e.kind) {
 		case "co2": return {
@@ -1260,7 +1260,7 @@ function Vt(e, t) {
 		};
 	}
 }
-var Ht = (e, t) => e.area && t?.areas?.[e.area]?.name || e.name, Ut = (e) => `${Math.floor(e / 60)}:${String(Math.round(e % 60)).padStart(2, "0")}`, Wt = {
+var Vt = (e, t) => e.area && t?.areas?.[e.area]?.name || e.name, Ht = (e) => `${Math.floor(e / 60)}:${String(Math.round(e % 60)).padStart(2, "0")}`, Ut = {
 	washer: [
 		"Washing machine",
 		"Wasmachine",
@@ -1277,7 +1277,7 @@ var Ht = (e, t) => e.area && t?.areas?.[e.area]?.name || e.name, Ut = (e) => `${
 		"mdi:dishwasher"
 	]
 };
-function Gt(e, t, n, r, i = "/family-home") {
+function Wt(e, t, n, r, i = "/family-home") {
 	let a = [];
 	for (let e of Object.values(t)) e?.entity_id.startsWith("alarm_control_panel.") && (e.state === "triggered" ? a.push({
 		key: e.entity_id,
@@ -1307,13 +1307,13 @@ function Gt(e, t, n, r, i = "/family-home") {
 	}));
 	for (let o of e?.floors || []) {
 		for (let e of o.items) {
-			let o = Wt[e.kind];
+			let o = Ut[e.kind];
 			if (!o || !e.entity) continue;
-			let s = Ft(t, n, e.entity), c = e.name || r(o[0], o[1]);
+			let s = Pt(t, n, e.entity), c = e.name || r(o[0], o[1]);
 			s.stage === "run" ? a.push({
 				key: e.id,
 				icon: o[2],
-				text: s.left === void 0 ? r(`${c} is running`, `${c} draait`) : r(`${c}: ${Ut(s.left)} to go`, `${c}: nog ${Ut(s.left)}`),
+				text: s.left === void 0 ? r(`${c} is running`, `${c} draait`) : r(`${c}: ${Ht(s.left)} to go`, `${c}: nog ${Ht(s.left)}`),
 				detail: [s.program, s.phase].filter(Boolean).join(" · ") || void 0,
 				tone: "run",
 				path: i
@@ -1340,13 +1340,13 @@ function Gt(e, t, n, r, i = "/family-home") {
 			});
 		}
 		for (let e of o.rooms) {
-			let o = Bt(t, e.air);
+			let o = zt(t, e.air);
 			if (!o.worst) continue;
-			let s = Vt(o.worst, r);
+			let s = Bt(o.worst, r);
 			a.push({
 				key: e.id,
 				icon: o.worst.kind === "humidity" ? "mdi:water-percent-alert" : "mdi:air-filter",
-				text: `${Ht(e, n)}: ${s.name} ${s.value}`,
+				text: `${Vt(e, n)}: ${s.name} ${s.value}`,
 				detail: s.advice,
 				tone: o.level === 2 ? "bad" : "warn",
 				path: i
@@ -1362,7 +1362,7 @@ function Gt(e, t, n, r, i = "/family-home") {
 	};
 	return a.sort((e, t) => o[e.tone] - o[t.tone]);
 }
-var Kt = {
+var Gt = {
 	"clear-night": [
 		"Clear",
 		"Helder",
@@ -1438,19 +1438,19 @@ var Kt = {
 		"Winderig",
 		"mdi:weather-windy-variant"
 	]
-}, qt = [
+}, Kt = [
 	"door",
 	"window",
 	"opening",
 	"garage_door"
 ];
-function Jt(e, t, n, r = [], i = []) {
+function qt(e, t, n, r = [], i = []) {
 	let a = [], o = Object.values(e).filter((e) => !!e && !Et.includes(e.state)), s = (e) => {
 		let n = t?.entities?.[e];
 		return !n?.hidden && !n?.entity_category;
 	}, c = o.find((e) => e.entity_id.startsWith("weather.") && s(e.entity_id));
 	if (c) {
-		let [e, t, r] = Kt[c.state] || [
+		let [e, t, r] = Gt[c.state] || [
 			c.state,
 			c.state,
 			"mdi:weather-partly-cloudy"
@@ -1464,7 +1464,7 @@ function Jt(e, t, n, r = [], i = []) {
 			entity: c.entity_id
 		});
 	}
-	let l = o.filter((e) => e.entity_id.startsWith("binary_sensor.") && qt.includes(e.attributes.device_class) && s(e.entity_id)), u = l.filter((e) => e.state === "on");
+	let l = o.filter((e) => e.entity_id.startsWith("binary_sensor.") && Kt.includes(e.attributes.device_class) && s(e.entity_id)), u = l.filter((e) => e.state === "on");
 	l.length && a.push({
 		key: "openings",
 		icon: u.length ? "mdi:door-open" : "mdi:door-closed-lock",
@@ -1512,62 +1512,62 @@ function Jt(e, t, n, r = [], i = []) {
 }
 //#endregion
 //#region src/doorbell.ts
-var Yt = "family-doorbell", Xt = "family-doorbell-show", Zt = [
+var Jt = "family-doorbell", Yt = "family-doorbell-show", Xt = [
 	30,
 	60,
 	120,
 	300
 ];
-function B() {
+function V() {
 	let e = null;
 	try {
-		e = JSON.parse(localStorage.getItem(Yt) || "null");
+		e = JSON.parse(localStorage.getItem(Jt) || "null");
 	} catch {}
 	return {
 		on: e?.on !== !1,
 		camera: typeof e?.camera == "string" ? e.camera : "",
-		seconds: Zt.includes(e?.seconds) ? e.seconds : 60
+		seconds: Xt.includes(e?.seconds) ? e.seconds : 60
 	};
 }
-var Qt = (e) => localStorage.setItem(Yt, JSON.stringify({
-	...B(),
+var Zt = (e) => localStorage.setItem(Jt, JSON.stringify({
+	...V(),
 	...e
-})), $t = () => window.dispatchEvent(new CustomEvent(Xt)), en = [
+})), Qt = () => window.dispatchEvent(new CustomEvent(Yt)), $t = [
 	"visitor",
 	"doorbell",
 	"ding"
 ];
-function tn(e = {}, t = {}) {
+function en(e = {}, t = {}) {
 	return Object.values(e).filter((e) => {
 		if (!e) return !1;
 		let [n, r] = e.entity_id.split(".");
-		return n === "event" ? e.attributes.device_class === "doorbell" : n === "binary_sensor" && (en.includes(t.entities?.[e.entity_id]?.translation_key || "") || en.some((e) => r.endsWith(`_${e}`)));
+		return n === "event" ? e.attributes.device_class === "doorbell" : n === "binary_sensor" && ($t.includes(t.entities?.[e.entity_id]?.translation_key || "") || $t.some((e) => r.endsWith(`_${e}`)));
 	}).map((e) => e.entity_id);
 }
-function nn(e) {
+function tn(e) {
 	return e ? e.entity_id.startsWith("event.") ? Number.isNaN(Date.parse(e.state)) || e.attributes.event_type === "motion" ? "" : e.state : e.state === "on" ? e.last_changed || "on" : "" : "";
 }
-function rn(e, t = {}, n = {}) {
+function nn(e, t = {}, n = {}) {
 	let r = (e) => n.entities?.[e], i = (e) => r(e)?.area_id || n.devices?.[r(e)?.device_id || ""]?.area_id;
 	return Object.values(t).filter((e) => !!e && e.entity_id.startsWith("camera.") && e.state !== "unavailable").map(({ entity_id: t, attributes: n }) => ({
 		id: t,
 		score: (e && r(e)?.device_id && r(e).device_id === r(t)?.device_id ? 4 : 0) + (/deurbel|door ?bell/i.test(`${t} ${n.friendly_name || ""}`) ? 3 : 0) + (e && i(e) && i(e) === i(t) ? 2 : 0)
 	})).filter(({ score: e }) => e).sort((e, t) => t.score - e.score || e.id.localeCompare(t.id))[0]?.id;
 }
-var V = () => window.familyDoorbell ??= {
+var H = () => window.familyDoorbell ??= {
 	seen: {},
 	until: 0,
 	at: 0
 };
-function an(e, t, n, r = Date.now()) {
+function rn(e, t, n, r = Date.now()) {
 	let i;
 	for (let a of e) {
-		let e = nn(t[a]), o = !(a in n);
+		let e = tn(t[a]), o = !(a in n);
 		(e ? n[a] === e : !o) || (n[a] = e, e && (!o || Math.abs(r - Date.parse(e)) < 3e4) && (i = a));
 	}
 	return i;
 }
-var on = class {
+var an = class {
 	constructor() {
 		this.ended = !1;
 	}
@@ -1619,18 +1619,18 @@ var on = class {
 	end() {
 		this.ended = !0, this.stop?.(), this.pc?.close();
 	}
-}, sn = class extends k {
+}, on = class extends k {
 	constructor(...e) {
 		super(...e), this.language = "en", this.twelve = !1, this.open = !1, this.mode = "still", this.muted = !0, this.timer = 0, this.late = 0, this.still = "", this.pictures = "", this.test = () => {
 			let e = this.hass?.states || {};
-			this.ring(tn(e, this.hass)[0]);
+			this.ring(en(e, this.hass)[0]);
 		}, this.close = () => {
-			V().until = 0, this.hide();
+			H().until = 0, this.hide();
 		}, this.tick = () => {
-			if (Date.now() > V().until || localStorage.getItem("family-home-locked") === "1") return this.close();
+			if (Date.now() > H().until || localStorage.getItem("family-home-locked") === "1") return this.close();
 			window.dispatchEvent(new Event("touchmove"));
 		}, this.touch = () => {
-			V().until = Math.max(V().until, Date.now() + B().seconds * 1e3);
+			H().until = Math.max(H().until, Date.now() + V().seconds * 1e3);
 		}, this.playing = () => {
 			this.live && (clearTimeout(this.late), this.mode = "live");
 		};
@@ -1650,21 +1650,21 @@ var on = class {
 		return this.language.startsWith("nl") ? t : e;
 	}
 	connectedCallback() {
-		super.connectedCallback(), window.addEventListener(Xt, this.test), this.requestUpdate("hass");
+		super.connectedCallback(), window.addEventListener(Yt, this.test), this.requestUpdate("hass");
 	}
 	disconnectedCallback() {
-		window.removeEventListener(Xt, this.test), this.hide(), super.disconnectedCallback();
+		window.removeEventListener(Yt, this.test), this.hide(), super.disconnectedCallback();
 	}
 	willUpdate(e) {
 		if (!e.has("hass") || !this.hass?.states || !this.isConnected) return;
-		let t = an(tn(this.hass.states, this.hass), this.hass.states, V().seen);
-		B().on && localStorage.getItem("family-home-locked") !== "1" && (t ? this.ring(t) : !this.open && V().until > Date.now() && this.show());
+		let t = rn(en(this.hass.states, this.hass), this.hass.states, H().seen);
+		V().on && localStorage.getItem("family-home-locked") !== "1" && (t ? this.ring(t) : !this.open && H().until > Date.now() && this.show());
 	}
 	ring(e) {
-		Object.assign(V(), {
+		Object.assign(H(), {
 			bell: e,
 			at: Date.now(),
-			until: Date.now() + B().seconds * 1e3
+			until: Date.now() + V().seconds * 1e3
 		}), this.show();
 	}
 	show() {
@@ -1673,15 +1673,15 @@ var on = class {
 			e?.turnScreenOn?.(), e?.stopScreensaver?.();
 		} catch {}
 		if (this.open) return;
-		let t = this.hass?.states || {}, n = B().camera;
-		this.camera = n && t[n] ? n : rn(V().bell, t, this.hass), this.mode = "still", this.pictures = "", this.muted = !0, this.open = !0;
+		let t = this.hass?.states || {}, n = V().camera;
+		this.camera = n && t[n] ? n : nn(H().bell, t, this.hass), this.mode = "still", this.pictures = "", this.muted = !0, this.open = !0;
 		let r = this.camera && t[this.camera]?.attributes.entity_picture;
 		this.still = r ? `${r}${r.includes("?") ? "&" : "?"}time=${Date.now()}` : "", this.timer = window.setInterval(this.tick, 1e3), this.tick(), this.tell(), this.camera && this.watch(this.camera);
 	}
 	watch(e) {
 		let t = () => {
 			this.live === n && (this.end(), this.open && (this.mode = "pictures"));
-		}, n = this.live = new on();
+		}, n = this.live = new an();
 		this.stream = new MediaStream(), this.late = window.setTimeout(t, 8e3), n.start(this.hass, e, this.stream, t).catch(t);
 	}
 	end() {
@@ -1699,7 +1699,7 @@ var on = class {
 	}
 	render() {
 		if (!this.open) return E;
-		let e = this.camera ? this.hass?.states?.[this.camera] : void 0, t = this.s("Somebody is at the door", "Er wordt aangebeld"), n = new Date(V().at).toLocaleTimeString(this.language, {
+		let e = this.camera ? this.hass?.states?.[this.camera] : void 0, t = this.s("Somebody is at the door", "Er wordt aangebeld"), n = new Date(H().at).toLocaleTimeString(this.language, {
 			hour: this.twelve ? "numeric" : "2-digit",
 			minute: "2-digit",
 			...this.twelve ? { hour12: !0 } : { hourCycle: "h23" }
@@ -1726,74 +1726,74 @@ var on = class {
   `;
 	}
 };
-function cn(e) {
-	customElements.get(e) || customElements.define(e, class extends sn {});
+function sn(e) {
+	customElements.get(e) || customElements.define(e, class extends on {});
 }
 //#endregion
 //#region src/kiosk.ts
-var ln = "family-organizer-kiosk", un = "family-kiosk-changed", dn = 6e4, fn = ["/family-home", "/family-organizer"], pn = [
+var cn = "family-organizer-kiosk", ln = "family-kiosk-changed", un = 6e4, dn = ["/family-home", "/family-organizer"], fn = [
 	"pointerdown",
 	"pointermove",
 	"keydown",
 	"wheel",
 	"touchmove"
-], mn = () => !!window.familyBabycam?.open, H = () => window.familyKiosk ??= {
+], pn = () => !!window.familyBabycam?.open, U = () => window.familyKiosk ??= {
 	free: !1,
 	hid: !1,
 	used: 0,
 	begun: !1
-}, U = () => localStorage.getItem(ln) === "on";
+}, mn = () => localStorage.getItem(cn) === "on";
 function hn(e) {
-	localStorage.setItem(ln, e ? "on" : "off"), H().free = !1, window.dispatchEvent(new CustomEvent(un));
+	localStorage.setItem(cn, e ? "on" : "off"), U().free = !1, window.dispatchEvent(new CustomEvent(ln));
 }
-var W = (e) => fn.some((t) => e === t || e.startsWith(`${t}/`)), gn = (e) => !!e && "kioskMode" in e, _n = class {
+var gn = (e) => dn.some((t) => e === t || e.startsWith(`${t}/`)), _n = (e) => !!e && "kioskMode" in e, vn = class {
 	constructor(e, t) {
 		this.timer = 0, this.alive = !1, this.use = () => {
-			H().used = Date.now();
+			U().used = Date.now();
 		}, this.changed = () => this.apply(), this.stored = (e) => {
-			(!e.key || e.key === ln) && (H().free = !1, this.apply());
+			(!e.key || e.key === cn) && (U().free = !1, this.apply());
 		}, this.page = e, this.hass = t;
 	}
 	get open() {
-		return U() && H().free;
+		return mn() && U().free;
 	}
 	connect() {
 		if (this.alive) return;
 		this.alive = !0;
-		let e = H();
+		let e = U();
 		if (!e.begun) {
 			e.begun = !0;
 			let t = performance.getEntriesByType("navigation")[0]?.name;
-			e.free = !(t && W(new URL(t).pathname)) && performance.now() > 15e3;
+			e.free = !(t && gn(new URL(t).pathname)) && performance.now() > 15e3;
 		}
 		e.used = Date.now();
-		for (let e of pn) window.addEventListener(e, this.use, {
+		for (let e of fn) window.addEventListener(e, this.use, {
 			passive: !0,
 			capture: !0
 		});
-		window.addEventListener(un, this.changed), window.addEventListener("storage", this.stored), this.apply();
+		window.addEventListener(ln, this.changed), window.addEventListener("storage", this.stored), this.apply();
 	}
 	disconnect() {
 		if (this.alive) {
 			this.alive = !1, clearTimeout(this.timer);
-			for (let e of pn) window.removeEventListener(e, this.use, { capture: !0 });
-			window.removeEventListener(un, this.changed), window.removeEventListener("storage", this.stored), setTimeout(() => {
-				W(location.pathname) || (U() && (H().free = !0), H().hid && this.hide(!1));
+			for (let e of fn) window.removeEventListener(e, this.use, { capture: !0 });
+			window.removeEventListener(ln, this.changed), window.removeEventListener("storage", this.stored), setTimeout(() => {
+				gn(location.pathname) || (mn() && (U().free = !0), U().hid && this.hide(!1));
 			});
 		}
 	}
 	apply() {
-		if (clearTimeout(this.timer), !this.alive || !gn(this.hass())) return;
-		let e = H(), t = mn() || U() && !e.free;
+		if (clearTimeout(this.timer), !this.alive || !_n(this.hass())) return;
+		let e = U(), t = pn() || mn() && !e.free;
 		(t !== e.hid || t && !this.hass().kioskMode) && this.hide(t), this.open && this.wait(), this.page.requestUpdate();
 	}
 	press() {
-		if (mn()) {
+		if (pn()) {
 			window.dispatchEvent(new CustomEvent("family-babycam-refuse"));
 			return;
 		}
-		let e = H();
-		if (!U() || !gn(this.hass())) return this.menu();
+		let e = U();
+		if (!mn() || !_n(this.hass())) return this.menu();
 		let t = this.over;
 		e.free = t || !e.free, e.used = Date.now(), this.apply(), t && this.menu(!0);
 	}
@@ -1809,16 +1809,16 @@ var W = (e) => fn.some((t) => e === t || e.startsWith(`${t}/`)), gn = (e) => !!e
 		}));
 	}
 	hide(e) {
-		H().hid = e, window.dispatchEvent(new CustomEvent("hass-kiosk-mode", { detail: { enable: e } }));
+		U().hid = e, window.dispatchEvent(new CustomEvent("hass-kiosk-mode", { detail: { enable: e } }));
 	}
 	wait() {
-		let e = H().used + dn - Date.now();
+		let e = U().used + un - Date.now();
 		this.timer = window.setTimeout(() => {
-			if (H().used + dn > Date.now()) return this.wait();
-			H().free = !1, this.over && this.menu(!1), this.apply();
+			if (U().used + un > Date.now()) return this.wait();
+			U().free = !1, this.over && this.menu(!1), this.apply();
 		}, Math.max(e, 0));
 	}
-}, vn = (e) => e?.on && e.camera ? e.camera : void 0, yn = 2e4, bn = 4e3, xn = 1e4, Sn = 1e4, Cn = class {
+}, yn = (e) => e?.on && e.camera ? e.camera : void 0, bn = 2e4, xn = 4e3, Sn = 1e4, Cn = 1e4, wn = class {
 	constructor(e) {
 		this.count = 0, this.spared = !1, this.ever = !1, this.good = this.looked = e;
 	}
@@ -1829,37 +1829,37 @@ var W = (e) => fn.some((t) => e === t || e.startsWith(`${t}/`)), gn = (e) => !!e
 		this.good = Math.max(this.good, e);
 	}
 	look(e, t) {
-		return t - this.looked > Sn && !this.spared && (this.spared = !0, this.good = Math.max(this.good, t - yn / 2)), this.looked = t, e > this.count && (this.count = e, this.good = t, this.ever = !0, this.spared = !1), Math.max(0, t - this.good);
+		return t - this.looked > Cn && !this.spared && (this.spared = !0, this.good = Math.max(this.good, t - bn / 2)), this.looked = t, e > this.count && (this.count = e, this.good = t, this.ever = !0, this.spared = !1), Math.max(0, t - this.good);
 	}
-}, G = () => window.familyBabycam ??= { open: !1 }, wn = "family-babycam", Tn = "family-babycam-changed", En = "family-babycam-refuse", Dn = () => G().open;
-function On(e) {
-	return window.addEventListener(Tn, e), () => window.removeEventListener(Tn, e);
+}, W = () => window.familyBabycam ??= { open: !1 }, Tn = "family-babycam", En = "family-babycam-changed", Dn = "family-babycam-refuse", On = () => W().open;
+function kn(e) {
+	return window.addEventListener(En, e), () => window.removeEventListener(En, e);
 }
-var kn = (e) => {
+var An = (e) => {
 	try {
-		e ? sessionStorage.setItem(wn, JSON.stringify(e)) : sessionStorage.removeItem(wn);
+		e ? sessionStorage.setItem(Tn, JSON.stringify(e)) : sessionStorage.removeItem(Tn);
 	} catch {}
 };
-function An(e, t, n) {
-	if (G().open) return;
+function jn(e, t, n) {
+	if (W().open) return;
 	let r = document.createElement(e);
-	r.hass = t, r.camera = n.camera, r.language = n.language, Object.assign(G(), {
+	r.hass = t, r.camera = n.camera, r.language = n.language, Object.assign(W(), {
 		open: !0,
 		element: r
-	}), kn(n), document.body.append(r), Mn();
+	}), An(n), document.body.append(r), Nn();
 }
-function jn(e, t) {
-	if (G().open) return;
+function Mn(e, t) {
+	if (W().open) return;
 	let n = null;
 	try {
-		n = JSON.parse(sessionStorage.getItem(wn) || "null");
+		n = JSON.parse(sessionStorage.getItem(Tn) || "null");
 	} catch {}
-	n?.camera && An(e, t, n);
+	n?.camera && jn(e, t, n);
 }
-function Mn() {
-	window.dispatchEvent(new CustomEvent(Tn)), window.dispatchEvent(new CustomEvent("family-kiosk-changed"));
+function Nn() {
+	window.dispatchEvent(new CustomEvent(En)), window.dispatchEvent(new CustomEvent("family-kiosk-changed"));
 }
-var Nn = class {
+var Pn = class {
 	constructor() {
 		try {
 			this.audio = new AudioContext();
@@ -1891,16 +1891,16 @@ var Nn = class {
 	end() {
 		this.audio?.close().catch(() => {});
 	}
-}, K = () => window.fully, Pn = class extends k {
+}, G = () => window.fully, Fn = class extends k {
 	constructor(...e) {
-		super(...e), this.camera = "", this.language = "en", this.quiet = 0, this.running = !1, this.note = "", this.small = !1, this.sound = new Nn(), this.pictures = new Cn(Date.now()), this.voice = new Cn(Date.now()), this.counts = {
+		super(...e), this.camera = "", this.language = "en", this.quiet = 0, this.running = !1, this.note = "", this.small = !1, this.sound = new Pn(), this.pictures = new wn(Date.now()), this.voice = new wn(Date.now()), this.counts = {
 			video: 0,
 			audio: 0
 		}, this.played = -1, this.since = 0, this.timer = 0, this.noted = 0, this.poked = 0, this.ticked = 0, this.chimed = !1, this.path = "", this.stop = () => {
-			kn(), Object.assign(G(), {
+			An(), Object.assign(W(), {
 				open: !1,
 				element: void 0
-			}), this.remove(), Mn();
+			}), this.remove(), Nn();
 		}, this.still = 0, this.awake = () => {
 			document.visibilityState === "visible" && navigator.wakeLock?.request("screen").then((e) => {
 				this.isConnected ? this.lock = e : e.release();
@@ -1913,9 +1913,9 @@ var Nn = class {
 			let t = this.renderRoot.querySelector(".stop")?.getBoundingClientRect();
 			this.small || !t || e.composedPath().includes(this) || e.clientX >= t.left && e.clientX <= t.right && e.clientY >= t.top && e.clientY <= t.bottom && (e.preventDefault(), e.stopImmediatePropagation(), this.stop());
 		}, this.back = () => {
-			W(location.pathname) ? this.keepPath() : this.path && (this.say(this.stopFirst, 5e3), this.go(this.path));
+			gn(location.pathname) ? this.keepPath() : this.path && (this.say(this.stopFirst, 5e3), this.go(this.path));
 		}, this.refuse = (e) => {
-			e.type !== En && e.stopImmediatePropagation(), this.say(this.stopFirst, 5e3);
+			e.type !== Dn && e.stopImmediatePropagation(), this.say(this.stopFirst, 5e3);
 		}, this.keys = (e) => {
 			e.composedPath()[0]?.matches?.("input,textarea,select,[contenteditable]") || e.key.length === 1 && e.key !== " " && e.stopImmediatePropagation();
 		};
@@ -1944,7 +1944,7 @@ var Nn = class {
 		for (let e of ["pushState", "replaceState"]) {
 			let t = History.prototype[e];
 			history[e] = (e, n, r) => {
-				r && !W(new URL(r, location.href).pathname) ? this.say(this.stopFirst, 5e3) : (t.call(history, e, n, r), this.keepPath());
+				r && !gn(new URL(r, location.href).pathname) ? this.say(this.stopFirst, 5e3) : (t.call(history, e, n, r), this.keepPath());
 			};
 		}
 		window.addEventListener("popstate", this.back);
@@ -1953,12 +1953,12 @@ var Nn = class {
 			"show-dialog",
 			"hass-toggle-menu"
 		]) window.addEventListener(e, this.refuse, !0);
-		window.addEventListener(En, this.refuse), window.addEventListener("keydown", this.keys, !0), window.addEventListener("click", this.tapped, !0), window.addEventListener("resize", this.size), document.addEventListener("visibilitychange", this.awake), window.familyBabycamAwake = () => {
-			G().open && (K()?.stopScreensaver?.(), K()?.turnScreenOn?.());
+		window.addEventListener(Dn, this.refuse), window.addEventListener("keydown", this.keys, !0), window.addEventListener("click", this.tapped, !0), window.addEventListener("resize", this.size), document.addEventListener("visibilitychange", this.awake), window.familyBabycamAwake = () => {
+			W().open && (G()?.stopScreensaver?.(), G()?.turnScreenOn?.());
 		};
 		try {
-			K()?.stopScreensaver?.();
-			for (let e of ["onScreensaverStart", "screenOff"]) K()?.bind?.(e, "window.familyHomeAwake&&window.familyHomeAwake();window.familyBabycamAwake&&window.familyBabycamAwake()");
+			G()?.stopScreensaver?.();
+			for (let e of ["onScreensaverStart", "screenOff"]) G()?.bind?.(e, "window.familyHomeAwake&&window.familyHomeAwake();window.familyBabycamAwake&&window.familyBabycamAwake()");
 		} catch {}
 		this.size(), this.raise(), this.awake(), this.timer = window.setInterval(() => this.tick(), 1e3);
 	}
@@ -1971,20 +1971,20 @@ var Nn = class {
 			"show-dialog",
 			"hass-toggle-menu"
 		]) window.removeEventListener(e, this.refuse, !0);
-		window.removeEventListener(En, this.refuse), window.removeEventListener("keydown", this.keys, !0), window.removeEventListener("click", this.tapped, !0), window.removeEventListener("resize", this.size), document.removeEventListener("visibilitychange", this.awake), document.documentElement.style.removeProperty("--babycam"), document.documentElement.style.removeProperty("--babycam-zoom"), super.disconnectedCallback();
+		window.removeEventListener(Dn, this.refuse), window.removeEventListener("keydown", this.keys, !0), window.removeEventListener("click", this.tapped, !0), window.removeEventListener("resize", this.size), document.removeEventListener("visibilitychange", this.awake), document.documentElement.style.removeProperty("--babycam"), document.documentElement.style.removeProperty("--babycam-zoom"), super.disconnectedCallback();
 	}
 	firstUpdated() {
 		this.unmute(), this.connect();
 	}
 	connect() {
 		this.live?.end();
-		let e = this.live = new on(), t = this.stream = new MediaStream();
+		let e = this.live = new an(), t = this.stream = new MediaStream();
 		this.since = Date.now(), this.counts = {
 			video: 0,
 			audio: 0
 		}, this.pictures.fresh(), this.voice.fresh();
 		let n = () => {
-			this.live === e && (this.since = Math.min(this.since, Date.now() - xn + 3e3));
+			this.live === e && (this.since = Math.min(this.since, Date.now() - Sn + 3e3));
 		}, r = this.video;
 		r && (r.srcObject = t, this.play()), this.hass ? e.start(this.hass, this.camera, t, n).catch(n) : n();
 	}
@@ -2006,15 +2006,15 @@ var Nn = class {
 		let r = this.live;
 		r?.received().then((e) => {
 			r === this.live && (this.counts = e);
-		}, () => {}), this.video?.paused && this.play(), this.judge(e, !0), ["stream", "lost"].includes(this.trouble || "") && this.sound.beep(), this.quiet > bn && e - this.since > xn && this.connect(), e - this.poked > 1e4 && (this.poked = e, window.dispatchEvent(new Event("touchmove")));
+		}, () => {}), this.video?.paused && this.play(), this.judge(e, !0), ["stream", "lost"].includes(this.trouble || "") && this.sound.beep(), this.quiet > xn && e - this.since > Sn && this.connect(), e - this.poked > 1e4 && (this.poked = e, window.dispatchEvent(new Event("touchmove")));
 		try {
-			K()?.getScreenOn?.() === !1 && K()?.turnScreenOn?.();
+			G()?.getScreenOn?.() === !1 && G()?.turnScreenOn?.();
 		} catch {}
 		this.keepOnTop(), this.requestUpdate();
 	}
 	judge(e, t = !1) {
 		let n = this.video, r = !!n && !n.paused && n.currentTime !== this.played;
-		t && (n && (this.played = n.currentTime), this.quiet = this.pictures.look(r ? this.counts.video : 0, e), this.running = this.pictures.ever && this.quiet < bn, this.running || this.voice.wait(e), this.still = this.voice.look(this.counts.audio, e)), this.trouble = this.quiet > 2e4 ? "stream" : !this.sound.works || n?.muted ? "mute" : this.still > 2e4 && this.running ? this.voice.ever ? "lost" : "silent" : void 0;
+		t && (n && (this.played = n.currentTime), this.quiet = this.pictures.look(r ? this.counts.video : 0, e), this.running = this.pictures.ever && this.quiet < xn, this.running || this.voice.wait(e), this.still = this.voice.look(this.counts.audio, e)), this.trouble = this.quiet > 2e4 ? "stream" : !this.sound.works || n?.muted ? "mute" : this.still > 2e4 && this.running ? this.voice.ever ? "lost" : "silent" : void 0;
 	}
 	raise() {
 		let e = this;
@@ -2029,7 +2029,7 @@ var Nn = class {
 		(e || document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2) !== this) && this.raise();
 	}
 	keepPath() {
-		W(location.pathname) && (this.path = location.pathname + location.search + location.hash);
+		gn(location.pathname) && (this.path = location.pathname + location.search + location.hash);
 	}
 	get stopFirst() {
 		return this.s("Stop the baby cam first to open Home Assistant.", "Stop eerst de babycam om Home Assistant te openen.");
@@ -2108,10 +2108,10 @@ var Nn = class {
   `;
 	}
 };
-function Fn(e) {
-	customElements.get(e) || customElements.define(e, class extends Pn {});
+function In(e) {
+	customElements.get(e) || customElements.define(e, class extends Fn {});
 }
-var In = o`
+var Ln = o`
   :host([babycam]) { --full:calc((100vh - var(--babycam)) / var(--babycam-zoom)); display:block; zoom:var(--babycam-zoom); box-sizing:border-box; height:var(--full); min-height:0; margin-top:calc(var(--babycam) / var(--babycam-zoom)); overflow:auto; }
   @supports(height:1dvh) { :host([babycam]) { --full:calc((100dvh - var(--babycam)) / var(--babycam-zoom)); } }
   :host([babycam]) .top-bar { display:none; }
@@ -2119,7 +2119,7 @@ var In = o`
 `;
 //#endregion
 //#region \0@oxc-project+runtime@0.152.0/helpers/esm/decorate.js
-function q(e, t, n, r) {
+function K(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
@@ -2127,7 +2127,7 @@ function q(e, t, n, r) {
 }
 //#endregion
 //#region src/recipe-units.ts
-var Ln = [
+var Rn = [
 	{
 		aliases: [
 			"g",
@@ -2306,9 +2306,9 @@ var Ln = [
 		dimension: "volume",
 		factor: 3785.411784
 	}
-], Rn = (e) => Ln.find((t) => t.aliases.includes(e.toLowerCase().replace(/\.$/, "")));
-function zn(e, t) {
-	let n = Rn(String(e.unit || "").trim());
+], zn = (e) => Rn.find((t) => t.aliases.includes(e.toLowerCase().replace(/\.$/, "")));
+function Bn(e, t) {
+	let n = zn(String(e.unit || "").trim());
 	if (!n || n.system === t || !Number.isFinite(Number(e.amount))) return { ...e };
 	let r = t === "imperial" ? n.dimension === "mass" ? {
 		name: "oz",
@@ -2329,7 +2329,7 @@ function zn(e, t) {
 		unit: r.name
 	};
 }
-var Bn = {
+var Vn = {
 	"¼": .25,
 	"½": .5,
 	"¾": .75,
@@ -2339,18 +2339,18 @@ var Bn = {
 	"⅜": .375,
 	"⅝": .625,
 	"⅞": .875
-}, Vn = /^(\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\/\d+|\s*[¼½¾⅓⅔⅛⅜⅝⅞])?|[¼½¾⅓⅔⅛⅜⅝⅞])(?=\s|[a-zA-Z]|$)\s*/;
-function Hn(e) {
+}, Hn = /^(\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\/\d+|\s*[¼½¾⅓⅔⅛⅜⅝⅞])?|[¼½¾⅓⅔⅛⅜⅝⅞])(?=\s|[a-zA-Z]|$)\s*/;
+function Un(e) {
 	let t = e.match(/^(\d+)\s+(\d+)\/(\d+)$/);
 	if (t && Number(t[3])) return Number(t[1]) + Number(t[2]) / Number(t[3]);
 	let n = e.match(/^(\d+)\/(\d+)$/);
 	if (n && Number(n[2])) return Number(n[1]) / Number(n[2]);
 	let r = e.match(/^(\d+)?\s*([¼½¾⅓⅔⅛⅜⅝⅞])$/);
-	return r ? Number(r[1] || 0) + Bn[r[2]] : Number(e.replace(",", "."));
+	return r ? Number(r[1] || 0) + Vn[r[2]] : Number(e.replace(",", "."));
 }
-function Un(e, t) {
+function Wn(e, t) {
 	let n = [
-		...Ln.flatMap((e) => e.aliases),
+		...Rn.flatMap((e) => e.aliases),
 		"x",
 		"st",
 		"stuk",
@@ -2389,20 +2389,20 @@ function Un(e, t) {
 		"pakken"
 	].sort((e, t) => t.length - e.length);
 	return e.map((e) => {
-		let r = e.trim(), i = r.match(Vn);
+		let r = e.trim(), i = r.match(Hn);
 		if (!i) return {
 			amount: 1,
 			unit: "",
 			name: r
 		};
-		let a = Hn(i[1]), o = r.slice(i[0].length).trim();
+		let a = Un(i[1]), o = r.slice(i[0].length).trim();
 		if (!Number.isFinite(a) || !o || /^(?:[\/\-–—]|to\b|tot\b)\s*\d/i.test(o)) return {
 			amount: 1,
 			unit: "",
 			name: r
 		};
 		let s = o.toLowerCase(), c = n.find((e) => s.startsWith(e) && (s.length === e.length || /^[\s.]/.test(s.slice(e.length)))), l = c ? o.slice(0, c.length) : "", u = c ? o.slice(c.length).replace(/^\.?\s*/, "") : o;
-		return u ? zn({
+		return u ? Bn({
 			amount: a,
 			unit: l,
 			name: u
@@ -2415,7 +2415,7 @@ function Un(e, t) {
 }
 //#endregion
 //#region src/purchases.ts
-var J = {
+var q = {
 	vegetables: [
 		"mdi:carrot",
 		"Vegetables and fruit",
@@ -2494,11 +2494,11 @@ var J = {
 		"Overig",
 		"#8b8f98"
 	]
-}, Wn = (e, t) => {
-	let n = J[e] || J.other;
+}, Gn = (e, t) => {
+	let n = q[e] || q.other;
 	return t(n[1], n[2]);
 };
-function Gn(e, t, n = 12) {
+function Kn(e, t, n = 12) {
 	let [r, i] = t.split("-").map(Number), a = new Map(e.map((e) => [e.month, e])), o = Array.from({ length: n }, (e, t) => {
 		let o = r * 12 + i - 1 - (n - 1 - t), s = `${Math.floor(o / 12)}-${String(o % 12 + 1).padStart(2, "0")}`;
 		return a.get(s) || {
@@ -2511,17 +2511,17 @@ function Gn(e, t, n = 12) {
 	}), s = o.findIndex((e) => e.count);
 	return s < 0 ? o.slice(-1) : o.slice(Math.min(s, n - 1));
 }
-function Kn(e, t, n) {
+function qn(e, t, n) {
 	return e.weight ? e.weight.replace(/[\d.]+/, (e) => n(Number(e))) : e.quantity === 1 ? "" : `${n(e.quantity)} ×${e.price === void 0 ? "" : ` ${t(e.price)}`}`;
 }
-var qn = (e, t) => ({
+var Jn = (e, t) => ({
 	ah_login: t("Albert Heijn does not accept this. A code works once and only for a short time: sign in again and paste the new one right away.", "Albert Heijn accepteert dit niet. Een code werkt één keer en maar kort: log opnieuw in en plak de nieuwe meteen."),
 	ah_blocked: t("Albert Heijn refuses it at the moment. That is not because of your code; try again tomorrow.", "Albert Heijn weigert het op dit moment. Dat ligt niet aan je code; probeer het morgen opnieuw."),
 	ah_error: t("Albert Heijn does not answer as expected. Try again later.", "Albert Heijn geeft geen goed antwoord. Probeer het later opnieuw."),
 	unauthorized: t("You are not allowed to see what is spent. A parent can change that in Settings, with the family member.", "Je mag de uitgaven niet bekijken. Een ouder kan dat aanpassen in Instellingen, bij het gezinslid.")
-})[e] || t("That did not work. Try again.", "Dat lukte niet. Probeer het opnieuw."), Y = class extends k {
+})[e] || t("That did not work. Try again.", "Dat lukte niet. Probeer het opnieuw."), J = class extends k {
 	constructor(...e) {
-		super(...e), this.language = "en", this.problem = "", this.busy = !1, this.started = !1, this.s = (e, t) => this.language.startsWith("nl") ? t : e, this.money = (e) => new Intl.NumberFormat(this.language, {
+		super(...e), this.language = "en", this.problem = "", this.busy = !1, this.started = !1, this.about = ["purchases"], this.s = (e, t) => this.language.startsWith("nl") ? t : e, this.money = (e) => new Intl.NumberFormat(this.language, {
 			style: "currency",
 			currency: "EUR"
 		}).format(e), this.number = (e) => new Intl.NumberFormat(this.language, { maximumFractionDigits: 3 }).format(e);
@@ -2541,7 +2541,7 @@ var qn = (e, t) => ({
 		});
 	}
 	why(e) {
-		return qn(e?.code || "", this.s);
+		return Jn(e?.code || "", this.s);
 	}
 	willUpdate(e) {
 		this.hass && !this.started && this.isConnected && (this.started = !0, this.begin());
@@ -2550,7 +2550,7 @@ var qn = (e, t) => ({
 		this.load();
 		try {
 			let e = await this.hass.connection.subscribeMessage((e) => {
-				(!e?.resource || e.resource === "purchases") && this.load();
+				(!e?.resource || this.about.includes(e.resource)) && this.load();
 			}, { type: "family_organizer/subscribe" });
 			this.isConnected ? this.stop = e : e();
 		} catch {}
@@ -2585,8 +2585,8 @@ var qn = (e, t) => ({
   `;
 	}
 };
-q([A({ attribute: !1 })], Y.prototype, "hass", void 0), q([A()], Y.prototype, "language", void 0), q([j()], Y.prototype, "ah", void 0), q([j()], Y.prototype, "problem", void 0), q([j()], Y.prototype, "busy", void 0);
-var X = class extends Y {
+K([A({ attribute: !1 })], J.prototype, "hass", void 0), K([A()], J.prototype, "language", void 0), K([j()], J.prototype, "ah", void 0), K([j()], J.prototype, "problem", void 0), K([j()], J.prototype, "busy", void 0);
+var Y = class extends J {
 	constructor(...e) {
 		super(...e), this.lists = [], this.canAdd = !1, this.tab = "receipts", this.months = [], this.month = "", this.count = 0, this.search = "", this.open = {}, this.picked = /* @__PURE__ */ new Set(), this.target = "", this.told = "", this.wait = 0, this.sequence = 0;
 	}
@@ -2694,7 +2694,7 @@ var X = class extends Y {
       ${this.tab === "receipts" ? this.receipts() : this.tab === "list" ? this.shoppingList() : this.offers()}` : w`<p class=${this.problem ? "problem" : "muted"} role="status">${this.problem || this.s("Loading…", "Laden…")}</p>`;
 	}
 	receipts() {
-		let e = Gn(this.months, this.today), t = Math.max(...e.map((e) => e.total), 1), n = this.months.find((e) => e.month === this.month), r = (e) => this.day(`${e}-01`, {
+		let e = Kn(this.months, this.today), t = Math.max(...e.map((e) => e.total), 1), n = this.months.find((e) => e.month === this.month), r = (e) => this.day(`${e}-01`, {
 			month: "long",
 			year: "numeric"
 		}), i = Object.entries(n?.kinds || {}), a = Math.max(...i.map(([, e]) => e), 1), o = this.months.filter((t) => t.month < this.month && t.month >= e[0].month).slice(0, 6), s = o.length ? o.reduce((e, t) => e + t.total, 0) / o.length : 0;
@@ -2707,7 +2707,7 @@ var X = class extends Y {
         <div class="bars" role="group" aria-label=${this.s("Choose a month", "Kies een maand")}>${e.map((e) => w`<button class=${e.month === this.month ? "active" : ""} aria-pressed=${e.month === this.month} aria-label=${`${r(e.month)}: ${this.money(e.total)}`} @click=${() => {
 			this.month = e.month, this.search = "", this.load();
 		}}><span style=${`height:${Math.round(e.total / t * 100)}%`}></span><small>${this.day(`${e.month}-01`, { month: "short" }).replace(".", "")}</small></button>`)}</div>
-        ${i.length ? w`<ul class="kinds">${i.map(([e, t]) => w`<li><ha-icon icon=${(J[e] || J.other)[0]} style=${`color:${(J[e] || J.other)[3]}`}></ha-icon><div><span>${Wn(e, this.s)}</span><i style=${`width:${Math.max(t / a * 100, 1.5)}%;background:${(J[e] || J.other)[3]}`}></i></div><b>${this.money(t)}</b></li>`)}</ul>` : E}</section>
+        ${i.length ? w`<ul class="kinds">${i.map(([e, t]) => w`<li><ha-icon icon=${(q[e] || q.other)[0]} style=${`color:${(q[e] || q.other)[3]}`}></ha-icon><div><span>${Gn(e, this.s)}</span><i style=${`width:${Math.max(t / a * 100, 1.5)}%;background:${(q[e] || q.other)[3]}`}></i></div><b>${this.money(t)}</b></li>`)}</ul>` : E}</section>
       <section class="card"><div class="head"><h3>${this.search.trim() ? this.s("Found", "Gevonden") : this.s("Receipts", "Bonnen")}</h3>${this.ah.connected ? w`<button class="text" ?disabled=${this.busy || this.ah.syncing} @click=${() => void this.renew()}><ha-icon icon="mdi:refresh"></ha-icon>${this.s("Read now", "Nu ophalen")}</button>` : E}</div>
         ${this.status()}
         <input type="search" .value=${this.search} placeholder=${this.s("Search in all receipts, such as coffee", "Zoek in alle bonnen, bijvoorbeeld koffie")} aria-label=${this.s("Search in all receipts", "Zoek in alle bonnen")} @input=${(e) => this.find(e.target.value)}>
@@ -2727,7 +2727,7 @@ var X = class extends Y {
         ${n.payments.length > 1 ? w`<p class="muted small">${n.payments.map((e) => `${e.method.toLowerCase()} ${this.money(e.amount)}`).join(" · ")}</p>` : E}</div>` : w`<p class="status"><span class="spin"></span>${this.s("Loading…", "Laden…")}</p>` : E}</li>`;
 	}
 	line(e) {
-		let t = Kn(e, this.money, this.number);
+		let t = qn(e, this.money, this.number);
 		return w`<li><span title=${e.receipt_name || ""}>${e.name}${e.size || t ? w`<small class="muted">${[t, e.size].filter(Boolean).join(" · ")}</small>` : E}${e.deposit ? w`<small class="muted">${this.s("deposit", "statiegeld")} ${this.money(e.deposit)}</small>` : E}</span><b>${e.amount === void 0 ? "" : this.money(e.amount)}</b></li>`;
 	}
 	off() {
@@ -2763,7 +2763,7 @@ var X = class extends Y {
 		return w`<div class="split">${e(this.s("Personal bonus", "Persoonlijke bonus"), this.bonus.personal, this.s("Only for your own bonus card.", "Alleen voor je eigen bonuskaart."))}${e(this.s("Bonus on what you buy", "Bonus op wat jullie kopen"), this.bonus.bought, this.s("Offers on products that you bought before.", "Aanbiedingen op producten die je eerder kocht."))}</div>`;
 	}
 	static {
-		this.styles = [Y.shared, o`
+		this.styles = [J.shared, o`
     :host { display:grid; gap:16px; } .card { display:grid; align-content:start; gap:12px; min-width:0; padding:20px; border:1px solid var(--line); border-radius:var(--radius,22px); background:var(--surface); box-shadow:var(--shadow); } .center { justify-items:center; text-align:center; padding:44px 20px; } .center ha-icon { --mdc-icon-size:40px; color:var(--orange); } .narrow { max-width:640px; }
     .tabs { display:flex; gap:4px; width:fit-content; max-width:100%; overflow-x:auto; padding:4px; border:1px solid var(--line); border-radius:999px; background:var(--surface); } .tabs button { border:0; background:transparent; color:var(--muted); white-space:nowrap; } .tabs .active { background:var(--orange-soft); color:var(--orange); }
     .split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; } .head { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:32px; } .head h3::first-letter { text-transform:uppercase; } .total { font-size:26px; letter-spacing:-.5px; } .told { font-weight:600; color:var(--green); }
@@ -2776,8 +2776,8 @@ var X = class extends Y {
   `];
 	}
 };
-q([A({ attribute: !1 })], X.prototype, "lists", void 0), q([A({ type: Boolean })], X.prototype, "canAdd", void 0), q([j()], X.prototype, "tab", void 0), q([j()], X.prototype, "months", void 0), q([j()], X.prototype, "month", void 0), q([j()], X.prototype, "items", void 0), q([j()], X.prototype, "count", void 0), q([j()], X.prototype, "search", void 0), q([j()], X.prototype, "open", void 0), q([j()], X.prototype, "shopping", void 0), q([j()], X.prototype, "picked", void 0), q([j()], X.prototype, "target", void 0), q([j()], X.prototype, "bonus", void 0), q([j()], X.prototype, "told", void 0);
-var Jn = class extends Y {
+K([A({ attribute: !1 })], Y.prototype, "lists", void 0), K([A({ type: Boolean })], Y.prototype, "canAdd", void 0), K([j()], Y.prototype, "tab", void 0), K([j()], Y.prototype, "months", void 0), K([j()], Y.prototype, "month", void 0), K([j()], Y.prototype, "items", void 0), K([j()], Y.prototype, "count", void 0), K([j()], Y.prototype, "search", void 0), K([j()], Y.prototype, "open", void 0), K([j()], Y.prototype, "shopping", void 0), K([j()], Y.prototype, "picked", void 0), K([j()], Y.prototype, "target", void 0), K([j()], Y.prototype, "bonus", void 0), K([j()], Y.prototype, "told", void 0);
+var Yn = class extends J {
 	constructor(...e) {
 		super(...e), this.asking = !1, this.leaving = !1;
 	}
@@ -2852,21 +2852,504 @@ var Jn = class extends Y {
       <p class="muted small">${this.s("This is not an official connection. Albert Heijn can change or close it, and may not like it. The login is kept in Home Assistant, and so in its backups too.", "Dit is geen officiële koppeling. Albert Heijn kan hem veranderen of afsluiten, en kan er bezwaar tegen hebben. De login staat in Home Assistant, en dus ook in de back-ups daarvan.")}</p></form>`;
 	}
 	static {
-		this.styles = [Y.shared, o`
+		this.styles = [J.shared, o`
     .stack { display:grid; gap:12px; } .ok { display:flex; align-items:center; gap:8px; font-weight:650; color:var(--green); } .ask { display:grid; gap:12px; padding:16px; border:1px solid var(--line); border-radius:18px; background:var(--soft); } ol { display:grid; gap:8px; padding-left:20px; font-size:13.5px; } a { color:var(--orange); font-weight:650; } label { display:grid; gap:6px; font-size:13px; font-weight:600; }
   `];
 	}
 };
-q([j()], Jn.prototype, "asking", void 0), q([j()], Jn.prototype, "leaving", void 0), customElements.get("family-organizer-purchases") || customElements.define("family-organizer-purchases", X), customElements.get("family-organizer-ah-setup") || customElements.define("family-organizer-ah-setup", Jn);
+K([j()], Yn.prototype, "asking", void 0), K([j()], Yn.prototype, "leaving", void 0), customElements.get("family-organizer-purchases") || customElements.define("family-organizer-purchases", Y), customElements.get("family-organizer-ah-setup") || customElements.define("family-organizer-ah-setup", Yn);
+//#endregion
+//#region src/finance.ts
+function Xn(e, t) {
+	let [n, r] = e.split("-").map(Number), i = n * 12 + r - 1 + t;
+	return `${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, "0")}`;
+}
+function Zn(e) {
+	let t = e.replace(/[\s€]/g, "");
+	if (!/^-?[\d.,]+$/.test(t)) return;
+	let n = Math.max(t.lastIndexOf(","), t.lastIndexOf(".")), r = n < 0 ? 0 : t.length - n - 1;
+	t = n >= 0 && r <= 2 ? `${t.slice(0, n).replace(/[.,]/g, "")}.${t.slice(n + 1) || "0"}` : t.replace(/[.,]/g, "");
+	let i = Math.round(Number(t) * 100);
+	return Number.isFinite(i) && t !== "" && t !== "-" ? i : void 0;
+}
+var Qn = (e, t) => new Intl.NumberFormat(t, {
+	useGrouping: !1,
+	minimumFractionDigits: e % 100 ? 2 : 0,
+	maximumFractionDigits: 2
+}).format(e / 100);
+function $n(e) {
+	return e.groups.filter((e) => !e.income).flatMap((e) => e.categories.map((t) => ({
+		...t,
+		group: e.name
+	}))).filter((e) => e.total > 0).sort((e, t) => t.total - e.total);
+}
+function er(e) {
+	return e.reduce((e, t) => ({
+		budget: e.budget + t.budget,
+		total: e.total + t.total,
+		left: e.left + t.left
+	}), {
+		budget: 0,
+		total: 0,
+		left: 0
+	});
+}
+function tr(e) {
+	let t = e.total + e.left;
+	return {
+		part: t > 0 ? Math.min(Math.max(e.total / t, 0), 1) : +(e.total > 0),
+		over: e.left < 0
+	};
+}
+function nr(e, t, n = 6) {
+	let r = e.filter((e) => e.month < t).slice(-n);
+	return r.length < 2 ? void 0 : Math.round(r.reduce((e, t) => e + t.out, 0) / r.length);
+}
+var rr = (e, t) => ({
+	actual_login: t("Actual does not accept the password. Check it and try again.", "Actual accepteert het wachtwoord niet. Controleer het en probeer het opnieuw."),
+	actual_address: t("Nothing answers at this address, or it is not Actual. Check the address and the port.", "Op dit adres antwoordt niets, of het is geen Actual. Controleer het adres en de poort."),
+	actual_budget: t("There is no budget on this server yet, or it was removed. Make one in Actual first.", "Op deze server staat nog geen budget, of het is verwijderd. Maak er eerst een in Actual."),
+	actual_locked: t("This budget is encrypted with a password of its own. Family Organizer cannot open that. Switch encryption off in Actual.", "Dit budget is versleuteld met een eigen wachtwoord. Dat kan Family Organizer niet openen. Zet de versleuteling uit in Actual."),
+	actual_certificate: t("The certificate of Actual has changed. Connect again in Settings.", "Het certificaat van Actual is veranderd. Koppel opnieuw in Instellingen."),
+	actual_gone: t("This was changed or removed in Actual in the meantime. What you see now is up to date again.", "Dit is intussen in Actual veranderd of verwijderd. Wat je nu ziet is weer bijgewerkt."),
+	unauthorized: t("You are not allowed to do this. A parent can change that in Settings, with the family member.", "Dit mag je niet. Een ouder kan dat aanpassen in Instellingen, bij het gezinslid.")
+})[e] || t("That did not work with Actual. Try again later.", "Dat lukte niet met Actual. Probeer het later opnieuw."), ir = (e, t) => ({
+	login: t(`${e.name}: the bank wants permission again. Do that in Actual.`, `${e.name}: de bank wil opnieuw toestemming. Dat doe je in Actual.`),
+	limit: t(`${e.name}: the bank was asked too often today. It works again tomorrow.`, `${e.name}: de bank is vandaag te vaak gevraagd. Morgen lukt het weer.`),
+	first: t(`${e.name}: do the first time in Actual, with Bank sync.`, `${e.name}: doe de eerste keer in Actual, met Banksynchronisatie.`),
+	unknown: t(`${e.name}: this kind of bank connection only works in Actual itself.`, `${e.name}: dit soort bankkoppeling werkt alleen in Actual zelf.`),
+	failed: t(`${e.name}: the bank did not answer. It is tried again later.`, `${e.name}: de bank gaf geen antwoord. Later wordt het opnieuw geprobeerd.`)
+})[e.problem], ar = 100, X = class extends J {
+	constructor() {
+		super(), this.lists = [], this.canAdd = !1, this.tab = "overview", this.month = "", this.filters = {
+			month: "",
+			search: "",
+			account: "",
+			category: ""
+		}, this.loose = [], this.count = 0, this.total = 0, this.shown = ar, this.receipts = {}, this.told = "", this.wait = 0, this.sequence = 0, this.cents = (e, t = !1) => new Intl.NumberFormat(this.language, {
+			style: "currency",
+			currency: "EUR",
+			...t ? { maximumFractionDigits: 0 } : {}
+		}).format(e / 100), this.long = (e) => this.day(`${e}-01`, {
+			month: "long",
+			year: "numeric"
+		}), this.settings = () => this.dispatchEvent(new CustomEvent("settings")), this.about = ["finance", "purchases"];
+	}
+	get today() {
+		let e = /* @__PURE__ */ new Date();
+		return `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}`;
+	}
+	why(e) {
+		return rr(e?.code || "", this.s);
+	}
+	updated(e) {
+		super.updated(e), e.has("tab") && e.get("tab") !== void 0 && this.renderRoot.querySelector(".tabs .active")?.scrollIntoView({
+			block: "nearest",
+			inline: "nearest"
+		});
+	}
+	async load() {
+		let e = ++this.sequence;
+		try {
+			let t = await this.call("finance", this.month ? { month: this.month } : {}), [n, r] = t.state.ready ? await Promise.all([this.call("finance_items", {
+				...this.filters,
+				search: this.filters.search.trim(),
+				limit: this.shown
+			}), this.call("finance_items", {
+				category: "none",
+				limit: 5
+			})]) : [void 0, void 0];
+			if (e !== this.sequence) return;
+			this.data = t, this.month = t.month?.month || this.month, this.items = n?.items, this.count = n?.count || 0, this.total = n?.total || 0, this.loose = r?.items || [];
+		} catch (t) {
+			e === this.sequence && (this.problem = this.why(t));
+		}
+	}
+	async change(e, t) {
+		this.busy = !0, this.problem = "", this.told = "";
+		try {
+			return await this.call(e, t) || {};
+		} catch (e) {
+			this.problem = this.why(e);
+			return;
+		} finally {
+			await this.load(), this.busy = !1;
+		}
+	}
+	choose(e) {
+		this.tab = e, this.problem = "", this.told = "", this.sorted = void 0;
+	}
+	go(e) {
+		this.month = e, this.told = "", this.load();
+	}
+	filter(e, t = !1) {
+		this.filters = {
+			...this.filters,
+			...e
+		}, this.shown = ar, this.sorted = void 0, clearTimeout(this.wait), t ? this.wait = window.setTimeout(() => void this.load(), 250) : this.load();
+	}
+	open(e) {
+		this.choose("items"), this.filter({
+			month: "",
+			search: "",
+			account: "",
+			category: "",
+			...e
+		});
+	}
+	async renew() {
+		this.busy = !0, this.problem = "";
+		try {
+			await this.call("actual_sync");
+		} catch (e) {
+			this.problem = this.why(e);
+		} finally {
+			await this.load(), this.busy = !1;
+		}
+	}
+	async askBank() {
+		this.problem = "", this.told = "";
+		try {
+			let e = await this.call("actual_bank");
+			this.data &&= {
+				...this.data,
+				state: e
+			}, e.started || (this.told = this.s("The bank was asked just now. Wait a few minutes.", "De bank is net nog gevraagd. Wacht een paar minuten."));
+		} catch (e) {
+			this.problem = this.why(e);
+		}
+	}
+	render() {
+		let e = [
+			[
+				"overview",
+				"mdi:chart-bar",
+				this.s("Overview", "Overzicht")
+			],
+			[
+				"items",
+				"mdi:format-list-bulleted",
+				this.s("Transactions", "Transacties")
+			],
+			[
+				"budget",
+				"mdi:wallet-outline",
+				"Budget"
+			],
+			[
+				"receipts",
+				"mdi:receipt-text-outline",
+				this.s("Receipts", "Bonnen")
+			]
+		];
+		return w`<nav class="tabs" role="tablist" aria-label=${this.s("Finance", "Financiën")}>${e.map(([e, t, n]) => w`<button role="tab" aria-selected=${this.tab === e} class=${this.tab === e ? "active" : ""} @click=${() => this.choose(e)}><ha-icon icon=${t}></ha-icon><span>${n}</span></button>`)}</nav>
+      ${this.problem ? w`<p class="problem" role="alert">${this.problem}</p>` : E}${this.told ? w`<p class="told" role="status">${this.told}</p>` : E}
+      ${this.tab === "receipts" ? w`<family-organizer-purchases .hass=${this.hass} .language=${this.language} .lists=${this.lists} .canAdd=${this.canAdd} @settings=${this.settings}></family-organizer-purchases>` : this.money_()}`;
+	}
+	money_() {
+		let e = this.data, t = e?.state;
+		if (!e || !t) return this.problem ? E : w`<p class="muted" role="status">${this.s("Loading…", "Laden…")}</p>`;
+		if (!t.connected) return w`<section class="card center"><ha-icon icon="mdi:wallet-outline"></ha-icon><h3>${this.s("Your money in one place", "Jullie geld op één plek")}</h3><p class="muted">${t.edit ? this.s("Connect Actual Budget in Settings. Then you see here what comes in, what goes out and what is left.", "Koppel Actual Budget bij Instellingen. Dan zie je hier wat er binnenkomt, wat eruit gaat en wat er over is.") : this.s("A parent can connect Actual Budget in Settings.", "Een ouder kan Actual Budget koppelen bij Instellingen.")}</p>${t.edit ? w`<button class="primary" @click=${this.settings}>${this.s("To Settings", "Naar Instellingen")}</button>` : E}</section>`;
+		let n = t.problem ? w`<div class="warning" role="alert"><ha-icon icon="mdi:alert-outline"></ha-icon><p>${t.problem === "actual_login" ? this.s("Actual asks to sign in again.", "Actual vraagt om opnieuw in te loggen.") : rr(t.problem, this.s)}${t.ready ? ` ${this.s("What you see is from the last time that it worked.", "Je ziet de stand van de laatste keer dat het lukte.")}` : ""}</p>${t.edit ? w`<button @click=${this.settings}>${this.s("To Settings", "Naar Instellingen")}</button>` : E}</div>` : E;
+		return e.month ? w`${n}${this.tab === "overview" ? this.overview(e) : this.tab === "items" ? this.transactions(e) : this.budget(e)}` : w`${n}${t.problem ? E : w`<p class="status" role="status"><span class="spin"></span>${this.s("Reading the budget in Actual…", "Budget uit Actual lezen…")}</p>`}`;
+	}
+	monthSwitch(e) {
+		let t = e.months[0].month, n = e.month.month, r = this.tab === "budget" ? Xn(this.today, 12) : this.today;
+		return w`<div class="head month"><button class="round" aria-label=${this.s("Previous month", "Vorige maand")} ?disabled=${n <= t} @click=${() => this.go(Xn(n, -1))}><ha-icon icon="mdi:chevron-left"></ha-icon></button><h3 aria-live="polite">${this.long(n)}</h3><button class="round" aria-label=${this.s("Next month", "Volgende maand")} ?disabled=${n >= r} @click=${() => this.go(Xn(n, 1))}><ha-icon icon="mdi:chevron-right"></ha-icon></button></div>`;
+	}
+	overview(e) {
+		let t = e.months, n = e.month, r = t.slice(-12), i = t.find((e) => e.month === n.month) || {
+			month: n.month,
+			in: 0,
+			out: 0
+		}, a = Math.max(...r.flatMap((e) => [e.in, e.out]), 1), o = i.in - i.out, s = nr(t, n.month), c = $n(n), l = Math.max(...c.map((e) => Math.max(e.total, e.budget)), 1), u = e.accounts.filter((e) => !e.off_budget), d = e.accounts.filter((e) => e.off_budget), f = (e) => e.reduce((e, t) => e + t.balance, 0), p = (e) => `height:${Math.max(e / a * 100, 0)}%`;
+		return w`<div class="split"><section class="card">${this.monthSwitch(e)}
+        <dl class="flow"><div><dt><i class="in"></i>${this.s("In", "Erin")}</dt><dd>${this.cents(i.in)}</dd></div><div><dt><i class="out"></i>${this.s("Out", "Eruit")}</dt><dd>${this.cents(i.out)}</dd></div><div class="net"><dt>${o < 0 ? this.s("Short", "Tekort") : this.s("Left over", "Over")}</dt><dd class=${o < 0 ? "minus" : "plus"}>${this.cents(Math.abs(o))}</dd></div></dl>
+        ${s === void 0 ? E : w`<p class="muted small">${this.s(`Usually ${this.cents(s, !0)} goes out in a month.`, `Gemiddeld gaat er ${this.cents(s, !0)} per maand uit.`)}</p>`}
+        ${r.length > 1 ? w`<div class="bars" role="group" aria-label=${this.s("Choose a month", "Kies een maand")}>${r.map((e) => w`<button class=${e.month === n.month ? "active" : ""} aria-pressed=${e.month === n.month} title=${`${this.long(e.month)}: ${this.s("in", "erin")} ${this.cents(e.in)}, ${this.s("out", "eruit")} ${this.cents(e.out)}`} aria-label=${`${this.long(e.month)}: ${this.s("in", "erin")} ${this.cents(e.in)}, ${this.s("out", "eruit")} ${this.cents(e.out)}`} @click=${() => this.go(e.month)}><span class="pair"><i class="in" style=${p(e.in)}></i><i class="out" style=${p(e.out)}></i></span><small>${this.day(`${e.month}-01`, { month: "short" }).replace(".", "")}</small></button>`)}</div>` : E}</section>
+      <section class="card"><div class="head"><h3>${this.s("Accounts", "Rekeningen")}</h3><b class="total">${this.cents(f(u))}</b></div>
+        <ul class="accounts">${u.map((e) => w`<li><button @click=${() => this.open({ account: e.id })}><ha-icon icon=${e.bank ? "mdi:bank-outline" : "mdi:wallet-outline"}></ha-icon><span>${e.name}</span><b class=${e.balance < 0 ? "minus" : ""}>${this.cents(e.balance)}</b></button></li>`)}</ul>
+        ${d.length ? w`<h4>${this.s("Outside the budget", "Buiten het budget")}</h4><ul class="accounts">${d.map((e) => w`<li><button @click=${() => this.open({ account: e.id })}><ha-icon icon="mdi:chart-line"></ha-icon><span>${e.name}</span><b class=${e.balance < 0 ? "minus" : ""}>${this.cents(e.balance)}</b></button></li>`)}</ul>` : E}
+        ${this.bank(e.state)}</section>
+      ${e.unsorted ? w`<section class="card wide"><div class="head"><h3>${this.s("Still to sort", "Nog indelen")}<span class="badge">${e.unsorted}</span></h3>${e.unsorted > this.loose.length ? w`<button class="text" @click=${() => this.open({ category: "none" })}>${this.s("See all", "Alles bekijken")}</button>` : E}</div><p class="muted small">${e.state.edit ? this.s("Choose where it belongs. Then the overview and the budget are right.", "Kies waar het bij hoort. Dan kloppen het overzicht en het budget.") : this.s("These have no category yet.", "Deze hebben nog geen categorie.")}</p>${this.remember()}<ul class="items">${this.loose.map((t) => this.item(t, e))}</ul></section>` : this.sorted ? w`<section class="card wide">${this.remember()}</section>` : E}
+      <section class="card wide"><div class="head"><h3>${this.s("Where it went", "Waar het heen ging")}</h3><button class="text" @click=${() => this.choose("budget")}>${this.s("To the budget", "Naar het budget")}</button></div>
+        ${c.length || n.unsorted.out ? w`<ul class="kinds">${c.map((e) => w`<li><button @click=${() => this.open({
+			month: n.month,
+			category: e.id
+		})}><span class="name">${e.name}<small class="muted">${e.group}</small></span><b>${this.cents(e.total)}</b><span class="track"><i class=${e.budget && e.left < 0 ? "over" : ""} style=${`width:${Math.max(e.total / l * 100, 1)}%`}></i>${e.budget > 0 ? w`<em style=${`left:${e.budget / l * 100}%`} title=${this.s(`Planned: ${this.cents(e.budget)}`, `Gepland: ${this.cents(e.budget)}`)}></em>` : E}</span></button></li>`)}
+          ${n.unsorted.out ? w`<li><button @click=${() => this.open({
+			month: n.month,
+			category: "none"
+		})}><span class="name">${this.s("Not sorted yet", "Nog niet ingedeeld")}</span><b>${this.cents(n.unsorted.out)}</b><span class="track"><i class="none" style=${`width:${Math.min(Math.max(n.unsorted.out / l * 100, 1), 100)}%`}></i></span></button></li>` : E}</ul>${c.some((e) => e.budget > 0) ? w`<p class="muted small legend"><em></em>${this.s("The line is what was planned.", "Het streepje is wat er gepland was.")}</p>` : E}` : w`<p class="muted">${this.s("Nothing went out in this month yet.", "In deze maand is er nog niets uitgegaan.")}</p>`}</section></div>`;
+	}
+	bank(e) {
+		let t = (e) => new Date(e).toLocaleString(this.language, {
+			day: "numeric",
+			month: "long",
+			hour: "2-digit",
+			minute: "2-digit"
+		}), n = e.bank;
+		return w`${n.problems.map((e) => w`<p class="problem small">${ir(e, this.s)}</p>`)}
+      <div class="row foot"><p class="muted small">${n.busy ? w`<span class="status"><span class="spin"></span>${this.s("Asking the bank…", "Bij de bank ophalen…")}</span>` : [e.last ? this.s(`Read from Actual on ${t(e.last)}`, `Uit Actual gelezen op ${t(e.last)}`) : "", n.last ? this.s(`asked the bank on ${t(n.last)}`, `bij de bank opgehaald op ${t(n.last)}`) : ""].filter(Boolean).join(", ")}</p>
+        ${n.possible && e.edit ? w`<button ?disabled=${n.busy} @click=${() => void this.askBank()}><ha-icon icon="mdi:bank-transfer-in"></ha-icon>${this.s("Ask the bank", "Ophalen bij de bank")}</button>` : E}
+        <button class="text" ?disabled=${this.busy} @click=${() => void this.renew()}><ha-icon icon="mdi:refresh"></ha-icon>${this.s("Renew", "Vernieuwen")}</button>
+        ${e.address ? w`<a class="text" href=${e.address} target="_blank" rel="noopener noreferrer"><ha-icon icon="mdi:open-in-new"></ha-icon>${this.s("Open Actual", "Actual openen")}</a>` : E}</div>`;
+	}
+	options(e, t) {
+		return e.categories.map((e) => w`<optgroup label=${e.name}>${e.categories.map((e) => w`<option value=${e.id} ?selected=${e.id === t}>${e.name}</option>`)}</optgroup>`);
+	}
+	name(e, t) {
+		return t && (e.categories.flatMap((e) => e.categories).find((e) => e.id === t)?.name || e.month.groups.flatMap((e) => e.categories).find((e) => e.id === t)?.name) || "";
+	}
+	transactions(e) {
+		let t = [...e.months].reverse(), { month: n, search: r, account: i, category: a } = this.filters, o = (e) => e.target.value, s = n || r.trim() || i || a;
+		return w`<section class="card"><div class="filters"><input type="search" .value=${r} placeholder=${this.s("Search, such as Shell or 12,50", "Zoek, bijvoorbeeld Shell of 12,50")} aria-label=${this.s("Search in all transactions", "Zoek in alle transacties")} @input=${(e) => this.filter({ search: e.target.value }, !0)}>
+        <select aria-label=${this.s("Month", "Maand")} .value=${n} @change=${(e) => this.filter({ month: o(e) })}><option value="" ?selected=${!n}>${this.s("All months", "Alle maanden")}</option>${t.map((e) => w`<option value=${e.month} ?selected=${e.month === n}>${this.long(e.month)}</option>`)}</select>
+        <select aria-label=${this.s("Account", "Rekening")} .value=${i} @change=${(e) => this.filter({ account: o(e) })}><option value="" ?selected=${!i}>${this.s("All accounts", "Alle rekeningen")}</option>${e.accounts.map((e) => w`<option value=${e.id} ?selected=${e.id === i}>${e.name}</option>`)}</select>
+        <select aria-label=${this.s("Category", "Categorie")} .value=${a} @change=${(e) => this.filter({ category: o(e) })}><option value="" ?selected=${!a}>${this.s("All categories", "Alle categorieën")}</option><option value="none" ?selected=${a === "none"}>${this.s("Still to sort", "Nog indelen")}</option>${this.options(e, a)}</select></div>
+      <div class="head"><p class="muted small" role="status">${this.s(`${this.count} ${this.count === 1 ? "transaction" : "transactions"}`, `${this.count} ${this.count === 1 ? "transactie" : "transacties"}`)}${s && this.count ? w` · ${this.s("together", "samen")} <b>${this.cents(this.total)}</b>` : E}</p>${s ? w`<button class="text" @click=${() => this.filter({
+			month: "",
+			search: "",
+			account: "",
+			category: ""
+		})}>${this.s("Show everything", "Alles tonen")}</button>` : E}</div>
+      ${this.remember()}
+      ${this.items?.length ? w`<ul class="items">${this.items.map((t, n) => w`${t.date === this.items[n - 1]?.date ? E : w`<li class="date">${this.day(t.date, {
+			weekday: "long",
+			day: "numeric",
+			month: "long",
+			...t.date.slice(0, 4) === this.today.slice(0, 4) ? {} : { year: "numeric" }
+		})}</li>`}${this.item(t, e, !0)}`)}</ul>${this.count > this.items.length ? w`<button @click=${() => {
+			this.shown += ar, this.load();
+		}} ?disabled=${this.shown >= 500}>${this.shown >= 500 ? this.s("Search to see older ones", "Zoek om oudere te zien") : this.s("Show more", "Meer tonen")}</button>` : E}` : w`<p class="muted">${this.s("Nothing found.", "Niets gevonden.")}</p>`}</section>`;
+	}
+	item(e, t, n = !1) {
+		let r = t.accounts.find((t) => t.id === e.account)?.name, i = e.id in this.receipts, a = this.receipts[e.id], o = [
+			n ? "" : this.day(e.date, {
+				day: "numeric",
+				month: "short"
+			}),
+			r,
+			e.transfer ? this.s("between accounts", "tussen rekeningen") : e.start ? this.s("balance at the start", "beginsaldo") : e.notes,
+			e.cleared ? "" : this.s("not final yet", "nog niet definitief")
+		].filter(Boolean).join(" · ");
+		return w`<li class="item"><span class="who"><b>${e.payee || this.s("Unknown", "Onbekend")}</b><small class="muted" title=${o}>${o}</small></span><b class=${`amount ${e.amount > 0 ? "plus" : ""}`}>${e.amount > 0 ? "+" : ""}${this.cents(e.amount)}</b>
+      <span class="sort">${e.receipt ? w`<button class="text receipt-button" aria-expanded=${i} @click=${() => void this.receipt(e)}><ha-icon icon="mdi:receipt-text-outline"></ha-icon>${this.s("Receipt", "Bon")}</button>` : E}
+        ${e.sortable && t.state.edit ? w`<select class=${e.category ? "" : "empty"} aria-label=${this.s(`Category of ${e.payee}`, `Categorie van ${e.payee}`)} ?disabled=${this.busy} @change=${(t) => void this.sort(e, t.target.value)}><option value="" ?selected=${!e.category}>${this.s("Choose a category", "Kies een categorie")}</option>${this.options(t, e.category)}</select>` : e.category ? w`<span class="chip">${this.name(t, e.category)}</span>` : E}</span>
+      ${i ? a ? w`<ul class="lines">${a.lines.map((e) => w`<li><span>${e.name}${qn(e, this.money, this.number) ? w`<small class="muted">${qn(e, this.money, this.number)}</small>` : E}</span><b>${e.amount === void 0 ? "" : this.money(e.amount)}</b></li>`)}${a.discounts.map((e) => w`<li class="plus"><span>${e.name}</span><b>−${this.money(e.amount)}</b></li>`)}</ul>` : w`<p class="status lines"><span class="spin"></span>${this.s("Loading…", "Laden…")}</p>` : E}</li>`;
+	}
+	async receipt(e) {
+		if (e.id in this.receipts) {
+			let { [e.id]: t, ...n } = this.receipts;
+			this.receipts = n;
+			return;
+		}
+		this.receipts = {
+			...this.receipts,
+			[e.id]: null
+		};
+		try {
+			let t = await this.call("purchase", { purchase_id: e.receipt });
+			this.receipts = {
+				...this.receipts,
+				[e.id]: t
+			};
+		} catch (t) {
+			let { [e.id]: n, ...r } = this.receipts;
+			this.receipts = r, this.problem = this.why(t);
+		}
+	}
+	async sort(e, t) {
+		this.sorted = void 0, await this.change("finance_category", {
+			ids: [e.id],
+			category_id: t || null
+		}) && t && e.learns && (this.sorted = {
+			item: e,
+			category: t
+		});
+	}
+	remember() {
+		let e = this.sorted;
+		if (!e || !this.data) return E;
+		let t = this.name(this.data, e.category), n = e.item.payee;
+		return w`<div class="ask row" role="status"><p>${this.s(`Always put ${n} in ${t}?`, `${n} voortaan altijd bij ${t}?`)}<small class="muted">${this.s("Also those that are not sorted yet. Actual remembers it as a rule.", "Ook wat nog niet is ingedeeld. Actual onthoudt het als regel.")}</small></p><button class="primary" ?disabled=${this.busy} @click=${async () => {
+			this.sorted = void 0;
+			let t = await this.change("finance_category", {
+				ids: [e.item.id],
+				category_id: e.category,
+				remember: !0
+			});
+			t && (this.told = (t.changed || 1) > 1 ? this.s(`Remembered, and ${t.changed - 1} more sorted.`, `Onthouden, en nog ${t.changed - 1} ingedeeld.`) : this.s("Remembered.", "Onthouden."));
+		}}>${this.s("Yes, always", "Ja, altijd")}</button><button class="text" @click=${() => {
+			this.sorted = void 0;
+		}}>${this.s("Only this one", "Alleen deze")}</button></div>`;
+	}
+	budget(e) {
+		let t = e.month, n = t.groups.filter((e) => !e.income), r = t.groups.filter((e) => e.income), i = er(n.flatMap((e) => e.categories)), a = t.to_budget, o = i.budget === 0;
+		return w`<section class="card">${this.monthSwitch(e)}
+      <dl class="flow">${a === null ? E : w`<div class="net"><dt>${a < 0 ? this.s("Planned too much", "Te veel verdeeld") : this.s("Still to divide", "Nog te verdelen")}</dt><dd class=${a < 0 ? "minus" : a > 0 ? "plus" : ""}>${this.cents(Math.abs(a))}</dd></div>`}<div><dt>${this.s("Planned", "Gepland")}</dt><dd>${this.cents(i.budget)}</dd></div><div><dt>${this.s("Spent", "Uitgegeven")}</dt><dd>${this.cents(i.total)}</dd></div><div><dt>${this.s("Left", "Over")}</dt><dd class=${i.left < 0 ? "minus" : ""}>${this.cents(i.left)}</dd></div></dl>
+      ${e.state.edit ? w`<div class="row">${o ? w`<p class="muted small grow">${this.s("Nothing is planned for this month yet.", "Voor deze maand is nog niets gepland.")}</p>` : w`<p class="muted small grow">${this.s("Tap an amount below Planned to change it.", "Tik op een bedrag onder Gepland om het te veranderen.")}</p>`}<button class=${o ? "primary" : ""} ?disabled=${this.busy} @click=${() => void this.copy(t.month)}><ha-icon icon="mdi:content-copy"></ha-icon>${this.s("Take over from last month", "Overnemen van vorige maand")}</button></div>` : E}</section>
+      ${n.map((t) => this.group(t, e, !0))}${r.map((n) => this.group(n, e, t.tracking))}`;
+	}
+	async copy(e) {
+		let t = await this.change("finance_budget_copy", { month: e });
+		t && (this.told = t.changed ? this.s(`${t.changed} categories filled in. What was planned already stays.`, `${t.changed} categorieën ingevuld. Wat al gepland was, blijft staan.`) : this.s("There was nothing to take over.", "Er viel niets over te nemen."));
+	}
+	group(e, t, n) {
+		let r = er(e.categories), i = t.state.edit && n;
+		return w`<section class="card budget"><table><thead><tr><th scope="col">${e.name}</th>${n ? w`<th scope="col">${this.s("Planned", "Gepland")}</th>` : E}<th scope="col" class=${n ? "spent" : ""}>${e.income ? this.s("Received", "Ontvangen") : this.s("Spent", "Uitgegeven")}</th>${n && !e.income ? w`<th scope="col">${this.s("Left", "Over")}</th>` : E}</tr></thead>
+      <tbody>${e.categories.map((r) => this.line_(r, e, t, n, i))}</tbody>
+      ${e.categories.length > 1 ? w`<tfoot><tr><th scope="row">${this.s("Together", "Samen")}</th>${n ? w`<td>${this.cents(r.budget)}</td>` : E}<td class=${n ? "spent" : ""}>${this.cents(r.total)}</td>${n && !e.income ? w`<td class=${r.left < 0 ? "minus" : ""}>${this.cents(r.left)}</td>` : E}</tr></tfoot>` : E}</table></section>`;
+	}
+	line_(e, t, n, r, i) {
+		let { part: a, over: o } = tr(e), s = n.month.month;
+		return w`<tr><th scope="row"><button class="link" @click=${() => this.open({
+			month: s,
+			category: e.id
+		})}>${e.name}</button>${t.income || !r ? E : w`<span class="track" aria-hidden="true"><i class=${o ? "over" : ""} style=${`width:${a * 100}%`}></i></span><small class="muted phone">${this.s("Spent", "Uitgegeven")} ${this.cents(e.total)}</small>`}</th>
+      ${r ? w`<td>${i ? w`<input inputmode="decimal" .value=${Qn(e.budget, this.language)} aria-label=${this.s(`Planned for ${e.name}`, `Gepland voor ${e.name}`)} @focus=${(e) => e.target.select()} @keydown=${(e) => {
+			e.key === "Enter" && e.target.blur();
+		}} @change=${(t) => void this.plan(e, t.target, s)}>` : this.cents(e.budget)}</td>` : E}
+      <td class=${r ? "spent" : ""}>${this.cents(e.total)}</td>${r && !t.income ? w`<td class=${e.left < 0 ? "minus" : ""}><b>${this.cents(e.left)}</b></td>` : E}</tr>`;
+	}
+	async plan(e, t, n) {
+		let r = t.value.trim() ? Zn(t.value) : 0;
+		if (r === void 0) {
+			this.problem = this.s("That is not an amount.", "Dat is geen bedrag."), t.value = Qn(e.budget, this.language);
+			return;
+		}
+		t.value = Qn(r, this.language), r !== e.budget && !await this.change("finance_budget", {
+			month: n,
+			category_id: e.id,
+			amount: r
+		}) && (t.value = Qn(e.budget, this.language));
+	}
+	static {
+		this.styles = [J.shared, o`
+    :host { display:grid; gap:16px; } .card { display:grid; align-content:start; gap:14px; min-width:0; padding:20px; border:1px solid var(--line); border-radius:var(--radius,22px); background:var(--surface); box-shadow:var(--shadow); } .center { justify-items:center; text-align:center; padding:44px 20px; } .center ha-icon { --mdc-icon-size:40px; color:var(--orange); }
+    .tabs { display:flex; gap:4px; width:fit-content; max-width:100%; overflow-x:auto; padding:4px; border:1px solid var(--line); border-radius:999px; background:var(--surface); scrollbar-width:none; } .tabs button { flex:none; border:0; background:transparent; color:var(--muted); white-space:nowrap; } .tabs .active { background:var(--orange-soft); color:var(--orange); }
+    .split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; } .wide { grid-column:1 / -1; } .head { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:32px; } .month h3 { font-size:19px; } h3::first-letter { text-transform:uppercase; } .total { font-size:22px; letter-spacing:-.4px; } .round { width:44px; padding:0; } .badge { display:inline-block; min-width:24px; margin-left:8px; padding:2px 8px; border-radius:999px; background:var(--orange-soft); color:var(--orange); font-size:13px; text-align:center; } .told { font-weight:600; color:var(--green); } .grow { flex:1 1 200px; }
+    b,dd,td,.amount { font-variant-numeric:tabular-nums; } .plus { color:var(--green); } .minus { color:var(--error-color,#bb342f); }
+    .warning { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:14px 18px; border:1px solid var(--error-color,#bb342f); border-radius:18px; background:var(--surface); } .warning p { flex:1 1 220px; } .warning ha-icon { color:var(--error-color,#bb342f); }
+    .flow { display:flex; flex-wrap:wrap; gap:10px 28px; } .flow dt { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--muted); } .flow dt i { width:10px; height:10px; border-radius:3px; } .flow dd { font-size:20px; font-weight:700; letter-spacing:-.3px; } i.in { background:var(--green); } i.out { background:var(--orange); }
+    .bars { display:flex; align-items:stretch; gap:3px; height:150px; } .bars button { flex:1 1 0; min-width:0; max-width:70px; flex-direction:column; justify-content:flex-end; gap:5px; padding:4px 0; border:0; border-radius:10px; background:transparent; font-weight:500; } .pair { flex:1; display:flex; align-items:flex-end; justify-content:center; gap:2px; width:min(78%,34px); min-height:0; } .pair i { flex:1; min-height:2px; border-radius:4px 4px 1px 1px; opacity:.5; } .bars .active i { opacity:1; } .bars small { font-size:11px; color:var(--muted); } .bars .active small { color:var(--text); font-weight:700; } .bars button:hover { background:var(--soft); }
+    .accounts,.items { display:grid; grid-template-columns:minmax(0,1fr); } .accounts li+li { border-top:1px solid var(--line); } .accounts button { width:100%; justify-content:flex-start; gap:12px; padding:8px 4px; border:0; border-radius:12px; background:transparent; font-weight:500; text-align:left; } .accounts button:hover,.kinds button:hover { background:var(--soft); } .accounts span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .accounts ha-icon { color:var(--muted); } .foot p { flex:1 1 220px; } a.text { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:8px 10px; color:var(--muted); font-weight:650; text-decoration:none; border-radius:999px; } a.text:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
+    .kinds { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:4px 28px; } .kinds button { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 12px; padding:8px 6px; border:0; border-radius:12px; background:transparent; font-weight:500; text-align:left; } .kinds .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .kinds small { margin-left:8px; font-weight:400; font-size:12px; }
+    .track { position:relative; display:block; grid-column:1 / -1; height:7px; border-radius:4px; background:color-mix(in srgb,var(--line) 60%,transparent); } .track i { display:block; height:100%; border-radius:4px; background:var(--orange); } .track .over { background:var(--error-color,#bb342f); } .track .none { background:var(--muted); } .track em { position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; background:var(--text); } .legend { display:flex; align-items:center; gap:8px; } .legend em { width:2px; height:13px; background:var(--text); }
+    .filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; } .filters input { grid-column:1 / -1; } select { text-overflow:ellipsis; }
+    .date { padding:16px 0 4px; font-size:13px; font-weight:700; color:var(--muted); } .date::first-letter { text-transform:uppercase; } .item { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(200px,260px); align-items:center; gap:4px 16px; min-height:56px; padding:7px 0; border-top:1px solid var(--line); } .date+.item,.item:first-child { border-top:0; } .who { display:grid; min-width:0; } .who b,.who small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .who small { font-size:12.5px; } .sort { display:flex; align-items:center; justify-content:flex-end; gap:6px; min-width:0; } .sort select { flex:1; min-width:0; } .sort .empty { border-color:var(--orange); } .receipt-button { flex:none; } .chip { padding:5px 12px; border-radius:999px; background:var(--soft); font-size:13px; }
+    .lines { grid-column:1 / -1; display:grid; gap:8px; padding:6px 0 12px 16px; border-left:3px solid var(--line); font-size:13.5px; } .lines li { display:flex; justify-content:space-between; gap:14px; max-width:560px; } .lines small { display:block; font-size:12px; }
+    .ask { padding:12px 16px; border-radius:16px; background:var(--orange-soft); } .ask p { flex:1 1 220px; font-weight:600; } .ask small { display:block; font-weight:400; }
+    table { width:100%; border-collapse:collapse; table-layout:fixed; } th,td { padding:8px 0 8px 12px; text-align:right; } th:first-child { padding-left:0; text-align:left; width:38%; } thead th { font-size:12.5px; color:var(--muted); font-weight:600; } thead th:first-child { font-size:17px; color:var(--text); font-weight:700; } tbody tr,tfoot tr { border-top:1px solid var(--line); } tbody th { font-weight:500; } tfoot { font-weight:700; } .link { min-height:32px; max-width:100%; padding:0; border:0; border-radius:6px; background:transparent; font-weight:600; text-align:left; } .link:hover { text-decoration:underline; } .budget .track { margin:4px 0 2px; max-width:320px; } .budget .track i { background:var(--green); } .budget .track .over { background:var(--error-color,#bb342f); } td input { max-width:130px; text-align:right; } .phone { display:none; }
+    @media (max-width: 900px) { .split { grid-template-columns:minmax(0,1fr); } }
+    @media (max-width: 640px) { .card { padding:16px; } .filters { grid-template-columns:repeat(2,minmax(0,1fr)); } .filters select:last-child { grid-column:1 / -1; } .tabs { width:100%; } .tabs button { flex:1 0 auto; padding:8px 11px; } .tabs ha-icon { display:none; } .item { grid-template-columns:minmax(0,1fr) auto; padding:10px 0; } .sort { grid-column:1 / -1; justify-content:flex-start; } .spent { display:none; } .phone { display:block; font-weight:400; font-size:12px; } th:first-child { width:44%; } td input { padding:9px 10px; } .flow dd { font-size:18px; } }
+  `];
+	}
+};
+K([A({ attribute: !1 })], X.prototype, "lists", void 0), K([A({ type: Boolean })], X.prototype, "canAdd", void 0), K([j()], X.prototype, "tab", void 0), K([j()], X.prototype, "data", void 0), K([j()], X.prototype, "month", void 0), K([j()], X.prototype, "filters", void 0), K([j()], X.prototype, "items", void 0), K([j()], X.prototype, "loose", void 0), K([j()], X.prototype, "count", void 0), K([j()], X.prototype, "total", void 0), K([j()], X.prototype, "shown", void 0), K([j()], X.prototype, "receipts", void 0), K([j()], X.prototype, "sorted", void 0), K([j()], X.prototype, "told", void 0);
+var Z = class extends J {
+	constructor() {
+		super(), this.asking = !1, this.leaving = !1, this.certificate = "", this.budgets = [], this.about = ["finance"];
+	}
+	why(e) {
+		return rr(e?.code || "", this.s);
+	}
+	async load() {
+		try {
+			this.actual = await this.call("actual_state");
+		} catch (e) {
+			this.problem = this.why(e);
+		}
+	}
+	async run(e, t = {}) {
+		this.busy = !0, this.problem = "";
+		try {
+			let n = await this.call(e, t);
+			return n.certificate || (this.actual = n), n;
+		} catch (e) {
+			this.problem = this.why(e), await this.load();
+			return;
+		} finally {
+			this.busy = !1;
+		}
+	}
+	async connect(e) {
+		e.preventDefault();
+		let t = e.currentTarget, n = new FormData(t), r = String(n.get("address") || "").trim(), i = String(n.get("password") || "");
+		if (!r || !i) return;
+		let a = await this.run("actual_connect", {
+			address: r,
+			password: i,
+			...this.certificate ? { trust: this.certificate } : {}
+		});
+		if (a?.certificate) {
+			this.certificate = a.certificate;
+			return;
+		}
+		a && (this.certificate = "", this.budgets = a.budgets || [], this.budgets.length || (this.asking = !1));
+	}
+	render() {
+		let e = this.actual;
+		if (!e) return this.problem ? w`<p class="problem" role="alert">${this.problem}</p>` : w`<p class="muted" role="status">${this.s("Loading…", "Laden…")}</p>`;
+		let t = e.connected && [
+			"actual_login",
+			"actual_certificate",
+			"actual_budget",
+			"actual_address"
+		].includes(e.problem || "");
+		return w`<div class="stack"><p class="muted">${this.s("Shows your budget, accounts and transactions from Actual on the page Finance. Everything stays in Actual; this is a second door to it.", "Toont je budget, rekeningen en transacties uit Actual op de pagina Financiën. Alles blijft in Actual staan; dit is een tweede deur ernaartoe.")}</p>
+      ${this.problem ? w`<p class="problem" role="alert">${this.problem}</p>` : E}
+      ${e.connected ? w`<p class="ok"><ha-icon icon=${e.problem ? "mdi:alert-circle-outline" : "mdi:check-circle"}></ha-icon>${e.problem ? e.problem === "actual_login" ? this.s("Actual asks to sign in again.", "Actual vraagt om opnieuw in te loggen.") : rr(e.problem, this.s) : this.s(`Connected with ${e.budget}`, `Gekoppeld met ${e.budget}`)}</p>` : E}
+      ${e.connected && e.bank.possible && e.edit ? w`<label class="switch"><input type="checkbox" .checked=${e.bank.auto} ?disabled=${this.busy} @change=${(e) => void this.run("actual_bank", { auto: e.target.checked })}><span>${this.s("Ask the bank for new transactions by itself, three times a day", "Nieuwe transacties vanzelf bij de bank ophalen, drie keer per dag")}<small class="muted">${this.s("Otherwise you do it with the button on the page, or in Actual.", "Anders doe je het met de knop op de pagina, of in Actual.")}</small></span></label>` : E}
+      ${e.edit ? w`<div class="row">${e.connected ? w`<button @click=${() => this.dispatchEvent(new CustomEvent("finance"))}>${this.s("To Finance", "Naar Financiën")}</button>` : E}
+        ${!this.asking && (!e.connected || t) ? w`<button class="primary" @click=${() => {
+			this.asking = !0, this.problem = "";
+		}}>${e.connected ? this.s("Connect again", "Opnieuw koppelen") : this.s("Connect", "Koppelen")}</button>` : E}
+        ${e.connected && !this.leaving ? w`<button class="text" @click=${() => {
+			this.leaving = !0;
+		}}>${this.s("Disconnect", "Ontkoppelen")}</button>` : E}</div>` : w`<p class="muted small">${this.s("A parent can connect this.", "Een ouder kan dit koppelen.")}</p>`}
+      ${this.leaving ? w`<div class="ask"><p>${this.s("The page Finance becomes empty. In Actual nothing changes.", "De pagina Financiën wordt leeg. In Actual verandert er niets.")}</p><div class="row"><button ?disabled=${this.busy} @click=${async () => {
+			await this.run("actual_disconnect"), this.leaving = !1;
+		}}>${this.s("Disconnect", "Ontkoppelen")}</button><button class="text" @click=${() => {
+			this.leaving = !1;
+		}}>${this.s("Cancel", "Annuleren")}</button></div></div>` : E}
+      ${this.asking && e.edit ? this.budgets.length ? this.choice() : this.form(e) : E}</div>`;
+	}
+	choice() {
+		return w`<div class="ask"><h4>${this.s("Which budget is it?", "Welk budget is het?")}</h4><div class="row">${this.budgets.map((e) => w`<button ?disabled=${this.busy || e.locked} @click=${async () => {
+			await this.run("actual_choose", { budget_id: e.id }) && (this.budgets = [], this.asking = !1);
+		}}>${e.name}${e.locked ? ` (${this.s("encrypted", "versleuteld")})` : ""}</button>`)}</div></div>`;
+	}
+	form(e) {
+		return w`<form class="ask" @submit=${(e) => void this.connect(e)}>
+      <label>${this.s("Address of Actual", "Adres van Actual")}<input name="address" autocomplete="off" spellcheck="false" inputmode="url" .defaultValue=${e.address || e.suggestion || ""} @input=${() => {
+			this.certificate = "";
+		}} required></label>
+      <p class="muted small">${this.s("The address where you open Actual in a browser. The page in the sidebar of Home Assistant does not count.", "Het adres waarmee je Actual in een browser opent. De pagina in de zijbalk van Home Assistant telt niet.")}</p>
+      <label>${this.s("Password of Actual", "Wachtwoord van Actual")}<input name="password" type="password" autocomplete="off" required></label>
+      <p class="muted small">${this.s("The password is used once to sign in and is not kept. What is kept is a key that Actual gives.", "Het wachtwoord wordt één keer gebruikt om in te loggen en niet bewaard. Wel bewaard wordt een sleutel die Actual geeft.")}</p>
+      ${this.certificate ? w`<div class="trust" role="alert"><b>${this.s("This server has a certificate that was made at home.", "Deze server heeft een zelfgemaakt certificaat.")}</b><p class="small">${this.s("That is normal when you made it yourself. From now on only this certificate is accepted. Its fingerprint begins with", "Dat is normaal als je het zelf hebt gemaakt. Vanaf nu wordt alleen dit certificaat geaccepteerd. De vingerafdruk begint met")} <code>${this.certificate.slice(0, 16).toUpperCase().replace(/(..)(?=.)/g, "$1:")}</code></p></div>` : E}
+      <div class="row"><button class="primary" ?disabled=${this.busy}>${this.busy ? this.s("Connecting…", "Koppelen…") : this.certificate ? this.s("Trust it and connect", "Vertrouwen en koppelen") : this.s("Connect", "Koppelen")}</button><button type="button" class="text" @click=${() => {
+			this.asking = !1, this.certificate = "", this.problem = "";
+		}}>${this.s("Cancel", "Annuleren")}</button></div>
+      ${this.busy ? w`<p class="status" role="status"><span class="spin"></span>${this.s("The first time takes a minute, because something is installed.", "De eerste keer duurt een minuutje, omdat er iets wordt geïnstalleerd.")}</p>` : E}</form>`;
+	}
+	static {
+		this.styles = [J.shared, o`
+    .stack { display:grid; gap:12px; } .ok { display:flex; align-items:center; gap:8px; font-weight:600; } .ok ha-icon { color:var(--green); } .ask { display:grid; gap:12px; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--soft); } label { display:grid; gap:6px; font-weight:600; } .switch { grid-template-columns:auto 1fr; align-items:center; gap:12px; font-weight:500; cursor:pointer; } .switch input { width:22px; min-height:22px; height:22px; accent-color:var(--orange); } .switch small { display:block; } .trust { padding:12px 14px; border:1px solid var(--orange); border-radius:12px; background:var(--surface); } code { overflow-wrap:anywhere; }
+  `];
+	}
+};
+K([j()], Z.prototype, "actual", void 0), K([j()], Z.prototype, "asking", void 0), K([j()], Z.prototype, "leaving", void 0), K([j()], Z.prototype, "certificate", void 0), K([j()], Z.prototype, "budgets", void 0), customElements.get("family-organizer-finance") || customElements.define("family-organizer-finance", X), customElements.get("family-organizer-actual-setup") || customElements.define("family-organizer-actual-setup", Z);
 //#endregion
 //#region src/cards.ts
-var Yn = [
+var or = [
 	"people",
 	"settings",
 	"calendar",
 	"groceries",
 	"chores"
-], Xn = class e {
+], sr = class e {
 	constructor() {
 		this.data = {}, this.error = "", this.cards = /* @__PURE__ */ new Map(), this.loading = /* @__PURE__ */ new Map();
 	}
@@ -2879,7 +3362,7 @@ var Yn = [
 	}
 	add(e, t) {
 		this.cards.set(e, new Set(t)), this.unsubscribe ??= this.hass.connection.subscribeMessage((e) => {
-			let t = Yn.includes(e?.resource) ? [e.resource] : Yn;
+			let t = or.includes(e?.resource) ? [e.resource] : or;
 			for (let e of t) this.wanted(e) && this.load(e);
 		}, { type: "family_organizer/subscribe" }).catch((e) => (this.fail(e), this.unsubscribe = void 0, () => {}));
 		for (let e of t) this.data[e] || this.load(e);
@@ -2905,7 +3388,7 @@ var Yn = [
 		}).catch((e) => this.fail(e));
 		return this.loading.set(e, t), t;
 	}
-}, Zn = class extends k {
+}, cr = class extends k {
 	constructor(...e) {
 		super(...e), this.config = {}, this.refresh = () => this.requestUpdate();
 	}
@@ -2917,7 +3400,7 @@ var Yn = [
 	}
 	set hass(e) {
 		let t = !this.shared;
-		this.shared = Xn.for(e), t && this.isConnected && this.shared.add(this.refresh, this.resources);
+		this.shared = sr.for(e), t && this.isConnected && this.shared.add(this.refresh, this.resources);
 	}
 	get resources() {
 		return [
@@ -3019,7 +3502,7 @@ var Yn = [
     .error { color:var(--error-color, #b91c1c); }
     p { margin:4px 0; }`;
 	}
-}, Qn = class extends Zn {
+}, lr = class extends cr {
 	static {
 		this.resources = ["calendar"];
 	}
@@ -3035,7 +3518,7 @@ var Yn = [
 			})}`;
 		});
 	}
-}, $n = class extends Zn {
+}, ur = class extends cr {
 	static {
 		this.resources = ["calendar"];
 	}
@@ -3075,7 +3558,7 @@ var Yn = [
 		});
 	}
 	static {
-		this.styles = [Zn.styles, o`
+		this.styles = [cr.styles, o`
     :host { display:block; height:100%; }
     ha-card { display:flex; flex-direction:column; height:100%; box-sizing:border-box; padding:0; overflow:hidden; }
     .title { box-sizing:border-box; padding:16px 16px 12px; margin:0; }
@@ -3105,7 +3588,7 @@ var Yn = [
       .avatar + .avatar { margin-left:-10px; }
     }`];
 	}
-}, er = class extends Zn {
+}, dr = class extends cr {
 	static {
 		this.resources = ["groceries"];
 	}
@@ -3126,7 +3609,7 @@ var Yn = [
 			})}`;
 		});
 	}
-}, tr = class extends Zn {
+}, fr = class extends cr {
 	constructor(...e) {
 		super(...e), this.busy = "";
 	}
@@ -3163,7 +3646,7 @@ var Yn = [
 			}) : w`<p class="muted">${this.s("Nothing to do today.", "Niets te doen vandaag.")}</p>`}`;
 		});
 	}
-}, nr = class extends k {
+}, pr = class extends k {
 	constructor(...e) {
 		super(...e), this.config = {}, this.people = [], this.dutch = !1, this.loaded = !1;
 	}
@@ -3200,36 +3683,36 @@ var Yn = [
 	static {
 		this.styles = o`:host { display:grid; gap:14px; } label { display:grid; gap:5px; } input, select { font:inherit; padding:10px; border-radius:6px; border:1px solid var(--divider-color, #ccc); background:var(--card-background-color, #fff); color:var(--primary-text-color, #111); }`;
 	}
-}, rr = [
+}, mr = [
 	[
 		"family-organizer-today",
-		Qn,
+		lr,
 		"Family Organizer: calendar",
 		"Events of today or the coming days, for everyone or one person."
 	],
 	[
 		"family-organizer-list",
-		$n,
+		ur,
 		"Family Organizer: calendar list",
 		"The list view of the calendar, for everyone or one person."
 	],
 	[
 		"family-organizer-meals",
-		er,
+		dr,
 		"Family Organizer: meals",
 		"What is planned to eat in the coming days."
 	],
 	[
 		"family-organizer-chores",
-		tr,
+		fr,
 		"Family Organizer: chores",
 		"Today’s chores to check off, for everyone or one child."
 	]
 ];
-function ir() {
-	customElements.get("family-organizer-card-editor") || customElements.define("family-organizer-card-editor", nr);
+function hr() {
+	customElements.get("family-organizer-card-editor") || customElements.define("family-organizer-card-editor", pr);
 	let e = window.customCards ??= [];
-	for (let [t, n, r, i] of rr) customElements.get(t) || customElements.define(t, n), e.some((e) => e.type === t) || e.push({
+	for (let [t, n, r, i] of mr) customElements.get(t) || customElements.define(t, n), e.some((e) => e.type === t) || e.push({
 		type: t,
 		name: r,
 		description: i,
@@ -3238,36 +3721,36 @@ function ir() {
 }
 //#endregion
 //#region src/sweet-home.ts
-var ar = "family-organizer", or = "custom:sweet-home-card", sr = "custom:sweet-home", cr = "family-organizer-sweet-home", lr = (e, t) => ({
+var gr = "family-organizer", _r = "custom:sweet-home-card", vr = "custom:sweet-home", yr = "family-organizer-sweet-home", br = (e, t) => ({
 	path: e,
 	theme: typeof t.theme == "string" ? t.theme : "classic"
 });
-function ur(e) {
+function xr(e) {
 	if (Array.isArray(e)) {
 		for (let t of e) {
-			let e = ur(t);
+			let e = xr(t);
 			if (e) return e;
 		}
 		return;
 	}
 	if (!e || typeof e != "object") return;
 	let t = e;
-	return t.type === or ? t : ur(t.cards) || ur(t.sections) || ur(t.card);
+	return t.type === _r ? t : xr(t.cards) || xr(t.sections) || xr(t.card);
 }
-function dr(e, t) {
+function Sr(e, t) {
 	if (!t) return;
-	if (t.strategy?.type === sr) return lr(`/${e}`, t.strategy);
+	if (t.strategy?.type === vr) return br(`/${e}`, t.strategy);
 	let n = Array.isArray(t.views) ? t.views : [];
 	for (let t = 0; t < n.length; t++) {
-		let r = ur(n[t]);
-		if (r) return lr(`/${e}/${n[t].path || t}`, r);
+		let r = xr(n[t]);
+		if (r) return br(`/${e}/${n[t].path || t}`, r);
 	}
 }
-async function fr(e) {
+async function Cr(e) {
 	let t = Object.entries(e.panels || {}).filter(([, e]) => e?.component_name === "lovelace").map(([e, t]) => t?.url_path || e);
 	return (await Promise.all(t.map(async (t) => {
 		try {
-			return dr(t, await e.callWS({
+			return Sr(t, await e.callWS({
 				type: "lovelace/config",
 				url_path: t === "lovelace" ? null : t,
 				force: !1
@@ -3277,44 +3760,44 @@ async function fr(e) {
 		}
 	}))).find(Boolean);
 }
-function pr() {
+function wr() {
 	try {
-		let e = JSON.parse(localStorage.getItem(cr) || "null");
-		return e && typeof e.path == "string" ? lr(e.path, e) : void 0;
+		let e = JSON.parse(localStorage.getItem(yr) || "null");
+		return e && typeof e.path == "string" ? br(e.path, e) : void 0;
 	} catch {
 		return;
 	}
 }
-function mr(e) {
-	e ? localStorage.setItem(cr, JSON.stringify(e)) : localStorage.removeItem(cr);
+function Tr(e) {
+	e ? localStorage.setItem(yr, JSON.stringify(e)) : localStorage.removeItem(yr);
 }
-function hr(e) {
+function Er(e) {
 	history.pushState(null, "", e), window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: !1 } }));
 }
-function gr(e) {
+function Dr(e) {
 	let t = document.createElement("button"), n = document.createElement("span"), r = document.createElement("ha-icon"), i = document.createElement("span");
 	return t.type = "button", t.className = "tb", t.dataset.gezin = "", t.title = e, t.setAttribute("aria-label", e), n.className = "ti", r.setAttribute("icon", "mdi:account-group"), n.append(r), i.className = "tl", i.textContent = e, t.append(n, i), t.addEventListener("click", (e) => {
-		e.stopPropagation(), hr(`/${ar}`);
+		e.stopPropagation(), Er(`/${gr}`);
 	}), t;
 }
-function _r(e) {
+function Or(e) {
 	let t = e.shadowRoot?.getElementById("tabs");
 	if (!t) return;
 	let n = t.querySelector("[data-gezin]");
-	if (!e.hass?.panels?.[ar]) {
+	if (!e.hass?.panels?.[gr]) {
 		n?.remove();
 		return;
 	}
 	let r = t.querySelector("[data-tab=\"calendar\"]");
 	if (r && r.style.display !== "none" && (r.style.display = "none"), n) return;
-	let i = gr((e.hass.locale?.language || e.hass.language || "").startsWith("nl") ? "Gezin" : "Family"), a = t.querySelector("[data-tab=\"home\"]");
+	let i = Dr((e.hass.locale?.language || e.hass.language || "").startsWith("nl") ? "Gezin" : "Family"), a = t.querySelector("[data-tab=\"home\"]");
 	a ? a.after(i) : t.prepend(i);
 }
-function vr() {
+function kr() {
 	let e = /* @__PURE__ */ new WeakMap(), t = (t) => {
 		try {
 			let n = t.shadowRoot?.getElementById("tabs");
-			n && e.get(t) !== n && (e.set(t, n), new MutationObserver(() => _r(t)).observe(n, { childList: !0 })), _r(t);
+			n && e.get(t) !== n && (e.set(t, n), new MutationObserver(() => Or(t)).observe(n, { childList: !0 })), Or(t);
 		} catch (e) {
 			console.warn("Family Organizer could not add its button to Sweet Home", e);
 		}
@@ -3333,7 +3816,7 @@ function vr() {
 }
 //#endregion
 //#region src/look.ts
-var Z = [
+var Ar = [
 	{
 		id: "standard",
 		skin: "",
@@ -3411,7 +3894,7 @@ var Z = [
 			"var(--primary-color,#03a9f4)"
 		]
 	}
-], yr = [
+], jr = [
 	{
 		id: "auto",
 		icon: "◐",
@@ -3430,7 +3913,7 @@ var Z = [
 		en: "Dark",
 		nl: "Donker"
 	}
-], br = [
+], Mr = [
 	{
 		id: "left",
 		icon: "◧",
@@ -3459,12 +3942,12 @@ var Z = [
 	theme: "family-organizer-theme",
 	palette: "family-organizer-palette",
 	menu: "family-organizer-layout"
-}, xr = "family-organizer-sweet-home", Sr = "family-look-changed", Cr = (e) => e === "light" || e === "dark" ? e : "auto", wr = (e) => Z.some((t) => t.id === e) ? String(e) : "standard";
-function Tr(e, t) {
-	return br.some((t) => t.id === e) ? e : e === "sweethome" ? "top" : t === "bottom" ? "bottom" : "left";
+}, Nr = "family-organizer-sweet-home", Pr = "family-look-changed", Fr = (e) => e === "light" || e === "dark" ? e : "auto", Ir = (e) => Ar.some((t) => t.id === e) ? String(e) : "standard";
+function Lr(e, t) {
+	return Mr.some((t) => t.id === e) ? e : e === "sweethome" ? "top" : t === "bottom" ? "bottom" : "left";
 }
-function Er(e, t, n) {
-	let r = Z.find((t) => t.id === e)?.skin || "", i = t === "dark" || t === "auto" && !!n;
+function Rr(e, t, n) {
+	let r = Ar.find((t) => t.id === e)?.skin || "", i = t === "dark" || t === "auto" && !!n;
 	return r === "ha" ? {
 		skin: r,
 		look: n ? "dark" : "light"
@@ -3479,41 +3962,41 @@ function Er(e, t, n) {
 		look: i ? "dark" : t === "light" ? "light" : "auto"
 	};
 }
-function Dr(e, t) {
-	return e === "sweethome" ? Z.find((e) => e.skin && e.skin === t)?.id || "standard" : "";
+function zr(e, t) {
+	return e === "sweethome" ? Ar.find((e) => e.skin && e.skin === t)?.id || "standard" : "";
 }
-function Or() {
+function Br() {
 	try {
-		return JSON.parse(localStorage.getItem(xr) || "null")?.theme;
+		return JSON.parse(localStorage.getItem(Nr) || "null")?.theme;
 	} catch {
 		return;
 	}
 }
-function kr(e = {}) {
+function Vr(e = {}) {
 	let t = localStorage.getItem(Q.theme), n = localStorage.getItem(Q.palette), r = localStorage.getItem(Q.menu);
 	return {
-		theme: Cr(t || e.theme),
-		palette: wr(n || Dr(t, Or()) || e.palette),
-		menu: Tr(r || e.layout, e.overview_position)
+		theme: Fr(t || e.theme),
+		palette: Ir(n || zr(t, Br()) || e.palette),
+		menu: Lr(r || e.layout, e.overview_position)
 	};
 }
-function Ar(e) {
-	let t = Dr(localStorage.getItem(Q.theme), Or());
+function Hr(e) {
+	let t = zr(localStorage.getItem(Q.theme), Br());
 	t && !localStorage.getItem(Q.palette) && localStorage.setItem(Q.palette, t);
 	for (let [t, n] of Object.entries(e)) localStorage.setItem(Q[t], n);
-	window.dispatchEvent(new CustomEvent(Sr));
+	window.dispatchEvent(new CustomEvent(Pr));
 }
-function jr(e) {
+function Ur(e) {
 	let t = (t) => {
 		(!t.key || Object.values(Q).includes(t.key)) && e();
 	};
-	return window.addEventListener(Sr, e), window.addEventListener("storage", t), () => {
-		window.removeEventListener(Sr, e), window.removeEventListener("storage", t);
+	return window.addEventListener(Pr, e), window.addEventListener("storage", t), () => {
+		window.removeEventListener(Pr, e), window.removeEventListener("storage", t);
 	};
 }
 //#endregion
 //#region src/palette-styles.ts
-var Mr = o`
+var Wr = o`
   .app { --pink:#be185d; --amber:#a16207; --violet:#6d28d9; --blue:#1d4ed8; }
   .app[data-theme=dark] { --pink:#f472b6; --amber:#fbbf24; --violet:#a78bfa; --blue:#60a5fa; }
   .app[data-skin=classic][data-theme=dark] { --bg:#060a14; --surface:#0f172a; --panel:rgba(17,24,43,.62); --row:rgba(255,255,255,.04); --text:#e7ecf6; --muted:#a0abc2; --line:rgba(255,255,255,.1); --soft:#18213a; --orange:#2dd4bf; --orange-soft:#123640; --green:#34d399; --pink:#f472b6; --amber:#fbbf24; --violet:#a78bfa; --blue:#60a5fa; --button-bg:color-mix(in srgb,#2dd4bf 18%,transparent); --button-text:#2dd4bf; --button-line:color-mix(in srgb,#2dd4bf 45%,transparent); --today:#0f766e; --sky:radial-gradient(1200px 700px at 15% -10%,#17305e 0%,transparent 60%),radial-gradient(900px 600px at 100% 10%,#3b1b52 0%,transparent 55%),radial-gradient(900px 700px at 50% 120%,#0d3b44 0%,transparent 60%); --clock:linear-gradient(120deg,#fff 30%,#a5b4fc 70%,#5eead4); --radius:24px; --shadow:0 20px 50px -20px rgba(0,0,0,.6); }
@@ -3529,7 +4012,7 @@ var Mr = o`
   /* The theme of Home Assistant, as it sets its colors on the page. What a theme leaves out falls back to the colors of Home Assistant itself. */
   .app[data-skin=ha] { --bg:var(--primary-background-color,#fafafa); --surface:var(--card-background-color,var(--ha-card-background,#fff)); --panel:var(--ha-card-background,var(--card-background-color,#fff)); --row:color-mix(in srgb,var(--primary-text-color,#212121) 5%,transparent); --text:var(--primary-text-color,#212121); --muted:var(--secondary-text-color,#727272); --line:var(--divider-color,rgba(0,0,0,.12)); --soft:var(--secondary-background-color,#e5e5e5); --orange:var(--primary-color,#03a9f4); --orange-soft:color-mix(in srgb,var(--primary-color,#03a9f4) 18%,var(--card-background-color,#fff)); --green:var(--success-color,#43a047); --pink:var(--error-color,#db4437); --amber:var(--warning-color,#ffa600); --violet:var(--purple-color,#926bc7); --blue:var(--info-color,#039be5); --button-bg:var(--primary-color,#03a9f4); --button-text:var(--text-primary-color,#fff); --button-line:var(--primary-color,#03a9f4); --today:var(--primary-color,#03a9f4); --sky:linear-gradient(transparent,transparent); --clock:linear-gradient(var(--primary-text-color,#212121),var(--primary-text-color,#212121)); --radius:var(--ha-card-border-radius,12px); --shadow:var(--ha-card-box-shadow,none); }
   .app[data-skin=ha][data-theme=dark] { --bg:var(--primary-background-color,#111); --surface:var(--card-background-color,var(--ha-card-background,#1c1c1c)); --panel:var(--ha-card-background,var(--card-background-color,#1c1c1c)); --row:color-mix(in srgb,var(--primary-text-color,#e1e1e1) 6%,transparent); --text:var(--primary-text-color,#e1e1e1); --muted:var(--secondary-text-color,#9b9b9b); --line:var(--divider-color,rgba(225,225,225,.12)); --soft:var(--secondary-background-color,#282828); --orange-soft:color-mix(in srgb,var(--primary-color,#03a9f4) 22%,var(--card-background-color,#1c1c1c)); --button-bg:color-mix(in srgb,var(--primary-color,#03a9f4) 22%,transparent); --button-text:var(--primary-color,#03a9f4); --button-line:color-mix(in srgb,var(--primary-color,#03a9f4) 50%,transparent); --clock:linear-gradient(var(--primary-text-color,#e1e1e1),var(--primary-text-color,#e1e1e1)); }
-`, Nr = o`
+`, Gr = o`
   .app main a:not([class]) { color:var(--orange); }
   .house-button ha-icon { --mdc-icon-size:20px; }
   .layout-title { margin:4px 0 0; font-size:13px; }
@@ -3805,7 +4288,7 @@ var Mr = o`
     .app[data-layout=sweethome] .calendar-header-actions { flex-direction:row; flex-wrap:wrap; justify-self:start; justify-content:flex-start; }
   }
   .sweet-tab-end { display:flex; align-items:center; gap:8px; margin-left:auto; padding-left:8px; flex:none; } .sweet-tab-end .sweet-chip { min-height:40px; } .sweet-tab-end .ha-shell-menu>span:not(.ha-menu-icon) { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
-`, Pr = [
+`, Kr = [
 	[
 		"produce",
 		"Fruit & vegetables",
@@ -3866,31 +4349,31 @@ var Mr = o`
 		"Verzorging",
 		"shampoo conditioner douchegel zeep handzeep tandpasta tandenborstel tandenborstels deodorant scheermesjes luiers billendoekjes maandverband tampons pleisters paracetamol zonnebrand wattenschijfjes zakdoekjes soap toothpaste toothbrush diapers wipes razors sunscreen tissues"
 	]
-], Fr = "other", Ir = [...Pr.map(([e]) => e), Fr], Lr = new Map(Pr.flatMap(([e, , , t]) => t.split(" ").map((t) => [t, e]))), Rr = [...Lr].filter(([e]) => e.length >= 4).sort((e, t) => t[0].length - e[0].length);
-function zr(e, t) {
-	let n = Pr.find((t) => t[0] === e);
+], qr = "other", Jr = [...Kr.map(([e]) => e), qr], Yr = new Map(Kr.flatMap(([e, , , t]) => t.split(" ").map((t) => [t, e]))), Xr = [...Yr].filter(([e]) => e.length >= 4).sort((e, t) => t[0].length - e[0].length);
+function Zr(e, t) {
+	let n = Kr.find((t) => t[0] === e);
 	return n ? n[t ? 2 : 1] : t ? "Overig" : "Other";
 }
-function Br(e, t = {}) {
+function Qr(e, t = {}) {
 	let n = String(e.name || "").trim().toLowerCase(), r = e.aisle || t[n];
-	if (r && Ir.includes(r)) return r;
+	if (r && Jr.includes(r)) return r;
 	let i = n.split(/[\s,()/+&]+/).filter(Boolean);
-	for (let e of [n.replaceAll(" ", "-"), ...[...i].reverse()]) if (Lr.has(e)) return Lr.get(e);
+	for (let e of [n.replaceAll(" ", "-"), ...[...i].reverse()]) if (Yr.has(e)) return Yr.get(e);
 	for (let e of [...i].reverse()) {
-		let t = Rr.find(([t]) => e.endsWith(t));
+		let t = Xr.find(([t]) => e.endsWith(t));
 		if (t) return t[1];
 	}
-	return Fr;
+	return qr;
 }
-function Vr(e, t = {}) {
-	return Ir.map((n) => ({
+function $r(e, t = {}) {
+	return Jr.map((n) => ({
 		id: n,
-		items: e.filter((e) => Br(e, t) === n)
+		items: e.filter((e) => Qr(e, t) === n)
 	})).filter((e) => e.items.length);
 }
 //#endregion
 //#region src/styles.ts
-var Hr = o`
+var ei = o`
   :host { display:block; min-height:var(--full,100vh); font:14px/1.5 Inter, "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--primary-text-color,#2f2a24); }
   * { box-sizing:border-box; }
   .app { --bg:var(--primary-background-color,#f6f0e8); --surface:var(--card-background-color,#fffaf4); --text:var(--primary-text-color,#2f2a24); --muted:var(--secondary-text-color,#71665d); --line:var(--divider-color,#e8ddd1); --soft:var(--secondary-background-color,#f4e9dd); --orange:#c85a23; --orange-soft:color-mix(in srgb,var(--orange) 12%,var(--surface)); --green:#3f7654; --shadow:0 16px 48px rgba(45, 28, 12, .08); display:flex; position:relative; min-height:var(--full,100vh); background:radial-gradient(circle at top left, rgba(255,255,255,.72), transparent 34%), radial-gradient(circle at top right, rgba(232, 187, 146, .2), transparent 28%), var(--bg); color:var(--text); }
@@ -4641,20 +5124,20 @@ var Hr = o`
   @media(hover:none) { .date-add { opacity:1; } }
   @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
 `;
-Tt("family-organizer-bar"), cn("family-organizer-doorbell");
-var Ur = "family-organizer-babycam";
-Fn(Ur);
-function Wr(e) {
+Tt("family-organizer-bar"), sn("family-organizer-doorbell");
+var ti = "family-organizer-babycam";
+In(ti);
+function ni(e) {
 	try {
 		return new Set(JSON.parse(localStorage.getItem(e) || "[]"));
 	} catch {
 		return /* @__PURE__ */ new Set();
 	}
 }
-function Gr(e, t) {
+function ri(e, t) {
 	localStorage.setItem(e, JSON.stringify([...t]));
 }
-var Kr = [
+var ii = [
 	"people",
 	"calendar",
 	"groceries",
@@ -4662,7 +5145,7 @@ var Kr = [
 	"recipes",
 	"contacts",
 	"settings"
-], qr = [
+], ai = [
 	"manage_people",
 	"manage_calendar_all",
 	"manage_calendar_own",
@@ -4677,7 +5160,7 @@ var Kr = [
 	"manage_settings",
 	"manage_calendar_sync",
 	"view_finances"
-], Jr = [
+], oi = [
 	{
 		id: "today",
 		name: "Today",
@@ -4715,6 +5198,12 @@ var Kr = [
 		subtitle: "Trade your hard-earned coins for prizes."
 	},
 	{
+		id: "finance",
+		name: "Finance",
+		icon: "€",
+		subtitle: "What comes in, what goes out and what is left."
+	},
+	{
 		id: "contacts",
 		name: "Contacts",
 		icon: "♡",
@@ -4726,25 +5215,26 @@ var Kr = [
 		icon: "⚙",
 		subtitle: "Make your organizer feel like home."
 	}
-], Yr = [{
+], si = [{
 	id: "purchases",
 	name: "Receipts",
 	icon: "€",
 	subtitle: "What was bought, and what it cost."
-}], Xr = {
+}], ci = {
 	today: "mdi:weather-sunny",
 	calendar: "mdi:calendar-month",
 	lists: "mdi:format-list-checks",
 	recipes: "mdi:silverware-fork-knife",
 	chores: "mdi:checkbox-marked-circle-plus-outline",
 	treasury: "mdi:treasure-chest",
+	finance: "mdi:wallet",
 	contacts: "mdi:account-multiple",
 	settings: "mdi:cog"
-}, Zr = {
+}, li = {
 	groceries: ["mdi:cart-outline", "var(--violet)"],
 	shopping: ["mdi:shopping-outline", "var(--blue)"],
 	todo: ["mdi:clipboard-check-outline", "var(--amber)"]
-}, Qr = {
+}, ui = {
 	en: {
 		settings: "Settings",
 		shopping: "Shopping",
@@ -4841,7 +5331,7 @@ var Kr = [
 		unassigned: "Niet toegewezen",
 		unknown_error: "Onverwachte fout"
 	}
-}, $r = {
+}, di = {
 	en: {},
 	nl: {
 		"This recipe link is malformed. Showing your cookbook instead.": "Deze receptenlink is ongeldig. Je kookboek wordt getoond.",
@@ -4880,7 +5370,7 @@ var Kr = [
 		"The image is larger than": "De afbeelding is groter dan",
 		"No recipe data was found on that page. Try copying it in manually.": "Er is geen receptdata gevonden op die pagina. Voeg het recept handmatig toe."
 	}
-}, ei = {
+}, fi = {
 	Saved: "Opgeslagen",
 	Edit: "Bewerken",
 	Delete: "Verwijderen",
@@ -4958,6 +5448,8 @@ var Kr = [
 	bought: "gekocht",
 	"Created by": "Gemaakt door",
 	"a family member": "een familielid",
+	"Not for this account": "Niet voor dit account",
+	"A parent can change that in Settings, with the family member.": "Een ouder kan dat aanpassen in Instellingen, bij het gezinslid.",
 	"LESS “WHAT’S FOR DINNER?”": "MINDER “WAT ETEN WE VANAVOND?”",
 	"Your weekly meal plan": "Jullie weekmenu",
 	"Previous meal week": "Vorige maaltijdweek",
@@ -5242,7 +5734,7 @@ var Kr = [
 	"view finances": "uitgaven en bonnen bekijken",
 	"manage settings": "instellingen beheren",
 	"manage calendar sync": "agendasynchronisatie beheren"
-}, ti = {
+}, pi = {
 	today: {
 		en: ["Today", "Everything your family has going on, at a glance."],
 		nl: ["Vandaag", "Alles wat je gezin gepland heeft, in één oogopslag."]
@@ -5279,6 +5771,10 @@ var Kr = [
 		en: ["Treasure Room", "Trade your hard-earned coins for prizes."],
 		nl: ["Schatkamer", "Wissel je verdiende muntjes in voor prijzen."]
 	},
+	finance: {
+		en: ["Finance", "What comes in, what goes out and what is left."],
+		nl: ["Financiën", "Wat er binnenkomt, wat eruit gaat en wat er over is."]
+	},
 	purchases: {
 		en: ["Receipts", "What was bought, and what it cost."],
 		nl: ["Bonnen", "Wat er gekocht is, en wat het kostte."]
@@ -5291,7 +5787,7 @@ var Kr = [
 	constructor(...e) {
 		super(...e), this.page = "today", this.data = {}, this.selectedDay = N(/* @__PURE__ */ new Date()), this.calendarView = "list", this.personFilter = /* @__PURE__ */ new Set(), this.listId = "default", this.groceryAssignee = "", this.groupAisles = localStorage.getItem("family-organizer-group-aisles") !== "false", this.idleMinutes = Number(localStorage.getItem("family-organizer-idle-minutes")) || 0, this.contactQuery = "", this.travelResult = "", this.scanning = !1, this.offers = {}, this.restock = {}, this.framePhotos = localStorage.getItem("family-organizer-idle-photos") || "", this.askedUsers = !1, this.askedDevices = !1, this.folderPath = [], this.lastActivity = Date.now(), this.noteActivity = () => {
 			this.lastActivity = Date.now();
-		}, this.mealWeek = 0, this.scorePeriod = "week", this.recipeSearch = "", this.recipeCategory = "", this.recipeId = "", this.recipeBook = !1, this.recipeFromBook = !1, this.bookPage = 0, this.bookSingle = !1, this.servings = {}, this.selectedIngredients = {}, this.routes = {}, this.look = kr(), this.kiosk = new _n(this, () => this._hass), this.sweetHome = pr(), this.error = "", this.calendarOverlay = null, this.hiddenCalendarSources = Wr("family-organizer-hidden-calendar-sources"), this.hiddenCalendarCategories = Wr("family-organizer-hidden-calendar-categories"), this.notice = "", this.pinPersonId = localStorage.getItem("family-organizer-person-id") || "", this.todayPersonId = localStorage.getItem("family-organizer-today-person-id") || "", this.settingsPinPersonId = localStorage.getItem("family-organizer-settings-person-id") || "", this.settingsUnlocked = !1, this.loading = !0, this.saving = !1, this.ingredientDraft = [], this.mealTitleQuery = "", this.haUsers = [], this.calendarSearch = "", this.celebrate = !1, this.coinCelebration = !1, this.choresManageOpen = !1, this.choresManageUnlocked = !1, this.choresPinPersonId = localStorage.getItem("family-organizer-chores-person-id") || "", this.treasuryManageOpen = !1, this.treasuryManageUnlocked = !1, this.treasuryPersonId = "", this.babycam = {}, this.subscribing = !1, this.initialized = !1, this.loadSequence = 0, this.bookTurn = "", this.bookPageCount = 0, this.bookMedia = window.matchMedia("(max-width:900px)"), this.syncBookLayout = () => {
+		}, this.mealWeek = 0, this.scorePeriod = "week", this.recipeSearch = "", this.recipeCategory = "", this.recipeId = "", this.recipeBook = !1, this.recipeFromBook = !1, this.bookPage = 0, this.bookSingle = !1, this.servings = {}, this.selectedIngredients = {}, this.routes = {}, this.look = Vr(), this.kiosk = new vn(this, () => this._hass), this.sweetHome = wr(), this.error = "", this.calendarOverlay = null, this.hiddenCalendarSources = ni("family-organizer-hidden-calendar-sources"), this.hiddenCalendarCategories = ni("family-organizer-hidden-calendar-categories"), this.notice = "", this.pinPersonId = localStorage.getItem("family-organizer-person-id") || "", this.todayPersonId = localStorage.getItem("family-organizer-today-person-id") || "", this.settingsPinPersonId = localStorage.getItem("family-organizer-settings-person-id") || "", this.settingsUnlocked = !1, this.loading = !0, this.saving = !1, this.ingredientDraft = [], this.mealTitleQuery = "", this.haUsers = [], this.calendarSearch = "", this.celebrate = !1, this.coinCelebration = !1, this.choresManageOpen = !1, this.choresManageUnlocked = !1, this.choresPinPersonId = localStorage.getItem("family-organizer-chores-person-id") || "", this.treasuryManageOpen = !1, this.treasuryManageUnlocked = !1, this.treasuryPersonId = "", this.babycam = {}, this.subscribing = !1, this.initialized = !1, this.loadSequence = 0, this.bookTurn = "", this.bookPageCount = 0, this.bookMedia = window.matchMedia("(max-width:900px)"), this.syncBookLayout = () => {
 			this.bookTurn = "", this.bookSingle = this.bookMedia.matches;
 		}, this.bookTouchStart = {
 			passive: !0,
@@ -5311,15 +5807,15 @@ var Kr = [
 				Math.abs(r) > 60 && Math.abs(r) > Math.abs(i) * 2 && this.turnBook(r < 0 ? 1 : -1);
 			}
 		}, this.babycamChanged = () => {
-			this.toggleAttribute("babycam", Dn()), Dn() && this.frame && this.stopFrame(), this.requestUpdate();
+			this.toggleAttribute("babycam", On()), On() && this.frame && this.stopFrame(), this.requestUpdate();
 		}, this.openBabycam = () => {
-			let e = vn(this.babycam);
-			e && this._hass && An(Ur, this._hass, {
+			let e = yn(this.babycam);
+			e && this._hass && jn(ti, this._hass, {
 				camera: e,
 				language: this.locale
 			});
 		}, this.syncLook = () => {
-			this.look = kr(this.settingsData);
+			this.look = Vr(this.settingsData);
 		}, this.readRoute = () => {
 			let e = it(location.hash);
 			e && (this.page = e.page, this.showRecipeRoute(e.recipeId), this.lockPin(), e.malformed && (this.notice = this.tm("This recipe link is malformed. Showing your cookbook instead.")));
@@ -5327,10 +5823,10 @@ var Kr = [
 	}
 	set hass(e) {
 		let t = !this._hass;
-		this._hass = e, t && (this.isConnected && jn(Ur, e), this.kiosk.apply(), this.load(), this.findSweetHome(), this.loadHome()), this.requestUpdate();
+		this._hass = e, t && (this.isConnected && Mn(ti, e), this.kiosk.apply(), this.load(), this.findSweetHome(), this.loadHome()), this.requestUpdate();
 	}
 	connectedCallback() {
-		super.connectedCallback(), window.addEventListener("hashchange", this.readRoute), this.syncLook(), this.stopBabycam = On(this.babycamChanged), this.babycamChanged(), this._hass && jn(Ur, this._hass), this.stopLook = jr(this.syncLook), this.kiosk.connect(), this.bookMedia.addEventListener("change", this.syncBookLayout), this.syncBookLayout();
+		super.connectedCallback(), window.addEventListener("hashchange", this.readRoute), this.syncLook(), this.stopBabycam = kn(this.babycamChanged), this.babycamChanged(), this._hass && Mn(ti, this._hass), this.stopLook = Ur(this.syncLook), this.kiosk.connect(), this.bookMedia.addEventListener("change", this.syncBookLayout), this.syncBookLayout();
 		for (let e of [
 			"pointerdown",
 			"keydown",
@@ -5354,11 +5850,11 @@ var Kr = [
 		let e = this._hass;
 		if (!e) return E;
 		let t = e.states || {}, n = (e, t) => this.s(e, t), r = (this.homeHouse?.floors || []).flatMap((e) => e.rooms).filter((e) => !e.outdoor && e.sensor).map((e) => e.sensor);
-		return w`<family-organizer-bar class="top-bar" ?babycam=${!!vn(this.babycam)} ?dark=${Er(this.look.palette, this.look.theme, this._hass?.themes?.darkMode).look === "dark"} @babycam=${this.openBabycam} .hass=${e} .language=${this.locale} ?twelve=${this.settingsData.time_format === "12"} news-title="Family Home" .news=${Gt(this.homeHouse, t, e, n, this.housePath || "/family-home")} .chips=${Jt(t, e, n, r)}></family-organizer-bar>`;
+		return w`<family-organizer-bar class="top-bar" ?babycam=${!!yn(this.babycam)} ?dark=${Rr(this.look.palette, this.look.theme, this._hass?.themes?.darkMode).look === "dark"} @babycam=${this.openBabycam} .hass=${e} .language=${this.locale} ?twelve=${this.settingsData.time_format === "12"} news-title="Family Home" .news=${Wt(this.homeHouse, t, e, n, this.housePath || "/family-home")} .chips=${qt(t, e, n, r)}></family-organizer-bar>`;
 	}
 	async findSweetHome() {
-		let e = await fr(this._hass);
-		this.sweetHome = e, mr(e);
+		let e = await Cr(this._hass);
+		this.sweetHome = e, Tr(e);
 	}
 	updated() {
 		this.page === "settings" && !this.loading && !this.askedDevices && this.adminAccount("manage_settings") && (this.askedDevices = !0, this.loadNotifyDevices());
@@ -5382,7 +5878,7 @@ var Kr = [
 	}
 	checkIdle() {
 		if (this.look.menu === "top" && !this.editor && this.requestUpdate(), this.saving) return;
-		let e = Date.now() - this.lastActivity, t = this.frameOn && !Dn() && e >= this.frameMinutes * 6e4;
+		let e = Date.now() - this.lastActivity, t = this.frameOn && !On() && e >= this.frameMinutes * 6e4;
 		if (!t && !(this.idleMinutes && e >= this.idleMinutes * 6e4)) return;
 		let n = N(/* @__PURE__ */ new Date());
 		this.editor && this.closeEditor(), this.selectedDay !== n && (this.selectedDay = n), this.page !== "today" && this.navigate("today"), t && !this.frame ? this.startFrame() : this.frame && this.requestUpdate();
@@ -5400,15 +5896,15 @@ var Kr = [
 		this.framePhotos = e, this.lastActivity = Date.now(), e ? localStorage.setItem("family-organizer-idle-photos", e) : localStorage.removeItem("family-organizer-idle-photos");
 	}
 	bellChoice() {
-		let e = this._hass, t = e?.states || {}, n = (e) => String(t[e]?.attributes.friendly_name || e), r = tn(t, e), i = B(), a = rn(r[0], t, e), o = this.s("When somebody rings", "Als er wordt aangebeld"), s = (e) => {
-			Qt(e), this.requestUpdate();
+		let e = this._hass, t = e?.states || {}, n = (e) => String(t[e]?.attributes.friendly_name || e), r = en(t, e), i = V(), a = nn(r[0], t, e), o = this.s("When somebody rings", "Als er wordt aangebeld"), s = (e) => {
+			Zt(e), this.requestUpdate();
 		}, c = Object.keys(t).filter((e) => e.startsWith("camera.")).sort((e, t) => n(e).localeCompare(n(t)));
 		return w`<hr><span class="eyebrow">${this.s("AT THE DOOR", "AAN DE DEUR")}</span><h3>${this.titleIcon("mdi:doorbell-video", "var(--blue)")}${o}</h3><p class="muted">${this.s("The camera of the doorbell fills the screen, on every page of Family Organizer and Family Home. Only for this device.", "De camera van de deurbel komt groot in beeld, op elke pagina van Family Organizer en Family Home. Alleen voor dit apparaat.")}</p>
       <div class="theme-options layout-options" role="group" aria-label=${o}>${[!0, !1].map((e) => w`<button class=${i.on === e ? "active" : ""} aria-pressed=${i.on === e} @click=${() => s({ on: e })}><ha-icon icon=${e ? "mdi:doorbell-video" : "mdi:bell-off-outline"} aria-hidden="true"></ha-icon>${e ? this.s("Show the camera", "Camera tonen") : this.s("Nothing", "Niets doen")}</button>`)}</div>
       ${i.on ? w`<label class="idle-choice">${this.s("Camera", "Camera")}<select @change=${(e) => s({ camera: e.target.value })}><option value="" ?selected=${!i.camera}>${this.s("Automatic", "Automatisch")}${a ? ` (${n(a)})` : ""}</option>${c.map((e) => w`<option value=${e} ?selected=${i.camera === e}>${n(e)}</option>`)}</select></label>
-        <label class="idle-choice">${this.s("Closes after", "Sluit na")}<select @change=${(e) => s({ seconds: Number(e.target.value) })}>${Zt.map((e) => w`<option value=${e} ?selected=${i.seconds === e}>${e < 60 ? `${e} s` : `${e / 60} min`}</option>`)}</select></label>` : E}
+        <label class="idle-choice">${this.s("Closes after", "Sluit na")}<select @change=${(e) => s({ seconds: Number(e.target.value) })}>${Xt.map((e) => w`<option value=${e} ?selected=${i.seconds === e}>${e < 60 ? `${e} s` : `${e / 60} min`}</option>`)}</select></label>` : E}
       ${r.length ? E : w`<p class="muted">${this.s("No doorbell was found in Home Assistant.", "Er is geen deurbel gevonden in Home Assistant.")}</p>`}
-      <div class="toolbar-actions"><button @click=${$t}>${this.s("Show now", "Nu bekijken")}</button></div>`;
+      <div class="toolbar-actions"><button @click=${Qt}>${this.s("Show now", "Nu bekijken")}</button></div>`;
 	}
 	frameChoice(e) {
 		let t = this.can("manage_settings"), n = e.photo_frame_users || [], r = n.includes(this.userId), i = this.s("Photo frame", "Fotolijst");
@@ -5460,7 +5956,7 @@ var Kr = [
 		return e.media_class === "image" || String(e.media_content_type || "").startsWith("image/");
 	}
 	async startFrame() {
-		if (!Dn()) {
+		if (!On()) {
 			this.frame = {
 				photos: [],
 				index: -1,
@@ -5653,26 +6149,26 @@ var Kr = [
 		return this.settingsData.language === "nl" ? "nl" : "en";
 	}
 	t(e) {
-		return Qr[this.languageCode][e] || Qr.en[e] || e;
+		return ui[this.languageCode][e] || ui.en[e] || e;
 	}
 	s(e, t) {
 		return this.languageCode === "nl" ? t : e;
 	}
 	x(e) {
-		return this.languageCode === "nl" ? ei[e] ?? e : e;
+		return this.languageCode === "nl" ? fi[e] ?? e : e;
 	}
 	tm(e) {
 		if (!e) return e;
-		let t = $r[this.languageCode] || {};
+		let t = di[this.languageCode] || {};
 		if (t[e]) return t[e];
 		for (let [n, r] of Object.entries(t)) if (e.includes(n)) return e.replace(n, r);
 		return e;
 	}
 	pageName(e, t) {
-		return ti[e]?.[this.languageCode]?.[0] || t;
+		return pi[e]?.[this.languageCode]?.[0] || t;
 	}
 	pageSubtitle(e, t) {
-		return ti[e]?.[this.languageCode]?.[1] || t;
+		return pi[e]?.[this.languageCode]?.[1] || t;
 	}
 	get people() {
 		return this.data.people?.items || [];
@@ -5696,6 +6192,9 @@ var Kr = [
 		if (n?.role === "parent" || n?.role === "parent_admin" || this._hass?.user?.is_admin) return !0;
 		let r = this.settingsData.current_user?.capabilities?.[e];
 		return typeof r == "boolean" ? r : n ? n.permissions?.[e] ?? Qe(n.role, e) : !1;
+	}
+	get menuPages() {
+		return oi.filter((e) => e.id !== "finance" || this.seesFinances);
 	}
 	get seesFinances() {
 		return this.pinCapabilites?.view_finances ?? this.settingsData.current_user?.capabilities?.view_finances === !0;
@@ -5741,12 +6240,12 @@ var Kr = [
 		if (!this._hass) return;
 		let e = ++this.loadSequence;
 		try {
-			let t = await Promise.all(Kr.map((e) => this._hass.callWS({
+			let t = await Promise.all(ii.map((e) => this._hass.callWS({
 				type: "family_organizer/list",
 				resource: e
 			})));
 			if (e !== this.loadSequence) return;
-			this.data = Object.fromEntries(Kr.map((e, n) => [e, t[n]]));
+			this.data = Object.fromEntries(ii.map((e, n) => [e, t[n]]));
 			let n = this.settingsData;
 			this.listId = nt(this.data.groceries.lists || [], this.listId, n.default_grocery_list_id, !this.initialized), this.initialized ||= (this.calendarView = this.normalizedCalendarView(n.default_calendar_view || "list", n), this.scorePeriod = n.competition_default || "week", this.syncLook(), !0), this.error = "", this.loadOffers(e), this.loadRestock(e), !this.pinPersonId && !this.pinUnlocked && (this.pinPersonId = this.settingsData.current_user?.person_id || "");
 			let r = this.pinPersonId || this.me?.id || this.people[0]?.id || "";
@@ -5899,7 +6398,7 @@ var Kr = [
 			resource: n,
 			collection: r
 		}, e === "recipe" && (this.ingredientDraft = (t.ingredients || []).map((e) => ({
-			...zn(e, this.settingsData.recipe_unit_system || "metric"),
+			...Bn(e, this.settingsData.recipe_unit_system || "metric"),
 			_originalIngredient: e
 		}))), this.mealTitleQuery = "", this.travelResult = "", this.scanned = void 0, e === "photo-frame" && this.browse(), e === "ai" && this.loadList("ai_entities").then((e) => this.aiEntities = e), e === "offers" && (this.offerStores = void 0, this._hass.callWS({ type: "family_organizer/offer_stores" }).then((e) => this.offerStores = e, (e) => {
 			this.offerStores = {
@@ -6099,7 +6598,7 @@ var Kr = [
 					cook_time: t.cook_time,
 					tags: t.tags,
 					steps: t.steps,
-					ingredients: Un(t.ingredient_lines || [], this.settingsData.recipe_unit_system || "metric"),
+					ingredients: Wn(t.ingredient_lines || [], this.settingsData.recipe_unit_system || "metric"),
 					source_url: t.source_url
 				});
 			} catch (e) {
@@ -6321,7 +6820,7 @@ var Kr = [
 					amount: Number(t.amount),
 					unit: String(t.unit || "").trim(),
 					name: String(t.name || "").trim()
-				}, r = e && zn(e, this.settingsData.recipe_unit_system || "metric");
+				}, r = e && Bn(e, this.settingsData.recipe_unit_system || "metric");
 				return r && n.amount === Number(r.amount) && n.unit === (r.unit || "") && n.name === r.name ? e : n;
 			});
 			if (e.some((e) => !e.name || !Number.isFinite(e.amount) || e.amount < 0)) {
@@ -6376,7 +6875,7 @@ var Kr = [
 		} else if (i === "person") {
 			o = "people";
 			let e = {}, t = u("role"), n = t === "parent" || t === "parent_admin";
-			qr.forEach((t) => {
+			ai.forEach((t) => {
 				let n = u(t);
 				n !== "default" && (e[t] = n === "allow");
 			}), c = {
@@ -6555,10 +7054,10 @@ var Kr = [
 			await this.action(() => this._hass.callWS({
 				type: "family_organizer/settings",
 				settings: e
-			}), this.languageCode === "nl" ? "Voorkeuren opgeslagen" : "Preferences saved", !0) && (this.localOverview = void 0, this.calendarView = this.normalizedCalendarView(e.default_calendar_view || this.calendarView, e), Ar({
+			}), this.languageCode === "nl" ? "Voorkeuren opgeslagen" : "Preferences saved", !0) && (this.localOverview = void 0, this.calendarView = this.normalizedCalendarView(e.default_calendar_view || this.calendarView, e), Hr({
 				theme: e.theme,
 				palette: e.palette,
-				menu: Tr(e.layout)
+				menu: Lr(e.layout)
 			}));
 			return;
 		}
@@ -6574,7 +7073,7 @@ var Kr = [
 		}), await this.action(() => this.mutate(o, c, s), a.id ? this.languageCode === "nl" ? "Wijzigingen opgeslagen" : "Changes saved" : this.languageCode === "nl" ? "Toegevoegd aan je gezinsorganizer" : "Added to your family organizer", !0));
 	}
 	render() {
-		let e = [...Jr, ...Yr].find((e) => e.id === this.page), { skin: t, look: n } = Er(this.look.palette, this.look.theme, this._hass?.themes?.darkMode), r = this.look.menu === "top", i = this.look.menu === "bottom", a = [
+		let e = [...oi, ...si].find((e) => e.id === this.page), { skin: t, look: n } = Rr(this.look.palette, this.look.theme, this._hass?.themes?.darkMode), r = this.look.menu === "top", i = this.look.menu === "bottom", a = [
 			{
 				label: this.x("Plan"),
 				description: this.s("Calendar, daily planning and meals.", "Agenda, dagplanning en maaltijden."),
@@ -6590,7 +7089,8 @@ var Kr = [
 				pages: [
 					"lists",
 					"chores",
-					"treasury"
+					"treasury",
+					...this.seesFinances ? ["finance"] : []
 				]
 			},
 			{
@@ -6606,7 +7106,7 @@ var Kr = [
       ${r ? this.sweetHeader() : w`<aside class="sidebar"><a class="brand" href="#fo/today" @click=${() => this.navigate("today")}><span class="brand-symbol">⌂</span><span>Family<br><strong>Planner</strong></span></a><p class="eyebrow">${this.x("Daily planning made calm")}</p>
         <button class="quick-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><span aria-hidden="true">+</span> ${this.t("quick_add")}</button>
         ${a.map((e) => w`<div class="sidebar-family"><span class="eyebrow">${e.label}</span><nav aria-label=${e.label}>${e.pages.map((e) => {
-			let t = Jr.find((t) => t.id === e);
+			let t = oi.find((t) => t.id === e);
 			return w`<button class=${this.page === t.id ? "active" : ""} aria-current=${this.page === t.id ? "page" : E} @click=${() => this.navigate(t.id)}><span class="nav-icon" aria-hidden="true">${t.icon}</span>${this.pageName(t.id, t.name)}</button>`;
 		})}</nav><p>${e.description}</p></div>`)}
         ${this.houseButton("sidebar-ha-menu")}${this.haMenuButton()}
@@ -6618,7 +7118,7 @@ var Kr = [
           ${this.loading ? w`<div class="empty loading" role="status"><span class="spinner"></span><h2>${this.t("getting_together")}</h2><p>${this.t("loading_copy")}</p></div>` : this.data.people ? this.renderPage() : w`<div class="empty"><h2>${this.t("could_not_load")}</h2><p>${this.t("check_connection_permissions")}</p><button class="primary" @click=${() => void this.load()}>${this.t("try_again")}</button></div>`}
         </main>
       </div>
-      ${r ? E : i ? this.floatingNavigationBar() : w`<nav class="mobile-nav" aria-label=${this.x("Mobile navigation")}>${Jr.map((e) => w`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : E} @click=${() => this.navigate(e.id)}><span aria-hidden="true">${e.icon}</span>${this.pageName(e.id, e.name)}</button>`)}${this.houseButton()}${this.haMenuButton(!0)}</nav>`}
+      ${r ? E : i ? this.floatingNavigationBar() : w`<nav class="mobile-nav" aria-label=${this.x("Mobile navigation")}>${this.menuPages.map((e) => w`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : E} @click=${() => this.navigate(e.id)}><span aria-hidden="true">${e.icon}</span>${this.pageName(e.id, e.name)}</button>`)}${this.houseButton()}${this.haMenuButton(!0)}</nav>`}
       ${this.editor ? this.dialog() : E}
       ${this.frame ? this.photoFrame() : E}
       <family-organizer-doorbell .hass=${this._hass} .language=${this.locale} ?twelve=${this.settingsData.time_format === "12"}></family-organizer-doorbell>
@@ -6635,18 +7135,18 @@ var Kr = [
 		}
 	}
 	haMenuButton(e = !1) {
-		return w`<button type="button" class=${`ha-shell-menu ${e ? "" : "sidebar-ha-menu"}`} ?disabled=${Dn()} aria-label=${this.kiosk.open ? this.s("Hide the menu of Home Assistant", "Menu van Home Assistant verbergen") : this.t("open_ha_navigation")} @click=${() => this.kiosk.press()}><span class="ha-menu-icon" aria-hidden="true"></span><span>${e ? this.t("ha_menu") : this.t("home_assistant")}</span></button>`;
+		return w`<button type="button" class=${`ha-shell-menu ${e ? "" : "sidebar-ha-menu"}`} ?disabled=${On()} aria-label=${this.kiosk.open ? this.s("Hide the menu of Home Assistant", "Menu van Home Assistant verbergen") : this.t("open_ha_navigation")} @click=${() => this.kiosk.press()}><span class="ha-menu-icon" aria-hidden="true"></span><span>${e ? this.t("ha_menu") : this.t("home_assistant")}</span></button>`;
 	}
 	kioskChoice() {
-		let e = this.s("Kiosk mode", "Kiosk mode"), t = U(), n = gn(this._hass);
+		let e = this.s("Kiosk mode", "Kiosk mode"), t = mn(), n = _n(this._hass);
 		return w`<h4 class="layout-title">${e}</h4><div class="theme-options layout-options" role="group" aria-label=${e}>${[!1, !0].map((e) => w`<button class=${t === e ? "active" : ""} aria-pressed=${t === e} ?disabled=${!n} @click=${() => hn(e)}><ha-icon icon=${e ? "mdi:fullscreen" : "mdi:dock-left"} aria-hidden="true"></ha-icon>${e ? this.s("On", "Aan") : this.s("Off", "Uit")}</button>`)}</div>
       <p class="muted">${n ? this.s("The menu of Home Assistant disappears on this device. The button Home Assistant brings it back, and after a minute without touching the screen it goes away again.", "Het menu van Home Assistant verdwijnt op dit apparaat. Met de knop Home Assistant haal je het terug, en na een minuut niets doen verdwijnt het weer.") : this.s("This needs Home Assistant 2026.1 or newer.", "Hiervoor is Home Assistant 2026.1 of nieuwer nodig.")}</p>`;
 	}
 	lookChoice(e, t, n) {
-		return w`<h4 class="layout-title">${e}</h4><div class="theme-options layout-options" role="group" aria-label=${e}>${n.map((e) => w`<button class=${this.look[t] === e.id ? "active" : ""} aria-pressed=${this.look[t] === e.id} @click=${() => Ar({ [t]: e.id })}><span aria-hidden="true">${e.icon}</span>${this.s(e.en, e.nl)}</button>`)}</div>`;
+		return w`<h4 class="layout-title">${e}</h4><div class="theme-options layout-options" role="group" aria-label=${e}>${n.map((e) => w`<button class=${this.look[t] === e.id ? "active" : ""} aria-pressed=${this.look[t] === e.id} @click=${() => Hr({ [t]: e.id })}><span aria-hidden="true">${e.icon}</span>${this.s(e.en, e.nl)}</button>`)}</div>`;
 	}
 	floatingNavigationBar() {
-		return w`<nav class="floating-nav" aria-label=${this.x("Navigation")}><button class="floating-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><span aria-hidden="true">+</span><span>${this.t("quick_add")}</span></button>${Jr.map((e) => w`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : E} @click=${() => this.navigate(e.id)}><span aria-hidden="true">${e.icon}</span><span>${this.pageName(e.id, e.name)}</span></button>`)}${this.houseButton()}${this.haMenuButton()}</nav>`;
+		return w`<nav class="floating-nav" aria-label=${this.x("Navigation")}><button class="floating-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><span aria-hidden="true">+</span><span>${this.t("quick_add")}</span></button>${this.menuPages.map((e) => w`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : E} @click=${() => this.navigate(e.id)}><span aria-hidden="true">${e.icon}</span><span>${this.pageName(e.id, e.name)}</span></button>`)}${this.houseButton()}${this.haMenuButton()}</nav>`;
 	}
 	get housePath() {
 		let e = this.homePanel;
@@ -6657,7 +7157,7 @@ var Kr = [
 	}
 	houseButton(e = "") {
 		let t = this.housePath;
-		return t ? w`<button type="button" class=${`ha-shell-menu house-button ${e}`} @click=${() => hr(t)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : E;
+		return t ? w`<button type="button" class=${`ha-shell-menu house-button ${e}`} @click=${() => Er(t)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : E;
 	}
 	titleIcon(e, t) {
 		return this.look.menu === "top" ? w`<span class="list-card-icon" style=${`--list-color:${t}`}><ha-icon icon=${e} aria-hidden="true"></ha-icon></span>` : E;
@@ -6670,7 +7170,7 @@ var Kr = [
 		this.x(n < 12 ? "Good morning" : n < 18 ? "Good afternoon" : "Good evening"), L((this.data.calendar?.items || []).filter((e) => e.shared !== !1 && !e.all_day), t, t).filter((t) => new Date(t.start) > e).sort((e, t) => String(e.start).localeCompare(String(t.start)))[0];
 		let i = (this.data.groceries?.meal_slots || []).find((e) => e.day === t && (e.slot || e.meal) === "dinner");
 		return i && (i.title || (this.data.recipes?.items || []).find((e) => e.id === i.recipe_id)?.title), w`<header class="sweet-header">${this.bar()}
-      <nav class="sweet-tabs" aria-label=${this.x("Navigation")}>${Jr.map((e) => w`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : E} aria-label=${this.pageName(e.id, e.name)} title=${this.pageName(e.id, e.name)} @click=${() => this.navigate(e.id)}><ha-icon icon=${Xr[e.id]} aria-hidden="true"></ha-icon><span>${this.pageName(e.id, e.name)}</span></button>`)}<span class="sweet-tab-end">${r ? w`<button class="sweet-chip" style="--c:var(--green)" @click=${() => hr(r)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : E}
+      <nav class="sweet-tabs" aria-label=${this.x("Navigation")}>${this.menuPages.map((e) => w`<button class=${this.page === e.id ? "active" : ""} aria-current=${this.page === e.id ? "page" : E} aria-label=${this.pageName(e.id, e.name)} title=${this.pageName(e.id, e.name)} @click=${() => this.navigate(e.id)}><ha-icon icon=${ci[e.id]} aria-hidden="true"></ha-icon><span>${this.pageName(e.id, e.name)}</span></button>`)}<span class="sweet-tab-end">${r ? w`<button class="sweet-chip" style="--c:var(--green)" @click=${() => Er(r)}><ha-icon icon="mdi:home-city" aria-hidden="true"></ha-icon><span>${this.s("House", "Huis")}</span></button>` : E}
           <button class="sweet-chip sweet-add" @click=${() => this.openEditor("quick")} ?disabled=${this.loading || this.saving || !this.data.people}><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon><span>${this.t("quick_add")}</span></button>
           ${this.haMenuButton()}</span></nav>
     </header>`;
@@ -6688,6 +7188,7 @@ var Kr = [
 			case "recipes": return this.recipes();
 			case "contacts": return this.contactsPage();
 			case "treasury": return this.treasury();
+			case "finance": return this.seesFinances ? w`<section><family-organizer-finance .hass=${this._hass} .language=${this.locale} .lists=${this.offerLists()} .canAdd=${this.can("manage_groceries")} @settings=${() => this.navigate("settings")}></family-organizer-finance></section>` : this.empty("Not for this account", "A parent can change that in Settings, with the family member.");
 			case "purchases": return w`<section><button class="back-lists" @click=${() => this.navigate("lists")}>← ${this.pageName("lists", "Lists")}</button><family-organizer-purchases .hass=${this._hass} .language=${this.locale} .lists=${this.offerLists()} .canAdd=${this.can("manage_groceries")} @settings=${() => this.navigate("settings")}></family-organizer-purchases></section>`;
 			default: return this.settingsOpen ? this.settings() : this.settingsPinGate();
 		}
@@ -6741,11 +7242,11 @@ var Kr = [
 	}
 	toggleCalendarSource(e) {
 		let t = new Set(this.hiddenCalendarSources);
-		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarSources = t, Gr("family-organizer-hidden-calendar-sources", t);
+		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarSources = t, ri("family-organizer-hidden-calendar-sources", t);
 	}
 	toggleCalendarCategory(e) {
 		let t = new Set(this.hiddenCalendarCategories);
-		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarCategories = t, Gr("family-organizer-hidden-calendar-categories", t);
+		t.has(e) ? t.delete(e) : t.add(e), this.hiddenCalendarCategories = t, ri("family-organizer-hidden-calendar-categories", t);
 	}
 	togglePersonFilter(e) {
 		let t = new Set(this.personFilter);
@@ -6926,7 +7427,7 @@ var Kr = [
 			"groceries",
 			"shopping",
 			"todo"
-		].map((e) => w`<button class="chip" style=${`--list-color:${Zr[e][1]}`} ?disabled=${!n} @click=${() => this.openEditor("list", { list_type: e })}>+ ${i(e)}</button>`)}</div>
+		].map((e) => w`<button class="chip" style=${`--list-color:${li[e][1]}`} ?disabled=${!n} @click=${() => this.openEditor("list", { list_type: e })}>+ ${i(e)}</button>`)}</div>
       <div class="lists-overview">${t.map((t) => {
 			let i = t.list_type || "groceries", o = i !== "todo", s = a(t.id), c = e.aisle_memory || {}, l = s.filter((e) => !e.checked), u = s.filter((e) => e.checked), d = (e.items || []).some((e) => e.list_id === t.id && e.checked), f = (e) => {
 				let i = o && t.offers && !e.checked ? this.itemOffers(e, n) : E;
@@ -6935,12 +7436,12 @@ var Kr = [
 					checked: !e.checked
 				}), e.checked ? "Moved back to your list" : "Added to the basket")}><span>${e.name}${r && e.assignee_id ? w`<small class="list-item-person">${String(this.person(e.assignee_id)?.name || "").split(/\s+/)[0]}</small>` : E}</span></label>${o ? w`<div class="qty-stepper"><button class="icon-button" ?disabled=${!n || this.saving} aria-label=${`${this.x("Decrease")} ${e.name}`} @click=${() => this.step(e, -1)}>−</button><span>${I(Number(e.quantity))}</span><button class="icon-button" ?disabled=${!n || this.saving} aria-label=${`${this.x("Increase")} ${e.name}`} @click=${() => this.step(e, 1)}>+</button></div>` : E}${n ? w`<button class="icon-button" aria-label=${`${this.x("Edit")} ${e.name}`} @click=${() => this.openEditor("grocery", e)}>⋮</button>` : E}${i}</div>`;
 			}, p = o ? s : l, m = this.s("Remove checked items", "Afgevinkte boodschappen weghalen");
-			return w`<article class="surface list-card" style=${`--list-color:${(Zr[i] || Zr.groceries)[1]}`}><div class="list-card-heading">${r ? w`<span class="list-card-icon"><ha-icon icon=${(Zr[i] || Zr.groceries)[0]} aria-hidden="true"></ha-icon></span>` : E}<h3>${t.name}</h3>${r ? w`<span class="list-card-count">${l.length}<span> ${this.x("open")}</span></span>` : E}${n ? w`<div class="list-card-menu">${o ? w`<button class="icon-button" ?disabled=${!d || this.saving} aria-label=${`${m}: ${t.name}`} title=${m} @click=${() => void this.action(() => this._hass.callWS({
+			return w`<article class="surface list-card" style=${`--list-color:${(li[i] || li.groceries)[1]}`}><div class="list-card-heading">${r ? w`<span class="list-card-icon"><ha-icon icon=${(li[i] || li.groceries)[0]} aria-hidden="true"></ha-icon></span>` : E}<h3>${t.name}</h3>${r ? w`<span class="list-card-count">${l.length}<span> ${this.x("open")}</span></span>` : E}${n ? w`<div class="list-card-menu">${o ? w`<button class="icon-button" ?disabled=${!d || this.saving} aria-label=${`${m}: ${t.name}`} title=${m} @click=${() => void this.action(() => this._hass.callWS({
 				type: "family_organizer/clear_checked_groceries",
 				list_id: t.id
 			}), this.s("Checked items removed", "Afgevinkte boodschappen verwijderd"))}><ha-icon icon="mdi:delete-sweep-outline" aria-hidden="true"></ha-icon></button>` : E}<button class="icon-button" aria-label=${`${this.x("Edit list")} ${t.name}`} @click=${() => this.openEditor("list", t)}>✎</button><button class="icon-button" ?disabled=${t.id === "default"} aria-label=${`${this.x("Delete list")} ${t.name}`} @click=${() => this.confirmDelete("groceries", t, "lists")}>×</button></div>` : E}</div>
           ${o && t.offers && (this.offers.loading || this.offers.failed) ? w`<p class="muted offer-status" role="status">${this.offers.loading ? this.s("Looking for offers…", "Aanbiedingen zoeken…") : this.offers.generated ? this.s("The offers could not be renewed, so some may be out of date.", "De aanbiedingen konden niet worden ververst en zijn misschien verouderd.") : this.s("The offers cannot be loaded right now.", "De aanbiedingen zijn nu niet op te halen.")}</p>` : E}
-          <div class="list-card-items">${p.length ? o && this.groupAisles ? w`${Vr(l, c).map((e) => w`<h4 class="aisle">${zr(e.id, this.languageCode === "nl")}</h4>${e.items.map(f)}`)}${u.length ? w`<h4 class="aisle">${this.s("In the basket", "In de mand")}</h4>${u.map(f)}` : E}` : p.map(f) : w`<p class="muted list-card-empty">${this.x("Nothing here yet.")}</p>`}</div>
+          <div class="list-card-items">${p.length ? o && this.groupAisles ? w`${$r(l, c).map((e) => w`<h4 class="aisle">${Zr(e.id, this.languageCode === "nl")}</h4>${e.items.map(f)}`)}${u.length ? w`<h4 class="aisle">${this.s("In the basket", "In de mand")}</h4>${u.map(f)}` : E}` : p.map(f) : w`<p class="muted list-card-empty">${this.x("Nothing here yet.")}</p>`}</div>
           ${n ? w`<button class="text-button" @click=${() => this.openEditor("grocery", {
 				list_id: t.id,
 				list_type: i
@@ -7463,7 +7964,7 @@ var Kr = [
     </section>`;
 	}
 	ingredientParts(e, t = 1) {
-		let n = zn(e, this.settingsData.recipe_unit_system || "metric");
+		let n = Bn(e, this.settingsData.recipe_unit_system || "metric");
 		return w`<span class="ingredient-parts"><strong>${I(Number(n.amount ?? 0) * t)}</strong><span>${n.unit || ""}</span><span>${n.name}</span></span>`;
 	}
 	recipeDetail(e) {
@@ -7595,11 +8096,12 @@ var Kr = [
       <article class="surface"><span class="eyebrow">${this.s("ON TIME", "OP TIJD")}</span><h3>${this.titleIcon("mdi:bell-outline", "var(--amber)")}${this.s("Notifications", "Meldingen")}</h3><dl>${this.people.map((e) => w`<div><dt>${e.name}</dt><dd>${e.notify_service ? this.deviceName(e.notify_service) : this.s("No device", "Geen apparaat")}</dd></div>`)}<div><dt>${this.s("Family", "Gezin")}</dt><dd>${(e.family_notify_services || []).map((e) => this.deviceName(e)).join(", ") || this.s("No device", "Geen apparaat")}</dd></div></dl>${this.addButton(this.s("Choose devices", "Apparaten kiezen"), "notifications", this.can("manage_settings"), { ...e })}</article>
       <article class="surface"><span class="eyebrow">${this.s("SHOPPING", "BOODSCHAPPEN")}</span><h3>${this.titleIcon("mdi:tag-outline", "var(--green)")}${this.s("Offers", "Aanbiedingen")}</h3><p class="muted">${this.s("See what is on offer at Dutch supermarkets below the items on your lists.", "Zie onder de items op je lijstjes wat er in de aanbieding is.")}</p><dl><div><dt>${this.s("Shops", "Winkels")}</dt><dd>${(e.offer_stores || []).join(", ") || this.s("All shops", "Alle winkels")}</dd></div><div><dt>${this.s("Lists", "Lijstjes")}</dt><dd>${this.offerLists().filter((e) => e.offers).map((e) => e.name).join(", ") || this.s("Off", "Uit")}</dd></div></dl>${this.addButton(this.s("Choose shops and lists", "Winkels en lijstjes kiezen"), "offers", this.can("manage_settings"))}</article>
       ${this.restockSetting(e)}
-      ${this.seesFinances ? w`<article class="surface"><span class="eyebrow">${this.s("SHOPPING", "BOODSCHAPPEN")}</span><h3>${this.titleIcon("mdi:receipt-text-outline", "var(--blue)")}Albert Heijn</h3><family-organizer-ah-setup .hass=${this._hass} .language=${this.locale} @purchases=${() => this.navigate("purchases")}></family-organizer-ah-setup></article>` : E}
+      ${this.seesFinances ? w`<article class="surface"><span class="eyebrow">${this.s("SHOPPING", "BOODSCHAPPEN")}</span><h3>${this.titleIcon("mdi:receipt-text-outline", "var(--blue)")}Albert Heijn</h3><family-organizer-ah-setup .hass=${this._hass} .language=${this.locale} @purchases=${() => this.navigate("purchases")}></family-organizer-ah-setup></article>
+      <article class="surface"><span class="eyebrow">${this.s("MONEY", "GELD")}</span><h3>${this.titleIcon("mdi:wallet-outline", "var(--green)")}Actual Budget</h3><family-organizer-actual-setup .hass=${this._hass} .language=${this.locale} @finance=${() => this.navigate("finance")}></family-organizer-actual-setup></article>` : E}
       <article class="surface"><span class="eyebrow">${this.languageCode === "nl" ? "MAAK HET EIGEN" : "MAKE YOURSELF AT HOME"}</span><h3>${this.titleIcon("mdi:palette-outline", "var(--pink)")}${this.languageCode === "nl" ? "Uiterlijk" : "Appearance"}</h3><p class="muted">${this.s("Choose a look for this device.", "Kies een uiterlijk voor dit apparaat.")}${this.homePanel ? ` ${this.s("Family Home follows it.", "Family Home volgt dit.")}` : ""}</p>
-        ${this.look.palette === "homeassistant" ? w`<p class="muted">${this.s("Light or dark follows your theme in Home Assistant.", "Licht of donker volgt je thema in Home Assistant.")}</p>` : this.lookChoice(this.s("Light or dark", "Licht of donker"), "theme", yr)}
-        <h4 class="layout-title">${this.s("Color theme", "Kleurthema")}</h4><div class="theme-options layout-options palette-options" role="group" aria-label=${this.s("Color theme", "Kleurthema")}>${Z.map((e) => w`<button class=${this.look.palette === e.id ? "active" : ""} aria-pressed=${this.look.palette === e.id} @click=${() => Ar({ palette: e.id })}><span class="palette-colors" aria-hidden="true">${e.colors.map((e) => w`<i style=${`background:${e}`}></i>`)}</span>${this.s(e.en, e.nl)}</button>`)}</div>
-        ${this.lookChoice(this.s("Menu", "Menu"), "menu", br)}${this.kioskChoice()}<label class="idle-choice">${this.s("Tablet on the wall: back to Today when nobody uses this device", "Tablet aan de muur: terug naar Vandaag als niemand dit apparaat gebruikt")}<select @change=${(e) => this.setIdleMinutes(Number(e.target.value))}>${[
+        ${this.look.palette === "homeassistant" ? w`<p class="muted">${this.s("Light or dark follows your theme in Home Assistant.", "Licht of donker volgt je thema in Home Assistant.")}</p>` : this.lookChoice(this.s("Light or dark", "Licht of donker"), "theme", jr)}
+        <h4 class="layout-title">${this.s("Color theme", "Kleurthema")}</h4><div class="theme-options layout-options palette-options" role="group" aria-label=${this.s("Color theme", "Kleurthema")}>${Ar.map((e) => w`<button class=${this.look.palette === e.id ? "active" : ""} aria-pressed=${this.look.palette === e.id} @click=${() => Hr({ palette: e.id })}><span class="palette-colors" aria-hidden="true">${e.colors.map((e) => w`<i style=${`background:${e}`}></i>`)}</span>${this.s(e.en, e.nl)}</button>`)}</div>
+        ${this.lookChoice(this.s("Menu", "Menu"), "menu", Mr)}${this.kioskChoice()}<label class="idle-choice">${this.s("Tablet on the wall: back to Today when nobody uses this device", "Tablet aan de muur: terug naar Vandaag als niemand dit apparaat gebruikt")}<select @change=${(e) => this.setIdleMinutes(Number(e.target.value))}>${[
 			0,
 			1,
 			2,
@@ -8087,7 +8589,7 @@ var Kr = [
 			return (t.list_type || e?.list_type || "groceries") === "todo" ? w`${this.field("What needs doing?", "name", t.name, "text", !0, { autofocus: !0 })}${this.select("List", "list_id", t.list_id || this.listId, (this.data.groceries.lists || []).map((e) => [e.id, e.name]))}${this.field("Deadline", "deadline", t.deadline, "date")}<label>${this.x("Assigned to")}<select name="assignee_id"><option value="">${this.x("Anyone")}</option>${this.peopleOptions(t.assignee_id)}</select></label>${this.textarea("Notes", "notes", t.notes)}${this.shared(t)}` : w`${this.field("Item name", "name", t.name, "text", !0, { autofocus: !0 })}${this.field("Quantity", "quantity", t.quantity ?? 1, "number", !0, {
 				min: .001,
 				step: "any"
-			})}${this.select(this.s("Aisle", "Schap"), "aisle", t.aisle || "", [["", t.name ? `${this.s("Automatic", "Automatisch")} (${zr(Br({ name: t.name }, this.data.groceries.aisle_memory || {}), this.languageCode === "nl")})` : this.s("Automatic", "Automatisch")], ...Ir.map((e) => [e, zr(e, this.languageCode === "nl")])])}`;
+			})}${this.select(this.s("Aisle", "Schap"), "aisle", t.aisle || "", [["", t.name ? `${this.s("Automatic", "Automatisch")} (${Zr(Qr({ name: t.name }, this.data.groceries.aisle_memory || {}), this.languageCode === "nl")})` : this.s("Automatic", "Automatisch")], ...Jr.map((e) => [e, Zr(e, this.languageCode === "nl")])])}`;
 		}
 		if (e === "list") {
 			let e = (e) => e === "todo" ? this.s("To-Do", "Taken") : e === "shopping" ? this.s("Winkelen", "Winkelen") : this.s("Boodschappen", "Boodschappen");
@@ -8219,17 +8721,17 @@ var Kr = [
 		})}
       ${t.id && t.has_pin ? w`<label class="check full"><input name="clear_pin" type="checkbox">${this.x("Remove existing PIN for this family member")}</label>` : E}` : E}
       <p class="muted full">${this.x("The user ID links this person’s Home Assistant account. Permission overrides take priority over their role preset.")}</p>
-      <fieldset class="full permissions"><legend>${this.x("Permission overrides")}</legend>${qr.map((e) => this.select(this.x(e.replaceAll("_", " ")), e, typeof t.permissions?.[e] == "boolean" ? t.permissions[e] ? "allow" : "deny" : "default", [
+      <fieldset class="full permissions"><legend>${this.x("Permission overrides")}</legend>${ai.map((e) => this.select(this.x(e.replaceAll("_", " ")), e, typeof t.permissions?.[e] == "boolean" ? t.permissions[e] ? "allow" : "deny" : "default", [
 			["default", "Use role preset"],
 			["allow", "Allow"],
 			["deny", "Deny"]
-		]))}</fieldset>` : e === "notifications" ? this.notificationFields(t) : e === "ha-calendars" ? this.haCalendarFields() : e === "scan" ? this.scanFields() : e === "offers" ? this.offerFields() : e === "photo-frame" ? this.folderFields() : e === "ai" ? this.aiEntities ? this.aiEntities.length ? w`${this.select(this.s("AI that reads photos", "AI die foto’s leest"), "ai_task_entity", t.ai_task_entity || "", [["", this.s("Default of Home Assistant", "Standaard van Home Assistant")], ...this.aiEntities.map((e) => [e.id, e.name])])}<p class="muted full">${this.s("With a local Ollama model the photo stays in your house. With a cloud AI, such as Google or OpenAI, the photo is sent to that company.", "Met een lokaal Ollama-model blijft de foto in huis. Met een cloud-AI, zoals Google of OpenAI, gaat de foto naar dat bedrijf.")}</p>` : w`<p class="full">${this.s("No suitable AI found. For a local AI, install Ollama with a model that can look at images. Then add the Ollama integration in Home Assistant and create an AI task in it.", "Geen geschikte AI gevonden. Voor een lokale AI installeer je Ollama met een model dat afbeeldingen kan bekijken. Voeg daarna in Home Assistant de integratie Ollama toe en maak daarin een AI-taak aan.")}</p>` : w`<p class="muted full" role="status">…</p>` : e === "week-groceries" ? this.weekGroceryFields(t) : e === "staples" ? this.stapleFields(t) : e === "preferences" ? w`${this.select("Appearance default", "theme", Cr(t.theme), [
+		]))}</fieldset>` : e === "notifications" ? this.notificationFields(t) : e === "ha-calendars" ? this.haCalendarFields() : e === "scan" ? this.scanFields() : e === "offers" ? this.offerFields() : e === "photo-frame" ? this.folderFields() : e === "ai" ? this.aiEntities ? this.aiEntities.length ? w`${this.select(this.s("AI that reads photos", "AI die foto’s leest"), "ai_task_entity", t.ai_task_entity || "", [["", this.s("Default of Home Assistant", "Standaard van Home Assistant")], ...this.aiEntities.map((e) => [e.id, e.name])])}<p class="muted full">${this.s("With a local Ollama model the photo stays in your house. With a cloud AI, such as Google or OpenAI, the photo is sent to that company.", "Met een lokaal Ollama-model blijft de foto in huis. Met een cloud-AI, zoals Google of OpenAI, gaat de foto naar dat bedrijf.")}</p>` : w`<p class="full">${this.s("No suitable AI found. For a local AI, install Ollama with a model that can look at images. Then add the Ollama integration in Home Assistant and create an AI task in it.", "Geen geschikte AI gevonden. Voor een lokale AI installeer je Ollama met een model dat afbeeldingen kan bekijken. Voeg daarna in Home Assistant de integratie Ollama toe en maak daarin een AI-taak aan.")}</p>` : w`<p class="muted full" role="status">…</p>` : e === "week-groceries" ? this.weekGroceryFields(t) : e === "staples" ? this.stapleFields(t) : e === "preferences" ? w`${this.select("Appearance default", "theme", Fr(t.theme), [
 			["auto", "Follow Home Assistant"],
 			["light", "Light"],
 			["dark", "Dark"]
 		])}
-      ${this.select(this.s("Color theme default", "Standaard kleurthema"), "palette", wr(t.palette), Z.map((e) => [e.id, this.s(e.en, e.nl)]))}
-      ${this.select(this.s("Menu default", "Standaard plek van het menu"), "layout", Tr(t.layout, t.overview_position), br.map((e) => [e.id, this.s(e.en, e.nl)]))}
+      ${this.select(this.s("Color theme default", "Standaard kleurthema"), "palette", Ir(t.palette), Ar.map((e) => [e.id, this.s(e.en, e.nl)]))}
+      ${this.select(this.s("Menu default", "Standaard plek van het menu"), "layout", Lr(t.layout, t.overview_position), Mr.map((e) => [e.id, this.s(e.en, e.nl)]))}
       ${this.select(this.s("Day agenda next to the calendar", "Dagagenda naast de agenda"), "overview_position", t.overview_position || "right", [
 			["left", this.s("Left", "Links")],
 			["right", this.s("Right", "Rechts")],
@@ -8285,15 +8787,15 @@ var Kr = [
 	}
 	static {
 		this.styles = [
-			Hr,
-			Mr,
-			Nr,
-			In
+			ei,
+			Wr,
+			Gr,
+			Ln
 		];
 	}
 };
-q([j()], $.prototype, "page", void 0), q([j()], $.prototype, "data", void 0), q([j()], $.prototype, "selectedDay", void 0), q([j()], $.prototype, "calendarView", void 0), q([j()], $.prototype, "personFilter", void 0), q([j()], $.prototype, "listId", void 0), q([j()], $.prototype, "groceryAssignee", void 0), q([j()], $.prototype, "groupAisles", void 0), q([j()], $.prototype, "idleMinutes", void 0), q([j()], $.prototype, "haCalendars", void 0), q([j()], $.prototype, "contactQuery", void 0), q([j()], $.prototype, "travelResult", void 0), q([j()], $.prototype, "scanned", void 0), q([j()], $.prototype, "scanning", void 0), q([j()], $.prototype, "aiEntities", void 0), q([j()], $.prototype, "offers", void 0), q([j()], $.prototype, "offerStores", void 0), q([j()], $.prototype, "restock", void 0), q([j()], $.prototype, "folder", void 0), q([j()], $.prototype, "frame", void 0), q([j()], $.prototype, "framePhotos", void 0), q([j()], $.prototype, "tags", void 0), q([j()], $.prototype, "mealWeek", void 0), q([j()], $.prototype, "scorePeriod", void 0), q([j()], $.prototype, "recipeSearch", void 0), q([j()], $.prototype, "recipeCategory", void 0), q([j()], $.prototype, "recipeId", void 0), q([j()], $.prototype, "recipeBook", void 0), q([j()], $.prototype, "recipeFromBook", void 0), q([j()], $.prototype, "bookPage", void 0), q([j()], $.prototype, "bookSingle", void 0), q([j()], $.prototype, "servings", void 0), q([j()], $.prototype, "selectedIngredients", void 0), q([j()], $.prototype, "routes", void 0), q([j()], $.prototype, "look", void 0), q([j()], $.prototype, "sweetHome", void 0), q([j()], $.prototype, "error", void 0), q([j()], $.prototype, "calendarOverlay", void 0), q([j()], $.prototype, "hiddenCalendarSources", void 0), q([j()], $.prototype, "hiddenCalendarCategories", void 0), q([j()], $.prototype, "notice", void 0), q([j()], $.prototype, "pinPersonId", void 0), q([j()], $.prototype, "todayPersonId", void 0), q([j()], $.prototype, "settingsPinPersonId", void 0), q([j()], $.prototype, "settingsUnlocked", void 0), q([j()], $.prototype, "pinCapabilites", void 0), q([j()], $.prototype, "loading", void 0), q([j()], $.prototype, "saving", void 0), q([j()], $.prototype, "editor", void 0), q([j()], $.prototype, "mealTitleQuery", void 0), q([j()], $.prototype, "haUsers", void 0), q([j()], $.prototype, "notifyDevices", void 0), q([j()], $.prototype, "calendarSearch", void 0), q([j()], $.prototype, "celebrate", void 0), q([j()], $.prototype, "coinCelebration", void 0), q([j()], $.prototype, "choresManageOpen", void 0), q([j()], $.prototype, "choresManageUnlocked", void 0), q([j()], $.prototype, "choresPinPersonId", void 0), q([j()], $.prototype, "treasuryManageOpen", void 0), q([j()], $.prototype, "treasuryManageUnlocked", void 0), q([j()], $.prototype, "treasuryPersonId", void 0), q([j()], $.prototype, "pendingFreeCompletion", void 0), q([j()], $.prototype, "pointsCelebration", void 0), q([j()], $.prototype, "homeHouse", void 0), q([j()], $.prototype, "babycam", void 0), customElements.get("family-organizer-panel") || customElements.define("family-organizer-panel", $);
-var ni = class extends HTMLElement {
+K([j()], $.prototype, "page", void 0), K([j()], $.prototype, "data", void 0), K([j()], $.prototype, "selectedDay", void 0), K([j()], $.prototype, "calendarView", void 0), K([j()], $.prototype, "personFilter", void 0), K([j()], $.prototype, "listId", void 0), K([j()], $.prototype, "groceryAssignee", void 0), K([j()], $.prototype, "groupAisles", void 0), K([j()], $.prototype, "idleMinutes", void 0), K([j()], $.prototype, "haCalendars", void 0), K([j()], $.prototype, "contactQuery", void 0), K([j()], $.prototype, "travelResult", void 0), K([j()], $.prototype, "scanned", void 0), K([j()], $.prototype, "scanning", void 0), K([j()], $.prototype, "aiEntities", void 0), K([j()], $.prototype, "offers", void 0), K([j()], $.prototype, "offerStores", void 0), K([j()], $.prototype, "restock", void 0), K([j()], $.prototype, "folder", void 0), K([j()], $.prototype, "frame", void 0), K([j()], $.prototype, "framePhotos", void 0), K([j()], $.prototype, "tags", void 0), K([j()], $.prototype, "mealWeek", void 0), K([j()], $.prototype, "scorePeriod", void 0), K([j()], $.prototype, "recipeSearch", void 0), K([j()], $.prototype, "recipeCategory", void 0), K([j()], $.prototype, "recipeId", void 0), K([j()], $.prototype, "recipeBook", void 0), K([j()], $.prototype, "recipeFromBook", void 0), K([j()], $.prototype, "bookPage", void 0), K([j()], $.prototype, "bookSingle", void 0), K([j()], $.prototype, "servings", void 0), K([j()], $.prototype, "selectedIngredients", void 0), K([j()], $.prototype, "routes", void 0), K([j()], $.prototype, "look", void 0), K([j()], $.prototype, "sweetHome", void 0), K([j()], $.prototype, "error", void 0), K([j()], $.prototype, "calendarOverlay", void 0), K([j()], $.prototype, "hiddenCalendarSources", void 0), K([j()], $.prototype, "hiddenCalendarCategories", void 0), K([j()], $.prototype, "notice", void 0), K([j()], $.prototype, "pinPersonId", void 0), K([j()], $.prototype, "todayPersonId", void 0), K([j()], $.prototype, "settingsPinPersonId", void 0), K([j()], $.prototype, "settingsUnlocked", void 0), K([j()], $.prototype, "pinCapabilites", void 0), K([j()], $.prototype, "loading", void 0), K([j()], $.prototype, "saving", void 0), K([j()], $.prototype, "editor", void 0), K([j()], $.prototype, "mealTitleQuery", void 0), K([j()], $.prototype, "haUsers", void 0), K([j()], $.prototype, "notifyDevices", void 0), K([j()], $.prototype, "calendarSearch", void 0), K([j()], $.prototype, "celebrate", void 0), K([j()], $.prototype, "coinCelebration", void 0), K([j()], $.prototype, "choresManageOpen", void 0), K([j()], $.prototype, "choresManageUnlocked", void 0), K([j()], $.prototype, "choresPinPersonId", void 0), K([j()], $.prototype, "treasuryManageOpen", void 0), K([j()], $.prototype, "treasuryManageUnlocked", void 0), K([j()], $.prototype, "treasuryPersonId", void 0), K([j()], $.prototype, "pendingFreeCompletion", void 0), K([j()], $.prototype, "pointsCelebration", void 0), K([j()], $.prototype, "homeHouse", void 0), K([j()], $.prototype, "babycam", void 0), customElements.get("family-organizer-panel") || customElements.define("family-organizer-panel", $);
+var mi = class extends HTMLElement {
 	setConfig(e) {
 		this._panel || (this._panel = document.createElement("family-organizer-panel"), this._panel.style.display = "block", this._panel.style.minHeight = "100vh", this.appendChild(this._panel), this._hass && (this._panel.hass = this._hass));
 	}
@@ -8304,12 +8806,12 @@ var ni = class extends HTMLElement {
 		return 12;
 	}
 };
-customElements.get("family-organizer-card") || customElements.define("family-organizer-card", ni), ir(), vr();
-var ri = window.customCards ??= [];
-ri.some((e) => e.type === "family-organizer-card") || ri.push({
+customElements.get("family-organizer-card") || customElements.define("family-organizer-card", mi), hr(), kr();
+var hi = window.customCards ??= [];
+hi.some((e) => e.type === "family-organizer-card") || hi.push({
 	type: "family-organizer-card",
 	name: "Family Organizer",
 	description: "Full Family Organizer experience as a dashboard card."
 });
 //#endregion
-export { ni as FamilyOrganizerCard, $ as FamilyOrganizerPanel };
+export { mi as FamilyOrganizerCard, $ as FamilyOrganizerPanel };
